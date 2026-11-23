@@ -31,6 +31,7 @@ import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.monster.warden.Warden;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -61,8 +62,11 @@ import com.cqgzs.cqlove.lan.PvpApi;
  *   <li>中阶·契约空间：契约任意一只生物，收进契约空间 / 放出来可随时切换（不收蓝不进冷却）；
  *       契约生物在原有属性上再加玩家一半属性值；死亡则玩家受 10% 生命上限反噬并进入冷却；只能契约一只。</li>
  *   <li>高阶·召唤之门：玩家身后开启 4×8×1 传送门（真实屏障，玩家无法穿过），
- *       涌出 20 只随机生物（属性 +40%），死亡从门内补召，60 秒后关闭并进入冷却。</li>
- *   <li>超阶·上古魔门：同款传送门，走出一只精英 / 地形 BOSS（属性 +40% 且再加玩家 50%）；
+ *       涌出 20 只随机生物（属性 +40%）；<b>玩家没攻击时环绕跟随主人，
+ *       玩家攻击某只生物后全体转火它，直到它死亡或玩家攻击下一只</b>；
+ *       死亡从门内补召，60 秒后关闭并进入冷却。</li>
+ *   <li>超阶·上古魔门：同款传送门，走出一只精英 / 地形 BOSS
+ *       （<b>原基础属性 ×2，再额外叠加玩家全部属性的一半</b>）；
  *       召唤物死亡立即进入冷却，未死亡 60 秒后消失并进入冷却。</li>
  * </ul>
  *
@@ -80,13 +84,16 @@ public final class SummonMagic {
     // ---------------- 数值 ----------------
     private static final int GATE_ARMY = 20;         // 召唤之门常驻 20 只
     private static final double GATE_BUFF = 0.40D;   // 召唤之门：全属性 +40%
-    private static final double ANCIENT_BUFF = 0.40D;       // 上古魔门：全属性 +40%
-    private static final double ANCIENT_PLAYER_SHARE = 0.50D; // 上古魔门：再加玩家 50% 属性
+    /** 上古魔门：再额外叠加玩家全部属性的一半 */
+    private static final double ANCIENT_PLAYER_SHARE = 0.50D;
     private static final double SPACE_DEATH_PENALTY = 0.05D;     // 召唤空间：死亡反噬 5% 生命上限
     private static final double CONTRACT_DEATH_PENALTY = 0.10D;  // 契约空间：死亡反噬 10% 生命上限
 
     // ---------------- 范围 ----------------
     private static final double FOLLOW_RANGE = 16.0D;   // 召唤物自动找敌半径
+    private static final double FOLLOW_KEEP = 4.0D;     // 召唤之门：跟随主人时保持的距离
+    private static final double FOLLOW_RING = 3.2D;     // 跟随点环绕主人的半径
+    private static final double TELEPORT_RANGE = 24.0D; // 超过这个距离直接传送归队
     private static final double GATE_BACK = 2.8D;       // 传送门离玩家的距离（身后）
     private static final int GATE_WIDTH = 4;
     private static final int GATE_HEIGHT = 8;
@@ -353,8 +360,9 @@ public final class SummonMagic {
             closeGate(gate, "");
             return;
         }
-        applyGateBonus(boss, player, ANCIENT_BUFF, ANCIENT_PLAYER_SHARE);
+        // 先登记（内部会生成统一 10 项属性的基准值），再叠加 ×2 与玩家一半
         SummonRegistry.register(boss, player);
+        applyAncientBonus(boss, player);
         Minion minion = new Minion(level, player, boss, Kind.ANCIENT, "summon_3_1",
                 ctx.skill().cooldownSeconds(MagicData.get(player).rank()), 0L, gate);
         gate.members.add(minion);
@@ -364,7 +372,55 @@ public final class SummonMagic {
         beginTimed(ctx, GATE_TICKS);
         play(level, boss.position(), SoundEvents.WITHER_SPAWN, 1.0F, 0.8F);
         NoticeApi.send(player, Component.literal(ANCIENT_TITLES[index]
-                + " 跨过魔门 (属性 +40% 与你的 50%), 持续 60 秒").withStyle(ChatFormatting.DARK_PURPLE));
+                + " 跨过魔门 (基础属性 ×2, 再叠加你的 50% 属性), 持续 60 秒")
+                .withStyle(ChatFormatting.DARK_PURPLE));
+    }
+
+    /**
+     * 上古魔门专用加成：<b>原基础属性 ×2，再额外叠加玩家全部属性的一半</b>。
+     *
+     * <p>原版 4 项（血/攻/甲/速）用 AttributeModifier 落到实体上，实际战斗直接生效；
+     * 模组 6 项（魔力/暴击/暴伤/魔暴击/魔暴伤/元素精通）写进 {@link SummonStats}，
+     * 与玩家侧同一套口径，各占一半。</p>
+     */
+    private static void applyAncientBonus(Mob mob, ServerPlayer player) {
+        // 1) 原基础属性 ×2 —— 直接翻 base value，不用 ADD_MULTIPLIED_TOTAL
+        //    （后者会把第 2 步叠加的玩家加成也一起翻倍，变成 2A + P 而不是 2A + 0.5P）
+        doubleBase(mob, Attributes.MAX_HEALTH);
+        doubleBase(mob, Attributes.ATTACK_DAMAGE);
+        doubleBase(mob, Attributes.ARMOR);
+        doubleBase(mob, Attributes.MOVEMENT_SPEED);
+        doubleBase(mob, Attributes.JUMP_STRENGTH);
+
+        // 2) 再额外叠加玩家全部属性的一半
+        PlayerMagicData data = MagicData.get(player);
+        double share = ANCIENT_PLAYER_SHARE;
+        addModifier(mob, Attributes.MAX_HEALTH, HP_ADD_ID, player.getMaxHealth() * share);
+        addModifier(mob, Attributes.ATTACK_DAMAGE, ATK_ADD_ID,
+                player.getAttributeValue(Attributes.ATTACK_DAMAGE) * share);
+        addModifier(mob, Attributes.ARMOR, ARMOR_ADD_ID,
+                player.getAttributeValue(Attributes.ARMOR) * share);
+        addModifier(mob, Attributes.MOVEMENT_SPEED, SPEED_ADD_ID,
+                player.getAttributeValue(Attributes.MOVEMENT_SPEED) * share);
+        mob.setHealth(mob.getMaxHealth());
+
+        // 3) 模组 6 项：在生成基准上叠加玩家对应属性的一半
+        SummonStats.Stats s = SummonStats.get(mob);
+        double attack = mob.getAttributeValue(Attributes.ATTACK_DAMAGE);
+        s.setHealth(mob.getMaxHealth());
+        s.setStrength(attack);
+        s.setSpeed(mob.getAttributeValue(Attributes.MOVEMENT_SPEED));
+        AttributeInstance jump = mob.getAttribute(Attributes.JUMP_STRENGTH);
+        if (jump != null) {
+            s.setJump(jump.getValue());
+        }
+        // 魔力沿用「等于攻击力」的口径（此时攻击已 ×2 并叠加玩家一半），再加玩家魔力的一半
+        s.setMagicPower(attack + data.magicPower() * share);
+        s.setCritChance(s.critChance() + data.critChance() * share);
+        s.setCritDamage(s.critDamage() + data.critDamage() * share);
+        s.setMagicCritChance(s.magicCritChance() + data.magicCritChance() * share);
+        s.setMagicCritDamage(s.magicCritDamage() + data.magicCritDamage() * share);
+        s.setElementMastery(s.elementMastery() + data.elementMastery() * share);
     }
 
     // ==================================================================
@@ -644,6 +700,11 @@ public final class SummonMagic {
         if (type == EntityType.SKELETON || type == EntityType.STRAY || type == EntityType.WITHER_SKELETON) {
             mob.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.BOW));
         }
+        // Warden 的钻地冷却原本由 finalizeSpawn 写入；我们走 create() 不走 finalizeSpawn，
+        // 不补这一条它一出生就直接进 Activity.DIG（钻地后 discard）=“爬到地里然后消失”
+        if (mob instanceof Warden warden) {
+            blockWardenDig(warden);
+        }
         level.addFreshEntity(mob);
         return mob;
     }
@@ -720,6 +781,11 @@ public final class SummonMagic {
                     entity.setDeltaMovement(Vec3.ZERO);
                 }
                 continue;
+            }
+
+            // Warden 在平静状态会自己钻地消失（原版 Activity.DIG），召唤物必须持续压住冷却
+            if (now % 20L == 0L && entity instanceof Warden warden) {
+                blockWardenDig(warden);
             }
 
             // vanilla AI 选了不该打的目标（主人 / 同门 / 友方）时立刻纠正
@@ -813,11 +879,27 @@ public final class SummonMagic {
     }
 
     /**
-     * 给召唤物指定目标：统一走 {@link SummonRegistry#preferredTarget} 的优先级
-     * —— 第一优先主人攻击过的生物，第二优先主人身边的敌对生物；有优先目标就强制转火。
+     * 给召唤物指定目标。
+     *
+     * <ul>
+     *   <li><b>召唤之门</b>：只攻击主人当前的「集火目标」——玩家打谁就打谁，
+     *       玩家没攻击时清空目标、跟着主人走（不再自行找怪）；</li>
+     *   <li>其它召唤物：走 {@link SummonRegistry#preferredTarget} 的统一优先级。</li>
+     * </ul>
      */
     private static void retarget(Minion minion) {
         if (!(minion.entity instanceof Mob mob)) {
+            return;
+        }
+        if (minion.kind == Kind.GATE) {
+            LivingEntity focus = CombatTracker.focusTarget(minion.owner, minion.level);
+            if (focus != null && focus != mob && validFocus(minion.owner, focus)) {
+                if (mob.getTarget() != focus) {
+                    mob.setTarget(focus);
+                }
+            } else if (mob.getTarget() != null) {
+                mob.setTarget(null);
+            }
             return;
         }
         LivingEntity preferred = SummonRegistry.preferredTarget(minion.owner, minion.level,
@@ -827,19 +909,68 @@ public final class SummonMagic {
         }
     }
 
-    /** 跟随主人：太远直接传送，较远寻路跟上 */
+    /**
+     * 集火目标是否可打：玩家亲手指定过，所以不套用「10 秒记忆」的时效，
+     * 只看是否活着、是不是主人 / 召唤物，玩家目标再走 PVP 判定。
+     */
+    private static boolean validFocus(ServerPlayer owner, LivingEntity target) {
+        if (target == owner || !target.isAlive() || target.isSpectator()) {
+            return false;
+        }
+        if (SummonRegistry.isSummoned(target)) {
+            return false;
+        }
+        if (target instanceof ServerPlayer other) {
+            return PvpApi.canHurt(owner, other);
+        }
+        return true;
+    }
+
+    /** 跟随主人：有目标时交给追击寻路，没目标时归队 */
     private static void follow(Minion minion) {
         LivingEntity entity = minion.entity;
+        // 正在集火/交战：不抢寻路，让 AI 自己追
+        if (entity instanceof Mob mob && mob.getTarget() != null) {
+            return;
+        }
         ServerPlayer owner = minion.owner;
         double distSqr = entity.distanceToSqr(owner);
-        if (distSqr > 24.0D * 24.0D) {
+        if (distSqr > TELEPORT_RANGE * TELEPORT_RANGE) {
             Vec3 spot = groundSpot(minion.level, owner.position(), 1.6D);
             entity.teleportTo(spot.x, spot.y, spot.z);
             return;
         }
-        if (distSqr > 10.0D * 10.0D && entity instanceof Mob mob) {
+        if (!(entity instanceof Mob mob)) {
+            return;
+        }
+        // 召唤之门：没打目标时绕着主人站成一个环，跟着走而不是挤成一坨
+        if (minion.kind == Kind.GATE && distSqr > FOLLOW_KEEP * FOLLOW_KEEP) {
+            Vec3 spot = ringSpot(minion);
+            mob.getNavigation().moveTo(spot.x, spot.y, spot.z, 1.15D);
+            return;
+        }
+        if (distSqr > 10.0D * 10.0D) {
             mob.getNavigation().moveTo(owner.getX(), owner.getY(), owner.getZ(), 1.15D);
         }
+    }
+
+    /** 跟随点在主人周围按实体 id 取固定槽位，20 只不会全部挤在同一个点 */
+    private static Vec3 ringSpot(Minion minion) {
+        ServerPlayer owner = minion.owner;
+        int slot = Math.floorMod(minion.entity.getId(), 16);
+        double angle = slot * (Math.PI * 2.0D / 16.0D);
+        return new Vec3(owner.getX() + Math.cos(angle) * FOLLOW_RING,
+                owner.getY(), owner.getZ() + Math.sin(angle) * FOLLOW_RING);
+    }
+
+    /**
+     * 压住 Warden 的钻地冷却：原版 {@code Activity.DIG} 要求 {@code DIG_COOLDOWN}
+     * 记忆为空才生效，每 20 tick 续一次就能让它老老实实待在地面。
+     */
+    private static void blockWardenDig(Warden warden) {
+        warden.getBrain().setMemoryWithExpiry(
+                net.minecraft.world.entity.ai.memory.MemoryModuleType.DIG_COOLDOWN,
+                net.minecraft.util.Unit.INSTANCE, 200L);
     }
 
     /** 合法目标：不是主人 / 不是召唤物 / 不是隐身，并走统一敌我判定（PVP 关闭时不认玩家） */
@@ -855,6 +986,15 @@ public final class SummonMagic {
         for (Minion minion : MINIONS) {
             if (minion.entity == entity) {
                 return minion.owner;
+            }
+        }
+        return null;
+    }
+
+    private static @Nullable Minion minionOf(Entity entity) {
+        for (Minion minion : MINIONS) {
+            if (minion.entity == entity) {
+                return minion;
             }
         }
         return null;
@@ -883,6 +1023,15 @@ public final class SummonMagic {
         if (victim == source) {
             event.setCanceled(true);
             return true;
+        }
+        // 召唤之门的召唤物只允许伤害主人当前的集火目标：玩家没攻击时一律不打（只跟随）
+        Minion attackerMinion = minionOf(source);
+        if (attackerMinion != null && attackerMinion.kind == Kind.GATE) {
+            LivingEntity focus = CombatTracker.focusTarget(owner, attackerMinion.level);
+            if (victim != focus) {
+                event.setCanceled(true);
+                return true;
+            }
         }
         if (victim instanceof ServerPlayer victimPlayer
                 && !PvpApi.canHurt(owner, victimPlayer)) {
@@ -996,6 +1145,14 @@ public final class SummonMagic {
         if (instance != null) {
             instance.addOrUpdateTransientModifier(new AttributeModifier(modifierId, percent,
                     AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+        }
+    }
+
+    /** 把属性基础值翻倍（只动 base，后期叠加的 ADD_VALUE 不受影响） */
+    private static void doubleBase(LivingEntity entity, Holder<Attribute> attribute) {
+        AttributeInstance instance = entity.getAttribute(attribute);
+        if (instance != null) {
+            instance.setBaseValue(instance.getBaseValue() * 2.0D);
         }
     }
 
