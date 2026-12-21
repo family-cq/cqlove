@@ -88,6 +88,16 @@ config="${mod_id}.mixins.json"
     ordering="AFTER"
     side="BOTH"
 
+# 天境 II（The Aether II）作为前置 mod：cqlove 不内嵌其代码，通过依赖调用其 API
+# 说明：官方 jar 内 JarJar 了 nitrogen_internals / cumulus_menus（与 cqlove 内置的同版本重复），
+#      本项目使用去重版 aether_ii-...-cqlove.jar（已剥离 META-INF/jarjar 并显式声明这两个依赖）。
+[[dependencies.${mod_id}]]
+    modId="aether_ii"
+    type="required"
+    versionRange="[1.0-alpha.4.2,)"
+    ordering="AFTER"
+    side="BOTH"
+
 # LambDynamicLights 可选集成：7 把法杖手持时发光（YumiMC entrypoint 机制）
 [[modproperties.${mod_id}."yumi:entrypoints"."lambdynlights:initializer"]]
     value="com.cqgzs.cqlove.compat.LambDynamicLightsCompat"
