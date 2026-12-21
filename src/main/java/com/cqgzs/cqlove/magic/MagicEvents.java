@@ -84,6 +84,8 @@ public final class MagicEvents {
             SummonStats.generate(living);
             // 暮色森林怪物规则：矿工巨人攻击翻倍 + 写入魔法抗性属性（物理减伤率）
             TwilightBossMagic.onEntityJoin(living);
+            // 天境 Boss 规则：滑行魔石/武神女王/烈阳巨灵 的双抗 + 元素攻击/免疫/弱点
+            AetherBossMagic.onEntityJoin(living);
         }
     }
 
@@ -104,6 +106,8 @@ public final class MagicEvents {
             }
             // 老存档/区块重载兜底：补挂暮色森林怪物规则并定期校准魔法抗性
             TwilightBossMagic.tickEntity(living);
+            // 老存档/区块重载兜底：补挂天境 Boss 规则并定期校准魔力值
+            AetherBossMagic.tickEntity(living);
         }
     }
 
@@ -242,6 +246,10 @@ public final class MagicEvents {
         if (TwilightBossMagic.tryConvert(event)) {
             return;
         }
+        // 天境 Boss：攻击改为附带元素的魔法伤害（滑行魔石土系 / 武神女王光系 / 烈阳巨灵火系）
+        if (AetherBossMagic.tryConvert(event)) {
+            return;
+        }
         // 亡灵系：鬼魂的物理攻击转为亡灵魔法伤害 / 无体之灵免疫物理伤害 / 仆从不伤主人
         if (UndeadMagic.onIncomingDamage(event)) {
             return;
@@ -252,6 +260,10 @@ public final class MagicEvents {
         }
         // 暮色森林怪物防御：元素免疫（取消）/ 元素弱点（×2）/ 矿工巨人物理抗性双倍
         if (TwilightBossMagic.onIncomingDamage(event)) {
+            return;
+        }
+        // 天境 Boss 防御：元素免疫（取消）/ 元素弱点（滑行魔石被水系魔法 ×2）
+        if (AetherBossMagic.onIncomingDamage(event)) {
             return;
         }
         // 土系：石盾减伤（物理 -60% / 魔法 -40%）、石化增伤、角斗场锁定的攻防削弱，

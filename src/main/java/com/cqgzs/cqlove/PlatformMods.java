@@ -34,6 +34,8 @@ public class PlatformMods {
         com.cqgzs.cqlove.magic.MagicResistance.register(modEventBus);
         // 魔法世界：暮色森林怪物规则附件（判断规则是否已应用）
         com.cqgzs.cqlove.magic.TwilightBossMagic.ATTACHMENTS.register(modEventBus);
+        // 魔法世界：天境 Boss 规则附件（判断规则是否已应用）
+        com.cqgzs.cqlove.magic.AetherBossMagic.ATTACHMENTS.register(modEventBus);
         // 魔法世界：四本书 + 专属创造模式 Tab（书和其他物品都放这里，不再占用原版"原材料"页）
         com.cqgzs.cqlove.item.MagicItems.register(modEventBus);
         com.cqgzs.cqlove.item.MagicTab.register(modEventBus);
@@ -43,11 +45,15 @@ public class PlatformMods {
 
     private void commonSetup(FMLCommonSetupEvent event) {
         LOGGER.info("HELLO FROM COMMON SETUP");
+        // 天境 Boss 规则自检：确认规则表里的实体注册名确实存在（避免规则静默失效）
+        com.cqgzs.cqlove.magic.AetherBossMagic.verifyRegisteredTypes();
     }
 
 
     @SubscribeEvent
     public void onServerStarting(ServerStartingEvent event) {
         LOGGER.info("HELLO from server starting");
+        // 天境 Boss 规则实测（需 CQLOVE_DEBUG_AETHERBOSS=1）：构造实体实例确认属性真的挂上
+        com.cqgzs.cqlove.magic.AetherBossMagic.debugMeasure(event.getServer().overworld());
     }
 }
