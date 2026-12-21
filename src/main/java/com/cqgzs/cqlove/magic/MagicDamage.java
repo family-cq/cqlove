@@ -3,6 +3,7 @@ package com.cqgzs.cqlove.magic;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.core.particles.ParticleOptions;
@@ -61,7 +62,9 @@ public final class MagicDamage {
         }
 
         PlayerMagicData data = MagicData.get(caster);
-        double base = skillDamage + data.magicPower();
+        // 魔力基础值已包含手持法杖加成（见 PlayerMagicData.magicPower(Player)），
+        // 所以法杖魔力会随元素精通/暴击一起缩放，而不是独立加在最终伤害上。
+        double base = skillDamage + data.magicPower(caster);
 
         // 元素精通：初始 100，最终魔法伤害按 精通/100 缩放（100 = 100%，不增不减）
         base *= data.elementMastery() / 100.0D;
@@ -119,24 +122,25 @@ public final class MagicDamage {
     /**
      * 特效：从天空落下的雷电（用于“怒击/轰顶/夜叉/狂舞/寂雷死光”这类技能）。
      *
-     * <p>视觉组合：原版闪电实体（纯视觉：真实闪电渲染 + 全屏闪光 + 自带雷声，不点方块不伤生物）
-     * + 命中点电弧爆散 + 白色闪光 + 沿地面扩散的电弧冲击环。</p>
+     * <p>以前这里生成一个原版 {@code LightningBolt}（visualOnly），形状是渲染器里写死的 8 段灰白折线。
+     * 现在换成 {@link ArcFx}：服务端只发描述包，客户端程序化生成<b>带递归分叉的细分折线</b>，
+     * 再用「冷紫外晕 + 纯白细芯」两层加法混合画出来 —— 更细、分叉更多、亮度可以叠到过曝。</p>
+     *
+     * <p>原版闪电实体顺带提供了全屏白光和雷声，去掉它之后这两样要在这里补回来。</p>
      */
     public static void skyBolt(ServerLevel level, Vec3 target) {
-        // 1. 真正的闪电实体：visualOnly = 只渲染闪电和闪光，不造成伤害/不点着方块
-        net.minecraft.world.entity.LightningBolt bolt =
-                new net.minecraft.world.entity.LightningBolt(net.minecraft.world.entity.EntityType.LIGHTNING_BOLT, level);
-        bolt.setVisualOnly(true);
-        bolt.setPos(target.x, target.y, target.z);
-        level.addFreshEntity(bolt);
+        // 1. 电弧本体：一条主雷 + 两条细旁雷（叠加成一束，电影里雷击的常见形态）
+        ArcFx.skyBolt(level, target);
 
-        // 2. 命中点：电弧向四周爆散 + 一团白色闪光
+        // 2. 命中点：电弧向四周爆散
         level.sendParticles(ParticleTypes.ELECTRIC_SPARK,
-                target.x, target.y + 0.3D, target.z, 40, 0.6D, 0.5D, 0.6D, 0.4D);
+                target.x, target.y + 0.3D, target.z, 46, 0.7D, 0.6D, 0.7D, 0.45D);
+
+        // 3. 全屏白闪（原版 LightningBolt 自带，现在自己发）
         level.sendParticles(net.minecraft.core.particles.ColorParticleOption.create(ParticleTypes.FLASH, 0xFFEAF6FF),
                 target.x, target.y + 0.5D, target.z, 1, 0.0D, 0.0D, 0.0D, 0.0D);
 
-        // 3. 地面冲击环：12 条短电弧沿地面向外扩散
+        // 4. 地面冲击环：12 条短电弧沿地面向外扩散
         for (int i = 0; i < 12; i++) {
             double angle = i * Math.PI * 2.0D / 12.0D;
             double dx = Math.cos(angle);
@@ -145,7 +149,9 @@ public final class MagicDamage {
                     target.add(dx * 2.2D, 0.2D, dz * 2.2D), ParticleTypes.ELECTRIC_SPARK, 0.45D);
         }
 
-        // 音效由闪电实体自带（客户端生成时播放雷声 + 落雷炸响），不再重复播放
+        // 5. 雷声（原版闪电实体自带，现在自己播：先一记炸响，再压一层低频滚雷）
+        playSound(level, target, SoundEvents.LIGHTNING_BOLT_IMPACT, 2.0F, 0.55F);
+        playSound(level, target, SoundEvents.LIGHTNING_BOLT_THUNDER, 1.6F, 0.85F);
     }
 
     /** 播放一个音效（位置音源，附近玩家都能听到） */

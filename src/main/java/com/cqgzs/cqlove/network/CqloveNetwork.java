@@ -16,7 +16,7 @@ import com.cqgzs.cqlove.PlatformMods;
 public final class CqloveNetwork {
 
     /** 网络协议版本号，包字段变更时递增，避免旧客户端解析错位 */
-    private static final String PROTOCOL_VERSION = "17";
+    private static final String PROTOCOL_VERSION = "20";
 
     private CqloveNetwork() {
     }
@@ -121,5 +121,17 @@ public final class CqloveNetwork {
                 VisualFxPayload.TYPE,
                 VisualFxPayload.CODEC,
                 MagicNetworkHandler::handleVisualFx);
+
+        // 雷系：服务端 -> 客户端 一条电弧的描述（客户端程序化生成折线 + 分叉并渲染）
+        registrar.playToClient(
+                ArcPayload.TYPE,
+                ArcPayload.CODEC,
+                MagicNetworkHandler::handleArc);
+
+        // 风系/水系龙卷风：服务端只发位置尺寸，客户端渲染层画 8 骨骼旋转模型
+        registrar.playToClient(
+                TornadoPayload.TYPE,
+                TornadoPayload.CODEC,
+                MagicNetworkHandler::handleTornado);
     }
 }

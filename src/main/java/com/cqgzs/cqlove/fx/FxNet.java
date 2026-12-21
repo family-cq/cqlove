@@ -58,8 +58,16 @@ public final class FxNet {
                                         float scaleX, float scaleY, float scaleZ,
                                         Display.BillboardConstraints billboard,
                                         @Nullable Quaternionf rotation) {
+        return billboard(level, pos, item, scaleX, scaleY, scaleZ, billboard, rotation, 0);
+    }
+
+    /** 同上，带骨骼分组 id（同一组的面片由客户端做骨骼动画） */
+    public static FxBillboard billboard(ServerLevel level, Vec3 pos, Item item,
+                                        float scaleX, float scaleY, float scaleZ,
+                                        Display.BillboardConstraints billboard,
+                                        @Nullable Quaternionf rotation, int group) {
         FxBillboard handle = new FxBillboard(level, NEXT_ID.getAndIncrement(), pos,
-                new ItemStack(item), scaleX, scaleY, scaleZ, billboard, rotation);
+                new ItemStack(item), scaleX, scaleY, scaleZ, billboard, rotation, group);
         spawn(handle);
         return handle;
     }

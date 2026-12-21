@@ -32,14 +32,17 @@ import net.minecraft.world.phys.Vec3;
 import com.cqgzs.cqlove.PlatformMods;
 import com.cqgzs.cqlove.item.MagicItems;
 import com.cqgzs.cqlove.fx.FxBillboard;
+import com.cqgzs.cqlove.lan.PvpApi;
 
 /**
  * 风系全部 5 个技能（需求文档“风系”段）。
  *
  * <ul>
- *   <li><b>风轨</b>（初阶）：疾行 +3 / 闪步 +6 / 飘影 +9 速度，持续 3 秒，青色拖尾；使用期间技能锁定，结束后才进冷却。</li>
- *   <li><b>风盘</b>（中阶）：龙卷 / 天罗 / 撕裂 —— 青色光晕从手上射到鼠标位置，落地生成一直旋转的旋风柱，
- *       吸扯范围内生物与物品，每秒结算伤害；撕裂还会随机露出星空裂口。</li>
+ *   <li><b>风轨</b>（初阶）：疾行 +3 / 闪步 +6 / 飘影 +9 速度，持续 7 秒，青色拖尾；飘影还会把
+ *       同款速度增益分享给施法范围内的其他玩家（仅 PVP 关闭时），使用期间技能锁定，结束后才进冷却。</li>
+ *   <li><b>风盘</b>（中阶）：龙卷 / 天罗 / 撕裂 —— 青色光晕从手上射到鼠标位置，落地生成一直旋转的旋风柱
+ *       （渲染高度与洗扯范围已翻倍），先把范围内生物与物品洗扯到旋风中心，被吸到中心附近才吃每秒持续伤害；
+ *       撕裂还会随机露出星空裂口。</li>
  *   <li><b>风之翼</b>（高阶）：被动 = 背后六翼 + 创造飞行；主动 = 4 面风盾环绕、护甲/魔抗 +50，30 秒，锁定。</li>
  *   <li><b>泯风千刃</b>（超阶）：32 个迷你旋风绕身旋转，有生物就逐个飞出追踪，命中爆炸 500 点，全部飞出后才进冷却。</li>
  * </ul>
@@ -53,10 +56,16 @@ public final class WindMagic {
     private static final int WIND_COLOR = MagicElement.WIND.color();
 
     private static final Identifier DASH_SPEED_ID = id("wind_dash_speed");
+    /** 飘影分享给队友的速度增益修饰器（与施法者本人的分开管理） */
+    private static final Identifier ALLY_SPEED_ID = id("wind_shadow_ally_speed");
+    /** 飘影队友增益：UUID -> 增益到期 game tick（防重复叠加、到点统一收回） */
+    private static final Map<UUID, Long> ALLY_SPEED_UNTIL = new HashMap<>();
     private static final Identifier WINGS_ARMOR_ID = id("wind_wings_armor");
 
-    /** 初阶加速持续 tick（3 秒） */
-    private static final int DASH_TICKS = 3 * 20;
+    /** 初阶加速持续 tick（7 秒）：疾行 / 闪步 / 飘影三技能共用 */
+    private static final int DASH_TICKS = 7 * 20;
+    /** 旋风「中心伤害区」半径（格）：生物被洗扯到距中心这个范围内才开始吃持续伤害 */
+    private static final double CYCLONE_DAMAGE_RADIUS = 1.5D;
     /** 风之翼主动 buff 持续 tick（30 秒） */
     private static final int WINGS_TICKS = 30 * 20;
     /** 泯风千刃最长锁定时间（防止玩家一直没遇到生物被永久锁技能） */
@@ -85,19 +94,28 @@ public final class WindMagic {
     // 初阶·风轨：疾行 / 闪步 / 飘影
     // ==================================================================
 
-    /** 疾行：速度 +3，持续 3 秒 */
+    /** 疾行：速度 +3，持续 7 秒 */
     public static void swiftStep(SkillContext ctx) {
         dash(ctx, 3.0D);
     }
 
-    /** 闪步：速度 +6，持续 3 秒 */
+    /** 闪步：速度 +6，持续 7 秒 */
     public static void swiftStride(SkillContext ctx) {
         dash(ctx, 6.0D);
     }
 
-    /** 飘影：速度 +9，持续 3 秒 */
+    /**
+     * 飘影：速度 +9，持续 7 秒。
+     *
+     * <p>额外效果：释放瞬间<b>周围存在队友（其他玩家）时</b>，队友也获得同款速度增益——
+     * 仅在 <b>PVP 关闭</b>的服务器生效（PVP 开启时其他玩家一律视为敌方，不增益）。
+     * 分享半径跟随施法范围（{@link SkillContext#range()}），增益时长与本人一致。</p>
+     */
     public static void swiftShadow(SkillContext ctx) {
         dash(ctx, 9.0D);
+        if (!PvpApi.isPvpAllowed()) {
+            shareAllySpeed(ctx, 9.0D);
+        }
     }
 
     /**
@@ -154,29 +172,96 @@ public final class WindMagic {
         });
     }
 
+    /**
+     * 飘影的速度增益分享：给施法范围内的其他玩家上同款速度修饰器，到期统一收回。
+     *
+     * <p>只在 PVP 关闭时被调用（见 {@link #swiftShadow}）。同一玩家已有增益时：</p>
+     * <ul>
+     *   <li>剩余时间比本次更久 → 不动（不叠加、不缩短）；</li>
+     *   <li>剩余时间更短 → 刷新到本次时长。</li>
+     * </ul>
+     */
+    private static void shareAllySpeed(SkillContext ctx, double bonus) {
+        ServerPlayer caster = ctx.player();
+        ServerLevel level = ctx.level();
+        long until = level.getGameTime() + DASH_TICKS;
+        double rangeSqr = ctx.range() * ctx.range();
+        boolean shared = false;
+        for (ServerPlayer ally : level.getServer().getPlayerList().getPlayers()) {
+            if (ally == caster || ally.level() != level || ally.isSpectator() || !ally.isAlive()) {
+                continue;
+            }
+            if (ally.distanceToSqr(caster) > rangeSqr) {
+                continue;
+            }
+            Long existing = ALLY_SPEED_UNTIL.get(ally.getUUID());
+            if (existing != null && existing >= until) {
+                continue;
+            }
+            AttributeInstance speed = ally.getAttribute(Attributes.MOVEMENT_SPEED);
+            if (speed == null) {
+                continue;
+            }
+            speed.removeModifier(ALLY_SPEED_ID);
+            speed.addTransientModifier(new AttributeModifier(ALLY_SPEED_ID,
+                    bonus / 3.0D * 0.7D, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+            ALLY_SPEED_UNTIL.put(ally.getUUID(), until);
+            shared = true;
+            // 队友侧的小音效 + 气流粒子，让「被增益」看得见
+            MagicDamage.playSound(level, ally.position(), SoundEvents.BREEZE_CHARGE, 0.6F, 1.7F);
+            level.sendParticles(ParticleTypes.GUST, ally.getX(), ally.getY() + 0.2D, ally.getZ(),
+                    6, 0.35D, 0.2D, 0.35D, 0.05D);
+        }
+        if (shared) {
+            MagicScheduler.later(level, DASH_TICKS, () -> expireAllySpeed(level, until));
+        }
+    }
+
+    /** 收回一批飘影队友增益：只处理到期时间早于等于 {@code until} 的，更晚的一批不受影响 */
+    private static void expireAllySpeed(ServerLevel level, long until) {
+        Iterator<Map.Entry<UUID, Long>> it = ALLY_SPEED_UNTIL.entrySet().iterator();
+        while (it.hasNext()) {
+            Map.Entry<UUID, Long> entry = it.next();
+            if (entry.getValue() > until) {
+                continue;
+            }
+            it.remove();
+            ServerPlayer ally = level.getServer().getPlayerList().getPlayer(entry.getKey());
+            if (ally != null) {
+                AttributeInstance speed = ally.getAttribute(Attributes.MOVEMENT_SPEED);
+                if (speed != null) {
+                    speed.removeModifier(ALLY_SPEED_ID);
+                }
+            }
+        }
+    }
+
     // ==================================================================
     // 中阶·风盘：龙卷 / 天罗 / 撕裂
     // ==================================================================
 
     /**
-     * 龙卷：1×2×1 旋风，吸扯半径 2，持续 5 秒，每秒 9 点。
+     * 龙卷：1×4×1 旋风（渲染高度翻倍），吸扯半径 4（翻倍），持续 5 秒；
+     * 伤害规则：先把范围内生物洗扯到旋风中心，被吸到中心附近的生物才吃每秒 9 点持续伤害。
      */
     public static void tornado(SkillContext ctx) {
-        cyclone(ctx, 1.0F, 2.0F, 2.0D, 5, 9.0D, false);
+        cyclone(ctx, 1.0F, 4.0F, 4.0D, 5, 9.0D, false);
     }
 
     /**
-     * 天罗：2×4×2 旋风，吸扯半径 4，持续 6 秒，每秒 10 点。
+     * 天罗：2×8×2 旋风（渲染高度翻倍），吸扯半径 8（翻倍），持续 6 秒；
+     * 伤害规则：先洗扯到中心，中心附近每秒 10 点持续伤害。
      */
     public static void skyNet(SkillContext ctx) {
-        cyclone(ctx, 2.0F, 4.0F, 4.0D, 6, 10.0D, false);
+        cyclone(ctx, 2.0F, 8.0F, 8.0D, 6, 10.0D, false);
     }
 
     /**
-     * 撕裂：3×9×3 旋风，吸扯半径 8，持续 7 秒，每秒 15 点，期间随机露出星空裂口。
+     * 撕裂：3×18×3 旋风（渲染高度翻倍），吸扯半径 16（翻倍），持续 7 秒；
+     * 伤害规则：先洗扯到中心，中心附近每秒 15 点持续伤害，期间随机露出星空裂口。
      */
     public static void teardown(SkillContext ctx) {
-        cyclone(ctx, 3.0F, 9.0F, 8.0D, 7, 15.0D, true);
+        cyclone(ctx, 3.0F, 18.0F, 16.0D, 7, 15.0D, true);
     }
 
     /**
@@ -235,13 +320,12 @@ public final class WindMagic {
                                      float width, float height, double radius,
                                      int seconds, double dps, boolean rift) {
         Vec3 center = new Vec3(hit.x, hit.y + height / 2.0D, hit.z);
-        FxBillboard display = DisplayFx.spawn(level, center, MagicItems.WIND_CYCLONE.get(),
-                width, height, width, Display.BillboardConstraints.CENTER);
-        if (display == null) {
-            return;
-        }
+        // 龙卷风改由客户端渲染层画 8 骨骼旋转模型（青色）；服务端只发位置尺寸
+        int tornadoId = com.cqgzs.cqlove.fx.TornadoNet.nextId();
+        com.cqgzs.cqlove.fx.TornadoNet.spawn(level, center, width, height,
+                com.cqgzs.cqlove.network.TornadoPayload.KIND_WIND, tornadoId);
         long now = level.getGameTime();
-        CYCLONES.add(new Cyclone(owner, level, display, center, radius, height, dps,
+        CYCLONES.add(new Cyclone(owner, level, tornadoId, center, radius, height, dps,
                 now + seconds * 20L, now, rift, now));
         MagicDamage.playSound(level, center, SoundEvents.BREEZE_SHOOT, 1.0F, 0.75F);
         level.sendParticles(ParticleTypes.GUST, center.x, center.y - height / 2.0D + 0.2D, center.z,
@@ -435,9 +519,8 @@ public final class WindMagic {
             if (now < 0L) {
                 now = time;
             }
-            if (time >= cyclone.endTick || cyclone.display == null || !cyclone.display.isAlive()
-                    || cyclone.owner.isRemoved()) {
-                cyclone.display.discard();
+            if (time >= cyclone.endTick || cyclone.owner.isRemoved()) {
+                com.cqgzs.cqlove.fx.TornadoNet.remove(cyclone.level, cyclone.center, cyclone.tornadoId);
                 CYCLONES.remove(i);
                 continue;
             }
@@ -451,14 +534,15 @@ public final class WindMagic {
         AABB area = new AABB(cyclone.center, cyclone.center)
                 .inflate(cyclone.radius, cyclone.height / 2.0D, cyclone.radius);
 
-        // 吸扯生物（每秒结算一次伤害）
+        // 先把范围内生物往旋风中心洗扯；只有被吸到中心附近的生物才吃持续伤害
         boolean damaging = now >= cyclone.nextDamageTick;
+        double centerSqr = CYCLONE_DAMAGE_RADIUS * CYCLONE_DAMAGE_RADIUS;
         for (LivingEntity entity : level.getEntitiesOfClass(LivingEntity.class, area)) {
             if (entity == cyclone.owner || !entity.isAlive()) {
                 continue;
             }
             pull(cyclone.center, entity);
-            if (damaging) {
+            if (damaging && entity.position().subtract(cyclone.center).horizontalDistanceSqr() < centerSqr) {
                 MagicDamage.magicDamage(cyclone.owner, entity, cyclone.dps, MagicElement.WIND);
             }
         }
@@ -501,18 +585,26 @@ public final class WindMagic {
         }
     }
 
-    /** 把生物往旋风中心拉（限制只在速度不大时加，避免越吸越快飞出去） */
+    /**
+     * 把生物往旋风中心拉。
+     *
+     * <p>中阶三技能洗扯范围翻倍后（最远 16 格），固定力度会显得「吸不动」，
+     * 所以力度随距离走：越远吸力越大（上限 0.14/tick），近处收小防止反复震荡。
+     * 速度过快的目标暂时不吸，避免越吸越快飞出去。</p>
+     */
     private static void pull(Vec3 center, LivingEntity entity) {
         Vec3 delta = center.subtract(entity.position());
         Vec3 horizontal = new Vec3(delta.x, 0.0D, delta.z);
-        if (horizontal.lengthSqr() < 0.09D) {
+        double distance = horizontal.length();
+        if (distance < 0.3D) {
             return;
         }
         Vec3 velocity = entity.getDeltaMovement();
         if (velocity.horizontalDistanceSqr() > 0.49D) {
             return;
         }
-        entity.setDeltaMovement(velocity.add(horizontal.normalize().scale(0.06D)).add(0.0D, 0.045D, 0.0D));
+        double strength = Math.min(0.14D, 0.04D + distance * 0.008D);
+        entity.setDeltaMovement(velocity.add(horizontal.normalize().scale(strength)).add(0.0D, 0.045D, 0.0D));
         entity.hurtMarked = true;
     }
 
@@ -668,9 +760,11 @@ public final class WindMagic {
         data.clearWindWings();
         data.clearSkillLock();
         DASH_OWNER.remove(player.getUUID());
+        ALLY_SPEED_UNTIL.remove(player.getUUID());
         AttributeInstance speed = player.getAttribute(Attributes.MOVEMENT_SPEED);
         if (speed != null) {
             speed.removeModifier(DASH_SPEED_ID);
+            speed.removeModifier(ALLY_SPEED_ID);
         }
         AttributeInstance armor = player.getAttribute(Attributes.ARMOR);
         if (armor != null) {
@@ -684,7 +778,7 @@ public final class WindMagic {
         SHIELDS.values().forEach(list -> list.forEach(FxBillboard::discard));
         SHIELDS.clear();
         for (Cyclone cyclone : CYCLONES) {
-            cyclone.display.discard();
+            com.cqgzs.cqlove.fx.TornadoNet.remove(cyclone.level, cyclone.center, cyclone.tornadoId);
         }
         CYCLONES.clear();
         for (BladeStorm storm : STORMS.values()) {
@@ -701,7 +795,7 @@ public final class WindMagic {
     private static final class Cyclone {
         final ServerPlayer owner;
         final ServerLevel level;
-        final FxBillboard display;
+        final int tornadoId;
         final Vec3 center;
         final double radius;
         final float height;
@@ -711,12 +805,12 @@ public final class WindMagic {
         long nextDamageTick;
         long nextRiftTick;
 
-        Cyclone(ServerPlayer owner, ServerLevel level, FxBillboard display, Vec3 center,
+        Cyclone(ServerPlayer owner, ServerLevel level, int tornadoId, Vec3 center,
                 double radius, float height, double dps, long endTick, long nextDamageTick,
                 boolean rift, long nextRiftTick) {
             this.owner = owner;
             this.level = level;
-            this.display = display;
+            this.tornadoId = tornadoId;
             this.center = center;
             this.radius = radius;
             this.height = height;

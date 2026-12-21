@@ -35,9 +35,12 @@ public final class MagicTab {
                         output.accept(MagicItems.BODY_BOOK.get());
                         // 蓝量瓶
                         output.accept(MagicItems.MANA_BOTTLE.get());
+                        // 七把法杖（木→石→铜→铁→金→钻石→下界合金）
+                        for (var staff : MagicItems.STAFFS) {
+                            output.accept(staff.get());
+                        }
                         // 徽记也放进来，方便辨认 Tab 图标来源
                         output.accept(MagicItems.MOD_ICON.get());
-                        // 后续：法杖 / 法套装注册后在这里追加 output.accept(...)
                     })
                     .build());
 

@@ -1,0 +1,76 @@
+{
+ "bones": [
+  {
+   "name": "head",
+   "parent": null,
+   "pivot": [
+    0,
+    10,
+    0
+   ]
+  },
+  {
+   "name": "eyes",
+   "parent": "head",
+   "pivot": [
+    0,
+    12,
+    -5.5
+   ]
+  },
+  {
+   "name": "mouth",
+   "parent": "head",
+   "pivot": [
+    0,
+    10.5,
+    -5.5
+   ]
+  },
+  {
+   "name": "tail1",
+   "parent": null,
+   "pivot": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "tail2",
+   "parent": null,
+   "pivot": [
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "name": "tail3",
+   "parent": null,
+   "pivot": [
+    0,
+    2,
+    0
+   ]
+  },
+  {
+   "name": "tail4",
+   "parent": null,
+   "pivot": [
+    0,
+    3,
+    0
+   ]
+  },
+  {
+   "name": "tail5",
+   "parent": null,
+   "pivot": [
+    0,
+    4,
+    0
+   ]
+  }
+ ]
+}

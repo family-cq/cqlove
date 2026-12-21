@@ -58,6 +58,10 @@ public final class MagicItems {
     public static final DeferredItem<Item> MAGMA_PATCH = ITEMS.registerItem("magma_patch",
             Item::new, () -> new Item.Properties().stacksTo(1));
 
+    /** 火焰石头：天炎葬礼落石的镂空石体模型（Blockbench 实体方块，只作特效用） */
+    public static final DeferredItem<Item> FIRE_STONE = ITEMS.registerItem("fire_stone",
+            Item::new, () -> new Item.Properties().stacksTo(1));
+
     /** 旋风柱：风盘（龙卷/天罗/撕裂）、泯风千刃的旋涡贴图（只作实体贴图用，不进物品栏） */
     public static final DeferredItem<Item> WIND_CYCLONE = ITEMS.registerItem("wind_cyclone",
             Item::new, () -> new Item.Properties().stacksTo(1));
@@ -291,6 +295,60 @@ public final class MagicItems {
     /** 草盾：土+草 晶核反应（水盾复用已有 WATER_SHIELD） */
     public static final DeferredItem<Item> SHIELD_PLANT = ITEMS.registerItem("shield_plant",
             Item::new, () -> new Item.Properties().stacksTo(1));
+
+    // ---------------- 招魂术幽灵骨骼（每骨骼一个 Display 部件，客户端骨骼动画用） ----------------
+    public static final DeferredItem<Item> GHOST_BONE_HEAD = ITEMS.registerItem("ghost_bone_head",
+            Item::new, () -> new Item.Properties().stacksTo(1));
+    public static final DeferredItem<Item> GHOST_BONE_EYES = ITEMS.registerItem("ghost_bone_eyes",
+            Item::new, () -> new Item.Properties().stacksTo(1));
+    public static final DeferredItem<Item> GHOST_BONE_MOUTH = ITEMS.registerItem("ghost_bone_mouth",
+            Item::new, () -> new Item.Properties().stacksTo(1));
+    public static final DeferredItem<Item> GHOST_BONE_TAIL1 = ITEMS.registerItem("ghost_bone_tail1",
+            Item::new, () -> new Item.Properties().stacksTo(1));
+    public static final DeferredItem<Item> GHOST_BONE_TAIL2 = ITEMS.registerItem("ghost_bone_tail2",
+            Item::new, () -> new Item.Properties().stacksTo(1));
+    public static final DeferredItem<Item> GHOST_BONE_TAIL3 = ITEMS.registerItem("ghost_bone_tail3",
+            Item::new, () -> new Item.Properties().stacksTo(1));
+    public static final DeferredItem<Item> GHOST_BONE_TAIL4 = ITEMS.registerItem("ghost_bone_tail4",
+            Item::new, () -> new Item.Properties().stacksTo(1));
+    public static final DeferredItem<Item> GHOST_BONE_TAIL5 = ITEMS.registerItem("ghost_bone_tail5",
+            Item::new, () -> new Item.Properties().stacksTo(1));
+
+    /** 招魂术幽灵的骨骼物品表，下标与 {@code GHOST_BONES} 骨骼名一致 */
+    public static final java.util.List<DeferredItem<Item>> GHOST_BONES = java.util.List.of(
+            GHOST_BONE_HEAD, GHOST_BONE_EYES, GHOST_BONE_MOUTH,
+            GHOST_BONE_TAIL1, GHOST_BONE_TAIL2, GHOST_BONE_TAIL3,
+            GHOST_BONE_TAIL4, GHOST_BONE_TAIL5);
+
+    // ================= 七把法杖（攻击/魔力值/攻速/耐久见各行注释） =================
+    /** 木法杖：攻击1 魔力4 攻速1.6 耐久59 */
+    public static final DeferredItem<StaffItem> STAFF_WOOD = registerStaff("staff_wood", 1, 4, 59);
+    /** 石法杖：攻击2 魔力5 攻速1.6 耐久131 */
+    public static final DeferredItem<StaffItem> STAFF_STONE = registerStaff("staff_stone", 2, 5, 131);
+    /** 铜法杖：攻击3 魔力5 攻速1.6 耐久190 */
+    public static final DeferredItem<StaffItem> STAFF_COPPER = registerStaff("staff_copper", 3, 5, 190);
+    /** 铁法杖：攻击4 魔力6 攻速1.6 耐久250 */
+    public static final DeferredItem<StaffItem> STAFF_IRON = registerStaff("staff_iron", 4, 6, 250);
+    /** 金法杖：攻击5 魔力4 攻速1.6 耐久32 */
+    public static final DeferredItem<StaffItem> STAFF_GOLD = registerStaff("staff_gold", 5, 4, 32);
+    /** 钻石法杖：攻击6 魔力7 攻速1.6 耐久1561 */
+    public static final DeferredItem<StaffItem> STAFF_DIAMOND = registerStaff("staff_diamond", 6, 7, 1561);
+    /** 下界合金法杖：攻击7 魔力8 攻速1.6 耐久2031（锻造台合成） */
+    public static final DeferredItem<StaffItem> STAFF_NETHERITE = registerStaff("staff_netherite", 7, 8, 2031);
+
+    /** 法杖列表（顺序与材质升级链一致） */
+    public static final java.util.List<DeferredItem<StaffItem>> STAFFS = java.util.List.of(
+            STAFF_WOOD, STAFF_STONE, STAFF_COPPER, STAFF_IRON,
+            STAFF_GOLD, STAFF_DIAMOND, STAFF_NETHERITE);
+
+    private static DeferredItem<StaffItem> registerStaff(String id, int attack, int magic, int durability) {
+        return ITEMS.registerItem(id,
+                properties -> new StaffItem(properties, magic),
+                () -> StaffItem.properties(attack, durability));
+    }
+
+    // 注：风之翼走纯客户端渲染层（ClientWingsLayer），直接读 wings_model.json 画几何，
+    // 不需要、也不注册任何服务端物品。
 
     /** 模组徽记：创造模式物品栏 Tab 图标（贴图 = assets/cqlove/icons/icon_32x32.png 的副本） */    public static final DeferredItem<Item> MOD_ICON = ITEMS.registerItem("mod_icon",
             Item::new, () -> new Item.Properties().stacksTo(1).rarity(Rarity.EPIC));

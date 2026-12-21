@@ -85,3 +85,35 @@ config="${mod_id}.mixins.json"
 # stop your mod loading on the server for example.
 #[features.${mod_id}]
 #openGLVersion="[3.2,)"
+
+# ===== 暮色森林（Twilight Forest 4.9.4068）原始内容，modId 保持 twilightforest =====
+[[mods]]
+modId = "twilightforest"
+version = "4.9.4068"
+displayName = "The Twilight Forest"
+itemIcon = "twilightforest:twilight_portal_miniature_structure"
+displayURL = "https://www.curseforge.com/minecraft/mc-mods/the-twilight-forest"
+logoFile = "twilightforest_logo.png"
+credits = "By Benimatic (Ben Mazur)"
+authors = "Benimatic, AtomicBlom, Drullkus, Killer_Demon, quadraxis, Tamaized, williewillus, Andromander, GizmoTheMoonPig, jodlodi, SleepyHorse"
+description = '''
+An enchanted forest dimension.
+'''
+enumExtensions="META-INF/enumextensions.json"
+
+[[dependencies.twilightforest]]
+modId = "neoforge"
+type = "required"
+versionRange = "[26.1.2.112,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.twilightforest]]
+modId = "minecraft"
+type = "required"
+versionRange = "[26.1.2]"
+ordering = "NONE"
+side = "BOTH"
+
+[modproperties.twilightforest]
+configuredBackground = "twilightforest:textures/block/mazestone_large_brick.png"

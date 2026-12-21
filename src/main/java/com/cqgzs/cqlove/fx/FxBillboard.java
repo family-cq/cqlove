@@ -25,7 +25,15 @@ public final class FxBillboard extends FxHandle {
     FxBillboard(ServerLevel level, int id, Vec3 pos, ItemStack item,
                 float scaleX, float scaleY, float scaleZ,
                 Display.BillboardConstraints billboard, @Nullable Quaternionf rotation) {
-        super(level, id, VisualFxPayload.KIND_BILLBOARD, pos, scaleX, scaleY, scaleZ, rotation);
+        this(level, id, pos, item, scaleX, scaleY, scaleZ, billboard, rotation, 0);
+    }
+
+    FxBillboard(ServerLevel level, int id, Vec3 pos, ItemStack item,
+                float scaleX, float scaleY, float scaleZ,
+                Display.BillboardConstraints billboard, @Nullable Quaternionf rotation,
+                int group) {
+        super(level, id, VisualFxPayload.KIND_BILLBOARD, pos, scaleX, scaleY, scaleZ, rotation,
+                group);
         this.item = item;
         this.billboard = billboard;
         this.glow = true;
@@ -60,12 +68,13 @@ public final class FxBillboard extends FxHandle {
     protected VisualFxPayload spawnPayload() {
         return VisualFxPayload.spawnBillboard(id, pos.x, pos.y, pos.z,
                 scaleX, scaleY, scaleZ, rotX, rotY, rotZ, rotW,
-                lifeTicks, interpolationTicks, billboard.ordinal(), glow, item);
+                lifeTicks, interpolationTicks, billboard.ordinal(), glow, item, group, state);
     }
 
     @Override
     protected VisualFxPayload updatePayload() {
         return VisualFxPayload.update(id, VisualFxPayload.KIND_BILLBOARD, pos.x, pos.y, pos.z,
-                scaleX, scaleY, scaleZ, rotX, rotY, rotZ, rotW, lifeTicks, interpolationTicks);
+                scaleX, scaleY, scaleZ, rotX, rotY, rotZ, rotW, lifeTicks, interpolationTicks,
+                group, state);
     }
 }

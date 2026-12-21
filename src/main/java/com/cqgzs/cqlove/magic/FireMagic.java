@@ -102,15 +102,14 @@ public final class FireMagic {
 
     /** 轰天：爆炸 30 点范围伤害，并点燃爆炸范围内的方块（水中/雨天不点燃） */
     public static void skySmash(SkillContext ctx) {
-        windupThen(ctx, () -> {
-            fistFx(ctx);
+        windupThen(ctx, () -> stoneFlight(ctx, () -> {
             Vec3 hit = ctx.targetPos();
             explodeFx(ctx.level(), hit);
             areaDamage(ctx, hit, 3.0D, 30.0D);
             if (!ctx.level().isRainingAt(BlockPos.containing(hit))) {
                 igniteGround(ctx.level(), hit, 2);
             }
-        });
+        }));
     }
 
     /**
@@ -118,8 +117,7 @@ public final class FireMagic {
      * 水中也生成并附气泡柱粒子；雨天附蒸发气体粒子。
      */
     public static void earthEvil(SkillContext ctx) {
-        windupThen(ctx, () -> {
-            fistFx(ctx);
+        windupThen(ctx, () -> stoneFlight(ctx, () -> {
             ServerLevel level = ctx.level();
             // 关键：落点可能在空中（打到飞行生物/方块侧面），一律往下找真正的地面再铺岩浆
             Vec3 hit = GroundDecal.groundBelow(level, ctx.targetPos(), 12);
@@ -143,26 +141,27 @@ public final class FireMagic {
                         : (level.isRainingAt(BlockPos.containing(hit)) ? ParticleTypes.CLOUD : ParticleTypes.LAVA);
                 level.sendParticles(particle, hit.x, hit.y + 0.2D, hit.z, 4, 1.2D, 0.15D, 1.2D, 0.0D);
             }, magma == null ? null : magma::discard);
-        });
+        }));
     }
 
     /** 落石飞行时长（tick）：石头从头顶砸到目标的过程，够长才看得清 */
     private static final int STONE_FALL_TICKS = 8;
 
     /**
-     * 生成一颗可见的"火焰石头"（岩浆块，放大 1.2 倍、全亮，飞行途中带火焰拖尾）。
+     * 生成一颗可见的"火焰石头"（Blockbench 镂空石体模型，放大 1.5 倍、全亮，
+     * 飞行途中带火焰拖尾）。模型 elements 已以几何中心为原点，pos 即石头中心。
      *
-     * <p>与其他特效一致：服务端只发描述包，方块实体由客户端自己生成渲染。</p>
+     * <p>与其他特效一致：服务端只发描述包，模型由客户端自己生成渲染。</p>
      */
-    private static @org.jspecify.annotations.Nullable FxBlock createStoneDisplay(ServerLevel level, Vec3 pos) {
-        return FxNet.block(level, pos, Blocks.MAGMA_BLOCK.defaultBlockState(),
-                1.2F, 1.2F, 1.2F, null, true);
+    private static @org.jspecify.annotations.Nullable FxBillboard createStoneDisplay(ServerLevel level, Vec3 pos) {
+        return FxNet.billboard(level, pos, com.cqgzs.cqlove.item.MagicItems.FIRE_STONE.get(),
+                1.5F, 1.5F, 1.5F, net.minecraft.world.entity.Display.BillboardConstraints.FIXED,
+                null, 0);
     }
 
     /** 九宫：90 点爆炸，2 秒后以落点为中心 8 个方位（±2）同时再炸一次 */
     public static void ninePalace(SkillContext ctx) {
-        windupThen(ctx, () -> {
-            fistFx(ctx);
+        windupThen(ctx, () -> stoneFlight(ctx, () -> {
             ServerLevel level = ctx.level();
             Vec3 hit = ctx.targetPos();
             explodeFx(level, hit);
@@ -180,7 +179,7 @@ public final class FireMagic {
                     });
                 }
             });
-        });
+        }));
     }
 
     // ------------------------------------------------------------------
@@ -229,7 +228,7 @@ public final class FireMagic {
      */
     private static void launchStone(SkillContext ctx, Vec3 from, LivingEntity target, Vec3 fallback) {
         ServerLevel level = ctx.level();
-        final FxBlock stone = createStoneDisplay(level, from);
+        final FxBillboard stone = createStoneDisplay(level, from);
         final int[] step = {0};
         MagicScheduler.every(level, 1, STONE_FALL_TICKS, () -> {
             step[0]++;
@@ -406,10 +405,38 @@ public final class FireMagic {
         MagicDamage.playSound(ctx.level(), ctx.targetPos(), SoundEvents.FIRE_AMBIENT, 0.6F, 1.2F);
     }
 
-    /** 火焰拳头拖尾（中阶）：稍粗的火焰粒子线 + 发射音 */
-    private static void fistFx(SkillContext ctx) {
-        MagicDamage.line(ctx.level(), ctx.origin(), ctx.targetPos(), ParticleTypes.FLAME, 0.35D);
-        MagicDamage.playSound(ctx.level(), ctx.player().position(), SoundEvents.BLAZE_SHOOT, 0.8F, 1.0F);
+    /**
+     * 火焰拳头拖尾（中阶）：一颗火焰石头从玩家飞向落点（带火焰拖尾），命中后触发技能本体。
+     * 飞行时长随距离（每 1.2 格 1 tick，6~16 tick），轻微上抛弧线。
+     */
+    private static void stoneFlight(SkillContext ctx, Runnable onImpact) {
+        ServerLevel level = ctx.level();
+        Vec3 from = ctx.origin();
+        Vec3 to = ctx.targetPos();
+        double dist = from.distanceTo(to);
+        int ticks = (int) Math.max(6L, Math.min(16L, Math.round(dist * 1.2D)));
+        final FxBillboard stone = createStoneDisplay(level, from);
+        MagicDamage.playSound(level, from, SoundEvents.BLAZE_SHOOT, 0.8F, 1.0F);
+        final int[] step = {0};
+        MagicScheduler.every(level, 1, ticks, () -> {
+            step[0]++;
+            double progress = Math.min(1.0D, (double) step[0] / ticks);
+            Vec3 pos = from.lerp(to, progress);
+            double arc = Math.sin(progress * Math.PI) * Math.min(1.2D, dist * 0.12D);
+            if (stone != null) {
+                stone.setPos(pos.x, pos.y + arc, pos.z);
+            }
+            // 拖尾：石头飞到哪儿烧到哪儿
+            level.sendParticles(ParticleTypes.FLAME, pos.x, pos.y + arc, pos.z,
+                    3, 0.18D, 0.18D, 0.18D, 0.01D);
+            level.sendParticles(ParticleTypes.SMOKE, pos.x, pos.y + arc, pos.z,
+                    1, 0.1D, 0.1D, 0.1D, 0.008D);
+        }, () -> {
+            if (stone != null) {
+                stone.discard();
+            }
+            onImpact.run();
+        });
     }
 
     /** 爆炸特效（不破坏地形）：爆炸粒子 + 爆炸音 */

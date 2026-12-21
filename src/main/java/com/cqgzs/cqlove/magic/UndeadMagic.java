@@ -45,6 +45,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 
 import com.cqgzs.cqlove.fx.FxBillboard;
+import com.cqgzs.cqlove.fx.FxNet;
 import com.cqgzs.cqlove.item.MagicItems;
 import com.cqgzs.cqlove.lan.PvpApi;
 import com.cqgzs.cqlove.network.MagicCirclePayload;
@@ -185,7 +186,7 @@ public final class UndeadMagic {
         ServerLevel level = ctx.level();
         Vec3 pos = player.position().add(1.4D, 1.3D, 0.0D);
         // 立体鬼魂：真实方块拼出的漂浮人形，不再是平面图片
-        GhostVisual visual = new GhostVisual(level, pos);
+        GhostVisual visual = new GhostVisual(level, pos, GHOST_SEQ.getAndIncrement());
         GHOSTS.add(new Ghost(player, level, pos, visual));
         soulBurst(level, pos, 1.4D);
         play(level, pos, SoundEvents.SOUL_ESCAPE.value(), 1.2F, 0.6F);
@@ -505,6 +506,7 @@ public final class UndeadMagic {
         }
 
         tickGhosts();
+        tickGhostFireballs();
         tickWraiths();
         tickDomains();
         tickCataclysms();
@@ -583,52 +585,67 @@ public final class UndeadMagic {
     }
 
     // ==================================================================
-    // 招魂术：纯虚拟鬼魂（服务端零实体，客户端只有一张面片）
+    // 招魂术：纯虚拟鬼魂（8 骨骼 Display + 客户端骨骼动画 + 嘴喷火焰弹）
     // ==================================================================
 
+    /** 动画状态（与服务端 {@code VisualFxPayload.state} 对应） */
+    private static final int GHOST_STATE_IDLE = 0;
+    private static final int GHOST_STATE_MOVE = 1;
+    private static final int GHOST_STATE_ATTACK = 2;
+
+    private static final double GHOST_BLAST = 60.0D;          // 幽灵火焰弹爆炸伤害
+    private static final double GHOST_BLAST_RADIUS = 3.0D;    // 爆炸半径
+    private static final int GHOST_BLAST_COOLDOWN = 60;       // 3 秒一发
+    private static final int GHOST_ATTACK_ANIM_TICKS = 28;    // attack 动画 1.4 秒
+    private static final double GHOST_FIRE_RANGE = 8.0D;      // 喷火距离
+    /** 嘴部相对幽灵锚点的偏移（bedrock px -> 格，1px = 1/16） */
+    private static final Vec3 GHOST_MOUTH_OFFSET = new Vec3(0.0D, 10.5D / 16.0D, -5.5D / 16.0D);
+
+    private static final java.util.concurrent.atomic.AtomicInteger GHOST_SEQ =
+            new java.util.concurrent.atomic.AtomicInteger(1);
+
     /**
-     * 立体鬼魂外观：一组真实方块拼出的漂浮人形（头 / 躯干 / 双臂 / 双眼），
-     * 由客户端 Display.BlockDisplay 渲染，有厚度、绕着看不穿帮，也不是平面贴图。
+     * 幽灵外观：8 个骨骼部件（head / eyes / mouth / tail1..tail5），
+     * 每骨骼一个客户端 Display，物品模型由 Blockbench 模型
+     * {@code D:/ai_workbuddy/youling/youling.geo.json} 转换生成。
+     * 同组骨骼在客户端做骨骼动画（idle / move / attack）。
      */
     private static final class GhostVisual {
-        final List<com.cqgzs.cqlove.fx.FxBlock> blocks = new ArrayList<>();
-        /** 各块相对鬼魂中心的偏移：x, y, z, sx, sy, sz, 方块 */
-        private static final Object[][] PARTS = {
-                {0.0D, 0.62D, 0.0D, 0.42F, 0.42F, 0.42F, net.minecraft.world.level.block.Blocks.SOUL_SAND},      // 头
-                {0.0D, 0.12D, 0.0D, 0.52F, 0.62F, 0.42F, net.minecraft.world.level.block.Blocks.SOUL_SOIL},     // 躯干
-                {-0.44D, 0.18D, 0.0D, 0.22F, 0.50F, 0.22F, net.minecraft.world.level.block.Blocks.SOUL_SOIL},  // 左臂
-                {0.44D, 0.18D, 0.0D, 0.22F, 0.50F, 0.22F, net.minecraft.world.level.block.Blocks.SOUL_SOIL},   // 右臂
-                {-0.14D, 0.66D, 0.23D, 0.12F, 0.12F, 0.12F, net.minecraft.world.level.block.Blocks.GLOWSTONE}, // 左眼
-                {0.14D, 0.66D, 0.23D, 0.12F, 0.12F, 0.12F, net.minecraft.world.level.block.Blocks.GLOWSTONE}   // 右眼
-        };
+        final int group;
+        final List<FxBillboard> bones = new ArrayList<>();
+        int state = GHOST_STATE_IDLE;
 
-        GhostVisual(ServerLevel level, Vec3 pos) {
-            for (Object[] part : PARTS) {
-                net.minecraft.world.level.block.Block block = (net.minecraft.world.level.block.Block) part[6];
-                blocks.add(com.cqgzs.cqlove.fx.FxNet.block(level, pos, block.defaultBlockState(),
-                        (Float) part[3], (Float) part[4], (Float) part[5], null, true));
+        GhostVisual(ServerLevel level, Vec3 pos, int group) {
+            this.group = group;
+            for (var boneItem : MagicItems.GHOST_BONES) {
+                bones.add(FxNet.billboard(level, pos, boneItem.get(), 1.0F, 1.0F, 1.0F,
+                        net.minecraft.world.entity.Display.BillboardConstraints.FIXED,
+                        null, group));
             }
             setPos(pos);
         }
 
         void setPos(Vec3 pos) {
-            for (int i = 0; i < blocks.size(); i++) {
-                Object[] part = PARTS[i];
-                // FxBlock 锚点在方块下角，回退半个自身尺寸让人形各部位相对中心对称
-                double hx = (Float) part[3] * 0.5D;
-                double hy = (Float) part[4] * 0.5D;
-                double hz = (Float) part[5] * 0.5D;
-                blocks.get(i).setPos(pos.x + (Double) part[0] - hx,
-                        pos.y + (Double) part[1] - hy,
-                        pos.z + (Double) part[2] - hz);
+            for (FxBillboard bone : bones) {
+                bone.setPos(pos);
+            }
+        }
+
+        void setState(int newState) {
+            if (state == newState) {
+                return;
+            }
+            state = newState;
+            for (FxBillboard bone : bones) {
+                bone.setState(newState);
             }
         }
 
         void discard() {
-            for (var block : blocks) {
-                block.discard();
+            for (FxBillboard bone : bones) {
+                bone.discard();
             }
-            blocks.clear();
+            bones.clear();
         }
     }
 
@@ -639,6 +656,8 @@ public final class UndeadMagic {
         final GhostVisual visual;
         double hp = GHOST_HEALTH;
         int attackCooldown;
+        int animState = GHOST_STATE_IDLE;
+        long attackAnimUntil;
 
         Ghost(ServerPlayer owner, ServerLevel level, Vec3 pos, GhostVisual visual) {
             this.owner = owner;
@@ -650,7 +669,7 @@ public final class UndeadMagic {
 
     private static final List<Ghost> GHOSTS = new ArrayList<>();
 
-    /** 每 tick 驱动虚拟鬼魂：跟随 / 离地悬浮 / 魔法攻击 / 被围攻时消耗灵体值 */
+    /** 每 tick 驱动虚拟鬼魂：跟随 / 悬浮 / 状态动画 / 嘴喷火焰弹 / 被围攻时消耗灵体值 */
     private static void tickGhosts() {
         Iterator<Ghost> iterator = GHOSTS.iterator();
         while (iterator.hasNext()) {
@@ -684,7 +703,17 @@ public final class UndeadMagic {
             // 离地约一格：夹在主人脚下与头顶上方 1.4 格之间
             double y = Math.max(home.y - 0.15D, Math.min(home.y + 1.4D, want.y));
             want = new Vec3(want.x, y, want.z);
+            Vec3 before = ghost.pos;
             ghost.pos = ghost.pos.add(want.subtract(ghost.pos).scale(0.35D));
+
+            // 动画状态：攻击动画播放中 > 是否在移动 > 待机；变化时广播给客户端
+            int newState = now < ghost.attackAnimUntil ? GHOST_STATE_ATTACK
+                    : (ghost.pos.distanceToSqr(before) > 1.0E-4D
+                            ? GHOST_STATE_MOVE : GHOST_STATE_IDLE);
+            if (newState != ghost.animState) {
+                ghost.animState = newState;
+                ghost.visual.setState(newState);
+            }
             ghost.visual.setPos(ghost.pos);
 
             if (now % 10L == 0L) {
@@ -692,18 +721,16 @@ public final class UndeadMagic {
                         ghost.pos.x, ghost.pos.y, ghost.pos.z, 2, 0.2D, 0.3D, 0.2D, 0.01D);
             }
 
-            // 魔法攻击：贴近目标后每 20 tick 造成 10 点亡灵魔法伤害（物理攻击为 0）
+            // 攻击：喷火焰弹（嘴部发射，命中爆炸 60 点 + 点燃）
             if (ghost.attackCooldown > 0) {
                 ghost.attackCooldown--;
             }
             if (target != null && ghost.attackCooldown <= 0
                     && ghost.pos.distanceTo(target.position().add(0.0D,
-                            target.getBbHeight() * 0.6D, 0.0D)) < 2.6D) {
-                ghost.attackCooldown = 20;
-                MagicDamage.magicDamage(ghost.owner, target, GHOST_MAGIC, MagicElement.UNDEAD);
-                ghost.level.sendParticles(ParticleTypes.SOUL,
-                        target.getX(), target.getY() + 1.0D, target.getZ(), 10,
-                        0.3D, 0.4D, 0.3D, 0.03D);
+                            target.getBbHeight() * 0.6D, 0.0D)) < GHOST_FIRE_RANGE) {
+                ghost.attackCooldown = GHOST_BLAST_COOLDOWN;
+                ghost.attackAnimUntil = now + GHOST_ATTACK_ANIM_TICKS;
+                fireGhostBlast(ghost, target);
             }
 
             // 灵体值 30：被周围敌对生物近身时逐渐消散（每 20 tick 每只 -2）
@@ -716,6 +743,105 @@ public final class UndeadMagic {
                 }
             }
         }
+    }
+
+    /** 幽灵火焰弹：服务端虚拟弹道，命中敌对生物 / 撞方块 / 超时即爆炸 */
+    private static final class GhostFireball {
+        final ServerPlayer owner;
+        final ServerLevel level;
+        Vec3 pos;
+        final Vec3 vel;
+        final FxBillboard visual;
+        int life;
+
+        GhostFireball(ServerPlayer owner, ServerLevel level, Vec3 pos, Vec3 vel) {
+            this.owner = owner;
+            this.level = level;
+            this.pos = pos;
+            this.vel = vel;
+            this.visual = FxNet.billboard(level, pos, net.minecraft.world.item.Items.FIRE_CHARGE,
+                    0.55F, 0.55F, 0.55F,
+                    net.minecraft.world.entity.Display.BillboardConstraints.CENTER, null);
+            this.visual.expireAfter(60);
+        }
+    }
+
+    private static final List<GhostFireball> GHOST_FIREBALLS = new ArrayList<>();
+
+    private static void tickGhostFireballs() {
+        if (GHOST_FIREBALLS.isEmpty()) {
+            return;
+        }
+        Iterator<GhostFireball> iterator = GHOST_FIREBALLS.iterator();
+        while (iterator.hasNext()) {
+            GhostFireball fireball = iterator.next();
+            fireball.life++;
+            fireball.pos = fireball.pos.add(fireball.vel);
+            fireball.visual.setPos(fireball.pos);
+            if (fireball.life % 2 == 0) {
+                fireball.level.sendParticles(ParticleTypes.FLAME,
+                        fireball.pos.x, fireball.pos.y, fireball.pos.z,
+                        1, 0.05D, 0.05D, 0.05D, 0.0D);
+            }
+            boolean hitEntity = false;
+            for (LivingEntity victim : fireball.level.getEntitiesOfClass(LivingEntity.class,
+                    new AABB(fireball.pos, fireball.pos).inflate(0.9D))) {
+                if (SummonRegistry.isValidEnemy(fireball.owner, victim)) {
+                    hitEntity = true;
+                    break;
+                }
+            }
+            net.minecraft.core.BlockPos blockPos = net.minecraft.core.BlockPos.containing(fireball.pos);
+            var state = fireball.level.getBlockState(blockPos);
+            boolean hitBlock = state.blocksMotion();
+            if (hitEntity || hitBlock || fireball.life > 50) {
+                ghostBlast(fireball);
+                iterator.remove();
+            }
+        }
+    }
+
+    /** 爆炸：半径 3 格内所有敌对生物 60 点火焰伤害 + 点燃 5 秒 */
+    private static void ghostBlast(GhostFireball fireball) {
+        fireball.visual.discard();
+        MagicDamage.playSound(fireball.level, fireball.pos,
+                SoundEvents.GENERIC_EXPLODE.value(), 1.0F, 0.9F);
+        MagicDamage.playSound(fireball.level, fireball.pos, SoundEvents.BLAZE_BURN, 1.0F, 0.6F);
+        fireball.level.sendParticles(ParticleTypes.EXPLOSION,
+                fireball.pos.x, fireball.pos.y, fireball.pos.z, 4, 0.4D, 0.4D, 0.4D, 0.0D);
+        fireball.level.sendParticles(ParticleTypes.LAVA,
+                fireball.pos.x, fireball.pos.y, fireball.pos.z, 12, 0.6D, 0.6D, 0.6D, 0.0D);
+        for (LivingEntity victim : fireball.level.getEntitiesOfClass(LivingEntity.class,
+                new AABB(fireball.pos, fireball.pos).inflate(GHOST_BLAST_RADIUS))) {
+            if (!SummonRegistry.isValidEnemy(fireball.owner, victim)) {
+                continue;
+            }
+            victim.igniteForSeconds(5.0F);
+            MagicDamage.magicDamage(fireball.owner, victim, GHOST_BLAST, MagicElement.FIRE);
+        }
+    }
+
+    /** 从嘴部（按朝向旋转后的偏移）发射火焰弹，朝目标飞行 */
+    private static void fireGhostBlast(Ghost ghost, LivingEntity target) {
+        Vec3 aim = target.position().add(0.0D, target.getBbHeight() * 0.6D, 0.0D);
+        Vec3 delta = aim.subtract(ghost.pos);
+        double len = delta.length();
+        if (len < 1.0E-4D) {
+            return;
+        }
+        Vec3 dir = delta.scale(1.0D / len);
+        // 幽灵朝向与客户端一致：yaw 使模型正面(-z)对准移动方向
+        float yaw = (float) Math.atan2(-dir.x, -dir.z);
+        double sin = Math.sin(yaw);
+        double cos = Math.cos(yaw);
+        // JOML rotateY: x' = x cos + z sin, z' = -x sin + z cos
+        Vec3 mouthLocal = new Vec3(
+                GHOST_MOUTH_OFFSET.x * cos + GHOST_MOUTH_OFFSET.z * sin,
+                GHOST_MOUTH_OFFSET.y,
+                -GHOST_MOUTH_OFFSET.x * sin + GHOST_MOUTH_OFFSET.z * cos);
+        Vec3 mouth = ghost.pos.add(mouthLocal);
+        MagicDamage.playSound(ghost.level, mouth, SoundEvents.BLAZE_SHOOT, 1.0F, 0.7F);
+        GHOST_FIREBALLS.add(new GhostFireball(ghost.owner, ghost.level, mouth, dir.scale(0.9D)));
     }
 
     // ==================================================================

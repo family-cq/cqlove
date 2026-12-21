@@ -69,6 +69,20 @@ public final class MagicNetworkHandler {
         }
     }
 
+    /** 客户端：一条电弧（雷电），客户端本地建实体程序化生成几何并渲染 */
+    public static void handleArc(ArcPayload payload, IPayloadContext context) {
+        if (FMLEnvironment.getDist() == Dist.CLIENT) {
+            context.enqueueWork(() -> com.cqgzs.cqlove.client.ClientArcs.accept(payload));
+        }
+    }
+
+    /** 客户端：龙卷风特效（风系旋风 / 水系洪卷），客户端渲染层画 8 骨骼旋转模型 */
+    public static void handleTornado(TornadoPayload payload, IPayloadContext context) {
+        if (FMLEnvironment.getDist() == Dist.CLIENT) {
+            context.enqueueWork(() -> com.cqgzs.cqlove.client.ClientTornadoLayer.accept(payload));
+        }
+    }
+
     /** 服务端：摄魄控心按住 Alt 时的右键移动 / 左键攻击（服务端按玩家视线重新算目标） */
     public static void handleMindControl(MindControlPayload payload, IPayloadContext context) {
         if (context.player() instanceof ServerPlayer player) {

@@ -1,0 +1,116 @@
+{
+ "bones": [
+  {
+   "name": "root",
+   "parent": null,
+   "pivot": [
+    1,
+    13,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "debris",
+   "parent": "root",
+   "pivot": [
+    1,
+    2,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "funnel_0",
+   "parent": "root",
+   "pivot": [
+    1,
+    3,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "funnel_1",
+   "parent": "root",
+   "pivot": [
+    1,
+    7,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "funnel_2",
+   "parent": "root",
+   "pivot": [
+    1,
+    11,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "funnel_3",
+   "parent": "root",
+   "pivot": [
+    1,
+    15,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "funnel_4",
+   "parent": "root",
+   "pivot": [
+    1,
+    19,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "cloud_top",
+   "parent": "root",
+   "pivot": [
+    1,
+    23.5,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  }
+ ]
+}

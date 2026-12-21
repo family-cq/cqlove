@@ -183,7 +183,8 @@ public final class ThunderMagic {
             return;
         }
         Vec3 hit = target.position().add(0.0D, target.getBbHeight() * 0.5D, 0.0D);
-        MagicDamage.line(level, hit.add(0.0D, 3.0D, 0.0D), hit, ParticleTypes.ELECTRIC_SPARK, 0.4D);
+        // 从天而降的一条短电弧砸在目标身上（原来是 ELECTRIC_SPARK 粒子直线）
+        ArcFx.bolt(level, hit.add(0.0D, 3.0D, 0.0D), hit, ArcFx.DEFAULT_THICKNESS, 5, 5);
         level.sendParticles(ParticleTypes.ELECTRIC_SPARK, hit.x, hit.y, hit.z, 6, 0.3D, 0.3D, 0.3D, 0.05D);
     }
 
@@ -216,7 +217,13 @@ public final class ThunderMagic {
             level.sendParticles(ParticleTypes.ELECTRIC_SPARK,
                     center.x, center.y + 0.3D, center.z,
                     2 + (int) (progress * 8.0D), 0.15D, 0.5D, 0.15D, 0.03D);
-            // 3. 收拢瞬间：小炸闪 + 一记电流炸响，紧接着天雷落下
+            // 3. 从收缩环向中心抽一条短电弧：电荷往中心聚的「噼啪」感（每 3 tick 一条）
+            if (radius > 0.35D && elapsed[0] % 3 == 0) {
+                double arcAngle = level.getRandom().nextDouble() * Math.PI * 2.0D;
+                Vec3 outer = center.add(Math.cos(arcAngle) * radius, 0.2D, Math.sin(arcAngle) * radius);
+                ArcFx.spark(level, outer, center.add(0.0D, 0.7D, 0.0D));
+            }
+            // 4. 收拢瞬间：小炸闪 + 一记电流炸响，紧接着天雷落下
             if (elapsed[0] == windup) {
                 level.sendParticles(net.minecraft.core.particles.ColorParticleOption.create(
                         ParticleTypes.FLASH, 0xFFEAF6FF), center.x, center.y + 0.6D, center.z,

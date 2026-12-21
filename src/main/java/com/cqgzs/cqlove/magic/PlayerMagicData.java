@@ -157,7 +157,10 @@ public final class PlayerMagicData implements ValueIOSerializable {
         setMana(this.mana + amount);
     }
 
-    /** 魔力（魔法攻击力）= 基础 3 + 魔力天赋 + 火神 / 雷神 / 云冰晶界 +100，无畏 +12，永恒幻想 +100，祝福增益 */
+    /**
+     * 魔力（魔法攻击力）= 基础 3 + 魔力天赋 + 火神 / 雷神 / 云冰晶界 +100，无畏 +12，永恒幻想 +100，祝福增益。
+     * 不含手持法杖加成（无 player 上下文时用这个）。
+     */
     public double magicPower() {
         return BASE_MAGIC_POWER + MagicTalent.MAGIC_POWER.valueAt(talentLevel(MagicTalent.MAGIC_POWER))
                 + (fireGodActive() ? 100.0D : 0.0D)
@@ -166,6 +169,17 @@ public final class PlayerMagicData implements ValueIOSerializable {
                 + (mindValorActive() ? 12.0D : 0.0D)
                 + (mindFantasyActive ? 100.0D : 0.0D)
                 + blessMagicPower();
+    }
+
+    /**
+     * 魔力【基础值】：在 {@link #magicPower()} 之上把手持法杖的魔力值并进来。
+     *
+     * <p>法杖加成属于玩家自身属性的一部分，必须进基础值——这样伤害计算时
+     * 会随元素精通 / 暴击一起缩放，而不是作为独立项加在最终伤害上；
+     * /magic 面板、召唤物继承等所有读取魔力的地方也统一生效。</p>
+     */
+    public double magicPower(net.minecraft.world.entity.player.Player player) {
+        return magicPower() + com.cqgzs.cqlove.item.StaffItem.magicPowerOf(player);
     }
 
     // ------------------------------------------------------------------

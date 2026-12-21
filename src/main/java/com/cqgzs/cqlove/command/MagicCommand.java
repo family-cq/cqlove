@@ -250,7 +250,7 @@ public final class MagicCommand {
         StringBuilder builder = new StringBuilder();
         builder.append("阶级: ").append(data.rank().display())
                 .append(" | 蓝量: ").append(String.format("%.1f/%.1f", data.mana(), data.maxMana()))
-                .append(" | 魔力: ").append(String.format("%.1f", data.magicPower()))
+                .append(" | 魔力: ").append(String.format("%.1f", data.magicPower(player)))
                 .append(" | 天赋点: ").append(data.talentPoints())
                 .append("\n已觉醒: ");
         if (data.awakened().isEmpty()) {

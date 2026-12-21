@@ -561,7 +561,8 @@ public final class SkillRegistry {
         implement("thunder_0_1", ctx -> {
             Vec3 from = ctx.origin();
             Vec3 to = ctx.targetPos();
-            MagicDamage.line(ctx.level(), from, to, ParticleTypes.ELECTRIC_SPARK, 0.5D);
+            // 从手到目标拉出一条带分叉的细电弧（原来是 ELECTRIC_SPARK 粒子直线）
+            ArcFx.bolt(ctx.level(), from, to, ArcFx.DEFAULT_THICKNESS * 0.9F, 7, 10);
             MagicDamage.playSound(ctx.level(), to, SoundEvents.LIGHTNING_BOLT_IMPACT, 0.5F, 1.8F);
             LivingEntity target = ctx.targetEntity();
             if (target != null) {
@@ -592,14 +593,18 @@ public final class SkillRegistry {
             }
             if (targets.isEmpty()) {
                 for (int i = 0; i < 3; i++) {
-                    MagicDamage.line(ctx.level(), from, center, ParticleTypes.ELECTRIC_SPARK, 0.5D);
+                    ArcFx.bolt(ctx.level(), from, center.add(
+                            (ctx.level().getRandom().nextDouble() - 0.5D) * 0.8D,
+                            (ctx.level().getRandom().nextDouble() - 0.5D) * 0.8D,
+                            (ctx.level().getRandom().nextDouble() - 0.5D) * 0.8D),
+                            ArcFx.DEFAULT_THICKNESS * 0.85F, 6, 9);
                 }
                 MagicDamage.playSound(ctx.level(), center, SoundEvents.LIGHTNING_BOLT_IMPACT, 0.5F, 1.6F);
                 return;
             }
             for (LivingEntity target : targets) {
                 Vec3 hit = target.position().add(0.0D, target.getBbHeight() * 0.5D, 0.0D);
-                MagicDamage.line(ctx.level(), from, hit, ParticleTypes.ELECTRIC_SPARK, 0.5D);
+                ArcFx.bolt(ctx.level(), from, hit, ArcFx.DEFAULT_THICKNESS * 0.85F, 6, 9);
                 ctx.damage(target, 3.0D);
             }
             MagicDamage.playSound(ctx.level(), center, SoundEvents.LIGHTNING_BOLT_IMPACT, 0.5F, 1.6F);

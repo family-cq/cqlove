@@ -115,6 +115,7 @@ public final class ClientVisualFx {
             existing.entity.getInterpolation().interpolateTo(
                     new Vec3(payload.x(), payload.y(), payload.z()), 0.0F, 0.0F);
             rememberTransform(existing, payload);
+            trackIfBone(payload, existing.entity);
             return;
         }
         Entity entity = switch (payload.kind()) {
@@ -134,6 +135,23 @@ public final class ClientVisualFx {
         entry.expireGameTime = level.getGameTime() + payload.lifeTicks();
         rememberTransform(entry, payload);
         ACTIVE.put(payload.id(), entry);
+        trackIfBone(payload, entity);
+    }
+
+    /** 招魂术幽灵：带骨骼分组的面片交给骨骼动画驱动器（骨骼名从物品 id 解析） */
+    private static void trackIfBone(VisualFxPayload payload, Entity entity) {
+        if (payload.group() != 0) {
+            ClientGhostFx.track(payload.id(), payload.group(),
+                    boneNameOf(payload), payload.state(), entity);
+        }
+    }
+
+    /** 物品注册名 {@code cqlove:ghost_bone_head} -> 骨骼名 {@code head} */
+    @Nullable
+    private static String boneNameOf(VisualFxPayload payload) {
+        String path = net.minecraft.core.registries.BuiltInRegistries.ITEM
+                .getKey(payload.item().getItem()).getPath();
+        return path.startsWith("ghost_bone_") ? path.substring("ghost_bone_".length()) : null;
     }
 
     private static void update(ClientLevel level, VisualFxPayload payload) {
@@ -143,6 +161,9 @@ public final class ClientVisualFx {
         }
         boolean geometryChanged = !sameTransform(entry, payload);
         applyTransform(level, entry, payload, geometryChanged);
+        if (payload.group() != 0) {
+            ClientGhostFx.updateState(payload.id(), payload.state());
+        }
     }
 
     private static void applyTransform(ClientLevel level, Entry entry, VisualFxPayload payload,
@@ -171,6 +192,7 @@ public final class ClientVisualFx {
         if (entry != null) {
             entry.entity.discard();
         }
+        ClientGhostFx.untrack(id);
     }
 
     /** 每客户端 tick：清掉过期特效（服务端崩溃 / remove 丢包的兜底） */
@@ -199,8 +221,10 @@ public final class ClientVisualFx {
             if (entry.expireGameTime <= now || entry.entity.isRemoved()) {
                 entry.entity.discard();
                 iterator.remove();
+                ClientGhostFx.untrack(entry.model.id());
             }
         }
+        ClientGhostFx.tick(now);
     }
 
     /** 退出世界 / 换维度：清空全部客户端特效实体 */
@@ -210,6 +234,7 @@ public final class ClientVisualFx {
         }
         ACTIVE.clear();
         boundLevel = null;
+        ClientGhostFx.clear();
     }
 
     @Nullable

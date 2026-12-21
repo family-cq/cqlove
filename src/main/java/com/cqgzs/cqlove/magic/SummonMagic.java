@@ -415,7 +415,7 @@ public final class SummonMagic {
             s.setJump(jump.getValue());
         }
         // 魔力沿用「等于攻击力」的口径（此时攻击已 ×2 并叠加玩家一半），再加玩家魔力的一半
-        s.setMagicPower(attack + data.magicPower() * share);
+        s.setMagicPower(attack + data.magicPower(player) * share);
         s.setCritChance(s.critChance() + data.critChance() * share);
         s.setCritDamage(s.critDamage() + data.critDamage() * share);
         s.setMagicCritChance(s.magicCritChance() + data.magicCritChance() * share);

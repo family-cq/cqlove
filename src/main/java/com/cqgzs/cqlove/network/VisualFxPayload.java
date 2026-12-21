@@ -40,7 +40,9 @@ public record VisualFxPayload(
         boolean glow,
         ItemStack item,
         BlockState block,
-        Component text) implements CustomPacketPayload {
+        Component text,
+        int group,
+        int state) implements CustomPacketPayload {
 
     /** 新建：完整描述（模型 + 变换 + 生命周期） */
     public static final int ACTION_SPAWN = 0;
@@ -83,6 +85,9 @@ public record VisualFxPayload(
         buf.writeFloat(payload.rotW);
         buf.writeVarInt(payload.lifeTicks);
         buf.writeVarInt(payload.interpolationTicks);
+        // 骨骼分组（>0 时客户端按组做骨骼动画）与动画状态（0=idle 1=move 2=attack）
+        buf.writeVarInt(payload.group);
+        buf.writeVarInt(payload.state);
         if (payload.action == ACTION_SPAWN) {
             buf.writeByte(payload.billboard);
             buf.writeInt(payload.background);
@@ -113,6 +118,8 @@ public record VisualFxPayload(
         float rotW = buf.readFloat();
         int lifeTicks = buf.readVarInt();
         int interpolationTicks = buf.readVarInt();
+        int group = buf.readVarInt();
+        int state = buf.readVarInt();
         int billboard = 0;
         int background = 0;
         boolean glow = false;
@@ -126,9 +133,9 @@ public record VisualFxPayload(
             switch (kind) {
                 case KIND_BILLBOARD -> item = ItemStack.OPTIONAL_STREAM_CODEC.decode(buf);
                 case KIND_BLOCK -> {
-                    BlockState state = Block.BLOCK_STATE_REGISTRY.byId(buf.readVarInt());
-                    if (state != null) {
-                        block = state;
+                    BlockState blockState = Block.BLOCK_STATE_REGISTRY.byId(buf.readVarInt());
+                    if (blockState != null) {
+                        block = blockState;
                     }
                 }
                 case KIND_TEXT -> text = ComponentSerialization.STREAM_CODEC.decode(buf);
@@ -138,7 +145,8 @@ public record VisualFxPayload(
         }
         return new VisualFxPayload(id, action, kind, x, y, z,
                 scaleX, scaleY, scaleZ, rotX, rotY, rotZ, rotW,
-                lifeTicks, interpolationTicks, billboard, background, glow, item, block, text);
+                lifeTicks, interpolationTicks, billboard, background, glow, item, block, text,
+                group, state);
     }
 
     /** 生成包：贴图面片 */
@@ -147,9 +155,20 @@ public record VisualFxPayload(
                                                  float qx, float qy, float qz, float qw,
                                                  int lifeTicks, int interpolationTicks,
                                                  int billboard, boolean glow, ItemStack item) {
+        return spawnBillboard(id, x, y, z, sx, sy, sz, qx, qy, qz, qw,
+                lifeTicks, interpolationTicks, billboard, glow, item, 0, 0);
+    }
+
+    /** 生成包：贴图面片（带骨骼分组与动画状态，招魂术幽灵用） */
+    public static VisualFxPayload spawnBillboard(int id, double x, double y, double z,
+                                                 float sx, float sy, float sz,
+                                                 float qx, float qy, float qz, float qw,
+                                                 int lifeTicks, int interpolationTicks,
+                                                 int billboard, boolean glow, ItemStack item,
+                                                 int group, int state) {
         return new VisualFxPayload(id, ACTION_SPAWN, KIND_BILLBOARD, x, y, z,
                 sx, sy, sz, qx, qy, qz, qw, lifeTicks, interpolationTicks, billboard, 0, glow,
-                item, Blocks.AIR.defaultBlockState(), Component.empty());
+                item, Blocks.AIR.defaultBlockState(), Component.empty(), group, state);
     }
 
     /** 生成包：真实方块 */
@@ -160,7 +179,7 @@ public record VisualFxPayload(
                                              boolean glow, BlockState state) {
         return new VisualFxPayload(id, ACTION_SPAWN, KIND_BLOCK, x, y, z,
                 sx, sy, sz, qx, qy, qz, qw, lifeTicks, interpolationTicks, 0, 0, glow,
-                ItemStack.EMPTY, state, Component.empty());
+                ItemStack.EMPTY, state, Component.empty(), 0, 0);
     }
 
     /** 生成包：文本（伤害数字） */
@@ -171,7 +190,7 @@ public record VisualFxPayload(
         return new VisualFxPayload(id, ACTION_SPAWN, KIND_TEXT, x, y, z,
                 sx, sy, sz, 0.0F, 0.0F, 0.0F, 1.0F, lifeTicks, interpolationTicks,
                 billboard, background, false, ItemStack.EMPTY,
-                Blocks.AIR.defaultBlockState(), text);
+                Blocks.AIR.defaultBlockState(), text, 0, 0);
     }
 
     /** 变换包 */
@@ -179,16 +198,27 @@ public record VisualFxPayload(
                                          float sx, float sy, float sz,
                                          float qx, float qy, float qz, float qw,
                                          int lifeTicks, int interpolationTicks) {
+        return update(id, kind, x, y, z, sx, sy, sz, qx, qy, qz, qw,
+                lifeTicks, interpolationTicks, 0, 0);
+    }
+
+    /** 变换包（带分组与状态） */
+    public static VisualFxPayload update(int id, int kind, double x, double y, double z,
+                                         float sx, float sy, float sz,
+                                         float qx, float qy, float qz, float qw,
+                                         int lifeTicks, int interpolationTicks,
+                                         int group, int state) {
         return new VisualFxPayload(id, ACTION_UPDATE, kind, x, y, z,
                 sx, sy, sz, qx, qy, qz, qw, lifeTicks, interpolationTicks, 0, 0, false,
-                ItemStack.EMPTY, Blocks.AIR.defaultBlockState(), Component.empty());
+                ItemStack.EMPTY, Blocks.AIR.defaultBlockState(), Component.empty(),
+                group, state);
     }
 
     /** 销毁包 */
     public static VisualFxPayload remove(int id, int kind) {
         return new VisualFxPayload(id, ACTION_REMOVE, kind, 0.0D, 0.0D, 0.0D,
                 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 1.0F, 0, 0, 0, 0, false,
-                ItemStack.EMPTY, Blocks.AIR.defaultBlockState(), Component.empty());
+                ItemStack.EMPTY, Blocks.AIR.defaultBlockState(), Component.empty(), 0, 0);
     }
 
     /** 兼容：BlockPos 便捷重载（部分技能直接用方块坐标） */

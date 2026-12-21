@@ -27,6 +27,10 @@ public abstract class FxHandle {
     protected final ServerLevel level;
     protected final int id;
     protected final int kind;
+    /** 骨骼分组 id（>0 时同一组的特效由客户端做骨骼动画，招魂术幽灵用） */
+    protected final int group;
+    /** 动画状态（0=idle 1=move 2=attack），setState 变化时广播 */
+    protected int state;
     protected Vec3 pos;
     protected float scaleX;
     protected float scaleY;
@@ -46,9 +50,16 @@ public abstract class FxHandle {
 
     protected FxHandle(ServerLevel level, int id, int kind, Vec3 pos,
                        float scaleX, float scaleY, float scaleZ, @Nullable Quaternionf rotation) {
+        this(level, id, kind, pos, scaleX, scaleY, scaleZ, rotation, 0);
+    }
+
+    protected FxHandle(ServerLevel level, int id, int kind, Vec3 pos,
+                       float scaleX, float scaleY, float scaleZ, @Nullable Quaternionf rotation,
+                       int group) {
         this.level = level;
         this.id = id;
         this.kind = kind;
+        this.group = group;
         this.pos = pos;
         this.scaleX = scaleX;
         this.scaleY = scaleY;
@@ -93,6 +104,19 @@ public abstract class FxHandle {
     }
 
     public void setOldPosAndRot() {
+    }
+
+    /** 动画状态（0=idle 1=move 2=attack）：变化时广播一次 update 包 */
+    public void setState(int newState) {
+        if (!alive || this.state == newState) {
+            return;
+        }
+        this.state = newState;
+        FxNet.broadcast(level, pos, updatePayload());
+    }
+
+    public int group() {
+        return group;
     }
 
     public boolean isAlive() {

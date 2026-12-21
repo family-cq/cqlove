@@ -198,8 +198,9 @@ public final class PlayerFxLayer extends RenderLayer<AvatarRenderState, PlayerMo
             poseStack.popPose();
         }
 
-        // ---- 背后六翼：挂在 body 部件上，潜行前倾/飞行动作都跟着走 ----
-        if ((flags & MagicClientFx.WIND_WINGS) != 0) {
+        // ---- 背后六翼：已改用纯客户端渲染层（ClientWingsLayer），此处旧手写 quad 渲染不再执行 ----
+        // 保留代码仅为历史参考；新版是 7 根骨骼 ItemDisplay，能播 bbmodel 的循环扇动动画。
+        if (false && (flags & MagicClientFx.WIND_WINGS) != 0) {
             // 扇动曲线：以 -37.5° 为中心的正弦，满摆幅时在 +5°（前压）与 -80°（后撩）之间
             // 平滑往返；drive 随走动/滑翔放大摆幅（静止时是轻微悬停摆动）
             float drive = Math.min(1.0F,

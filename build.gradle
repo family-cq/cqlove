@@ -114,6 +114,10 @@ dependencies {
     // 运行时不打包、不声明依赖；Jade provider 类只在 Jade 存在时才被加载。
     // 本地放在 libs/ 下（已被 .gitignore 忽略），CI 由 workflow 从 Modrinth 现取。
     compileOnly files("libs/jade-neoforge-26.1.12.jar")
+    // LambDynamicLights API（可选）：手持法杖动态光源。仅编译期依赖，运行时由玩家装的 mod 提供。
+    compileOnly files("libs/lambdynamiclights-api-4.11.3+26.1.2.jar")
+    compileOnly files("libs/yumi-mc-foundation-1.1.0+26.1.jar")
+    compileOnly files("libs/yumi-commons-event-2.0.0.jar")  // Event 类在此内嵌 jar 内
 
     // Example optional mod dependency with JEI
     // The JEI API is declared for compile time use, while the full JEI artifact is used at runtime

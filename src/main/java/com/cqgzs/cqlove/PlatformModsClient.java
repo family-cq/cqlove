@@ -32,10 +32,50 @@ public class PlatformModsClient {
             com.cqgzs.cqlove.client.MagicClientFx.clear();
             // 虚拟特效实体是本客户端自己建的，退出世界必须整体收掉
             com.cqgzs.cqlove.client.ClientVisualFx.clear();
+            // 电弧列表同理：换维度/退服不清理的话，旧世界的雷会残留到新世界
+            com.cqgzs.cqlove.client.ClientArcs.clear();
+            // 风之翼渲染层状态：退出世界清空
+            com.cqgzs.cqlove.client.ClientWingsLayer.clear();
+            // 龙卷风特效（风系/水系）：退出世界清空
+            com.cqgzs.cqlove.client.ClientTornadoLayer.clear();
+        });
+        // 电弧：每 tick 推进寿命 + 每 2 tick 重新抖一次形状（纯客户端列表，不建实体）
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.ClientTickEvent.Post e) ->
+                com.cqgzs.cqlove.client.ClientArcs.tick());
+        // 开发期自检（仅 CQLOVE_ARC_TEST 环境变量存在时启用）：进世界自动放测试电弧
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingIn e) ->
+                com.cqgzs.cqlove.client.ClientArcs.armAutoTest());
+        // 开发期自检：翅膀改为渲染层后，用 CQLOVE_WINGS_TEST 给本地玩家挂翅膀标志以便截图验证
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingIn e) -> {
+            if (System.getenv("CQLOVE_WINGS_TEST") != null
+                    && net.minecraft.client.Minecraft.getInstance().player != null) {
+                com.cqgzs.cqlove.client.MagicClientFx.accept(
+                        new com.cqgzs.cqlove.network.MagicFxPayload(
+                                net.minecraft.client.Minecraft.getInstance().player.getUUID(), 1));
+            }
+        });
+        // 电弧：关卡提交阶段直接提交几何。不经过实体表，绕开「实体所在区块段必须在视锥里」的硬关卡
+        NeoForge.EVENT_BUS.addListener(com.cqgzs.cqlove.client.ClientArcs::render);
+        // 临时调试：F9 在视线前方 10 格放一条本地测试电弧（不经服务端、不经网络），
+        // 用来单独确认「渲染管线能不能画出电弧」，排障完可整段删掉
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.InputEvent.Key e) -> {
+            if (e.getAction() == org.lwjgl.glfw.GLFW.GLFW_PRESS
+                    && e.getKey() == org.lwjgl.glfw.GLFW.GLFW_KEY_F9) {
+                com.cqgzs.cqlove.client.ClientArcs.debugTestBolt();
+            }
         });
         // 虚拟特效实体：每 tick 清理过期项（服务端 remove 包丢失 / 中途退服的兜底）
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.ClientTickEvent.Post e) ->
                 com.cqgzs.cqlove.client.ClientVisualFx.tick());
+        // 风之翼：每 tick 推进动画相位（奔跑/加速时 2 倍速）—— 渲染层方案
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.ClientTickEvent.Post e) ->
+                com.cqgzs.cqlove.client.ClientWingsLayer.tick());
+        // 风之翼：关卡提交阶段直接提交几何（绕开实体渲染的所有坑）
+        NeoForge.EVENT_BUS.addListener(com.cqgzs.cqlove.client.ClientWingsLayer::render);
+        // 龙卷风（风系旋风/水系洪卷）：每 tick 推进旋转 + 关卡提交阶段画几何
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.ClientTickEvent.Post e) ->
+                com.cqgzs.cqlove.client.ClientTornadoLayer.tick());
+        NeoForge.EVENT_BUS.addListener(com.cqgzs.cqlove.client.ClientTornadoLayer::render);
         // 魔法世界：每 tick 处理 Z/X/C/V 技能按键与冷却倒计时
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.ClientTickEvent.Post e) ->
                 com.cqgzs.cqlove.client.MagicKeybinds.onClientTick());
@@ -73,6 +113,15 @@ public class PlatformModsClient {
                 renderer.addLayer(new com.cqgzs.cqlove.client.PlayerFxLayer(renderer));
             }
         }
+    }
+
+    /**
+     * 注册电弧自建渲染管线（着色器与原版 LIGHTNING 相同，但关闭背面剔除）。
+     * 管线必须注册才会被预编译，否则第一次画的时候会拿不到着色器。
+     */
+    @SubscribeEvent
+    static void onRegisterPipelines(net.neoforged.neoforge.client.event.RegisterRenderPipelinesEvent event) {
+        event.registerPipeline(com.cqgzs.cqlove.client.ClientArcs.ARC_PIPELINE);
     }
 
     /**

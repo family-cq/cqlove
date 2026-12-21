@@ -214,18 +214,26 @@ public final class WaterMagic {
 
         Vec3 start = GroundDecal.groundBelow(level,
                 player.position().add(flat.scale(1.5D)).add(0.0D, 1.0D, 0.0D), 4);
-        // 朝向：面片默认法线朝 +Z，绕 Y 转 atan2(dx,dz) 后正面就朝着推进方向
-        double yaw = Math.atan2(flat.x, flat.z);
-        FxBillboard display = DisplayFx.spawn(level,
-                new Vec3(start.x, start.y + height / 2.0D, start.z),
-                tornado ? MagicItems.WATER_TORNADO.get() : MagicItems.WATER_WAVE.get(),
-                width, height, width, Display.BillboardConstraints.FIXED,
-                DisplayFx.yawRotation(yaw));
-        if (display == null) {
+        Vec3 center = new Vec3(start.x, start.y + height / 2.0D, start.z);
+        // 洪卷改由客户端渲染层画 8 骨骼旋转龙卷风（蓝色）；浪墙仍是普通面片
+        FxBillboard display;
+        int tornadoId = 0;
+        if (tornado) {
+            display = null;
+            tornadoId = com.cqgzs.cqlove.fx.TornadoNet.spawn(level, center, width, height,
+                    com.cqgzs.cqlove.network.TornadoPayload.KIND_WATER,
+                    com.cqgzs.cqlove.fx.TornadoNet.nextId());
+        } else {
+            double yaw = Math.atan2(flat.x, flat.z);
+            display = DisplayFx.spawn(level, center, MagicItems.WATER_WAVE.get(),
+                    width, height, width, Display.BillboardConstraints.FIXED,
+                    DisplayFx.yawRotation(yaw));
+        }
+        if (display == null && !tornado) {
             return;
         }
         long now = level.getGameTime();
-        WAVES.add(new Wave(player, level, display, start, flat, speed, damage,
+        WAVES.add(new Wave(player, level, display, tornadoId, center, start, flat, speed, damage,
                 tornado, maxRange, now, now, width, height));
         MagicDamage.playSound(level, start, SoundEvents.BUCKET_EMPTY, 1.0F, 0.8F);
         level.sendParticles(ParticleTypes.SPLASH, start.x, start.y + 0.3D, start.z,
@@ -423,15 +431,15 @@ public final class WaterMagic {
             Wave wave = WAVES.get(i);
             ServerLevel level = wave.level;
             long now = level.getGameTime();
-            if (wave.display == null || !wave.display.isAlive() || wave.owner.isRemoved()) {
-                wave.display.discard();
+            if ((wave.display != null && !wave.display.isAlive()) || wave.owner.isRemoved()) {
+                discardWave(wave);
                 WAVES.remove(i);
                 continue;
             }
             // 洪卷到极限范围：停顿 1 秒再消失
             if (wave.pauseUntil > 0L) {
                 if (now >= wave.pauseUntil) {
-                    wave.display.discard();
+                    discardWave(wave);
                     WAVES.remove(i);
                 }
                 continue;
@@ -443,16 +451,46 @@ public final class WaterMagic {
                     wave.distance = wave.maxRange;
                     wave.pauseUntil = now + 20L;
                     Vec3 stay = wave.start.add(wave.dir.scale(wave.maxRange));
-                    wave.display.setPos(stay.x, wave.start.y + wave.height / 2.0D, stay.z);
+                    Vec3 stayCenter = new Vec3(stay.x, wave.start.y + wave.height / 2.0D, stay.z);
+                    if (wave.display != null) {
+                        wave.display.setPos(stayCenter.x, stayCenter.y, stayCenter.z);
+                    } else {
+                        com.cqgzs.cqlove.fx.TornadoNet.update(level, stayCenter, wave.tornadoId);
+                    }
                     continue;
                 }
-                wave.display.discard();
+                discardWave(wave);
                 WAVES.remove(i);
                 continue;
             }
             Vec3 pos = wave.start.add(wave.dir.scale(wave.distance));
             pos = new Vec3(pos.x, wave.start.y + wave.height / 2.0D, pos.z);
-            wave.display.setPos(pos.x, pos.y, pos.z);
+            if (wave.display != null) {
+                wave.display.setPos(pos.x, pos.y, pos.z);
+            } else {
+                com.cqgzs.cqlove.fx.TornadoNet.update(level, pos, wave.tornadoId);
+            }
+
+            // 洪卷：龙卷周围每 tick 撒「向上冒泡」的水泡（螺旋上升，像沸腾的水柱）
+            if (wave.tornado) {
+                int bubbles = 6;
+                for (int b = 0; b < bubbles; b++) {
+                    double phase = now * 0.22D + b * (Math.PI * 2.0D / bubbles);
+                    double radius = 0.6D + 0.5D * (0.5D + 0.5D * Math.sin(phase * 1.7D));
+                    // 高度随相位循环从底部升到顶部
+                    double rise = ((now * 0.06D + b * 0.17D) % 1.0D) * wave.height;
+                    double bx = pos.x + Math.cos(phase) * radius;
+                    double bz = pos.z + Math.sin(phase) * radius;
+                    double by = wave.start.y + rise;
+                    level.sendParticles(ParticleTypes.BUBBLE_COLUMN_UP, bx, by, bz,
+                            1, 0.0D, 0.0D, 0.0D, 0.0D);
+                    // 偶尔夹一个飞溅水花，增强层次
+                    if (b == 0 && now % 4L == 0L) {
+                        level.sendParticles(ParticleTypes.SPLASH, bx, by, bz,
+                                1, 0.1D, 0.1D, 0.1D, 0.02D);
+                    }
+                }
+            }
 
             double halfWidth = wave.width / 2.0D + 0.6D;
             AABB area = new AABB(pos.x - halfWidth, wave.start.y - 0.4D, pos.z - halfWidth,
@@ -738,7 +776,7 @@ public final class WaterMagic {
         }
         HUNTS.clear();
         for (Wave wave : WAVES) {
-            wave.display.discard();
+            discardWave(wave);
         }
         WAVES.clear();
     }
@@ -861,11 +899,24 @@ public final class WaterMagic {
         }
     }
 
+    /** 统一销毁浪墙/龙卷（浪墙 discard 面片，洪卷发 remove 包） */
+    private static void discardWave(Wave wave) {
+        if (wave.display != null) {
+            wave.display.discard();
+        }
+        if (wave.tornadoId > 0) {
+            com.cqgzs.cqlove.fx.TornadoNet.remove(wave.level, wave.center, wave.tornadoId);
+        }
+    }
+
     /** 一面推进中的浪墙 / 水龙卷 */
     private static final class Wave {
         final ServerPlayer owner;
         final ServerLevel level;
-        final FxBillboard display;
+        final @org.jspecify.annotations.Nullable FxBillboard display;
+        /** 洪卷的龙卷风实体 id（>0），浪墙为 0 */
+        final int tornadoId;
+        final Vec3 center;
         final Vec3 start;
         final Vec3 dir;
         final double speed;
@@ -880,12 +931,15 @@ public final class WaterMagic {
         /** 洪卷到极限后的停顿结束 tick，0 = 没在停顿 */
         long pauseUntil;
 
-        Wave(ServerPlayer owner, ServerLevel level, FxBillboard display, Vec3 start, Vec3 dir,
+        Wave(ServerPlayer owner, ServerLevel level, @org.jspecify.annotations.Nullable FxBillboard display,
+             int tornadoId, Vec3 center, Vec3 start, Vec3 dir,
              double speed, double damage, boolean tornado, double maxRange,
              long now, long nextDamageTick, float width, float height) {
             this.owner = owner;
             this.level = level;
             this.display = display;
+            this.tornadoId = tornadoId;
+            this.center = center;
             this.start = start;
             this.dir = dir;
             this.speed = speed;
