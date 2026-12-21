@@ -661,7 +661,7 @@
   "gui.aether_ii.jei.icestone": "可冷冻冰石",
   "gui.aether_ii.recipebook.toggleRecipes.enchantable": "仅显示可附神",
   "gui.aether_ii.slider.message.attack.invalid": "嗯……也许我需要用镐子来凿破这个玩意儿？",
-  "gui.aether_ii.slider.title": "滑行魔石",
+  "gui.aether_ii.slider.title": "滑行魔石 %s",
   "item.aether_ii.aechor_petal": "箭毒花瓣",
   "item.aether_ii.aechor_plant_spawn_egg": "箭毒花刷怪蛋",
   "item.aether_ii.aerbunny_bell": "天跃兔铃铛",
