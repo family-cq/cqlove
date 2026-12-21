@@ -42,6 +42,12 @@ import com.cqgzs.cqlove.PlatformMods;
  *       双抗 30（物理护甲 +30、魔法抗性 +30%）。</li>
  *   <li><b>烈阳巨灵</b>（{@code aether_ii:sentry_golem}）：攻击附带<b>火系</b>元素；免疫火系魔法伤害；
  *       双抗 40（物理护甲 +40、魔法抗性 +40%）。</li>
+ *   <li><b>魔像哨兵长</b>（{@code aether_ii:sentry_guardian}）：攻击附带<b>水系</b>元素；免疫水系魔法伤害；
+ *       被<b>雷系</b>魔法攻击造成<b>双倍</b>伤害；双抗 30。</li>
+ *   <li><b>迷宫之眼</b>（{@code aether_ii:labyrinth_eye}）：攻击附带<b>诅咒系</b>元素；免疫诅咒系魔法伤害；
+ *       双抗 40。</li>
+ *   <li><b>收割者</b>（{@code aether_ii:harvester}）：攻击附带<b>空间系</b>元素；免疫空间系魔法伤害；
+ *       双抗 50。</li>
  * </ul>
  *
  * <p>三者的<b>魔力值（魔法攻击力）= 当前物理攻击力</b>，每 20 tick 校准一次。</p>
@@ -51,8 +57,16 @@ import com.cqgzs.cqlove.PlatformMods;
  *
  * <p><b>实现说明</b>：天境是<b>外部前置 mod</b>（jar 版本会随上游更新变动），因此这里
  * <b>按实体注册名（Identifier）匹配</b>，不直接引用 {@code com.aetherteam.aetherii.*} 类，
- * 这样 Aether II 升级或新增 Boss 时 cqlove 无需重新编译即可继续生效；同时兼容 Aether I 的
- * 旧注册名（{@code aether:slider} / {@code aether:valkyrie_queen}）。</p>
+ * 这样 Aether II 升级或新增 Boss 时 cqlove 无需重新编译即可继续生效；
+ * 同时兼容 Aether I 的旧注册名（{@code aether:slider} / {@code aether:valkyrie_queen}）。</p>
+ *
+ * <p><b>当前生效情况</b>（Aether II 26.1.2-alpha.4.2 实测）：
+ * 滑行魔石、烈阳巨灵两个实体已存在并生效；武神女王、魔像哨兵长、迷宫之眼、收割者
+ * 目前上游尚未实现，规则<b>已预留在表里</b>，等原作者更新后<b>自动生效、无需改代码</b>。
+ * 启动时 {@link #verifyRegisteredTypes()} 会打印每条规则的注册名命中情况。</p>
+ *
+ * <p>⚠️ 26.1.2 的 {@link Identifier} 严格校验路径字符集（只允许 {@code [a-z0-9/._-]}），
+ * 所以这里只列全小写候选；老版本 The Aether 的驼峰注册名（{@code sentryGuardian} 等）无法在 26.1.2 注册。</p>
  *
  * <p>与 {@link TwilightBossMagic} 是两套平行实现（暮色按类匹配、天境按注册名匹配），
  * 机制一致：攻击转元素魔法 → 目标吃魔法抗性 → 免疫/弱点判定。</p>
