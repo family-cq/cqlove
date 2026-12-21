@@ -8,6 +8,13 @@
   "item.cqlove.rank_book": "升阶书",
   "item.cqlove.body_book": "体质书",
   "item.cqlove.mana_bottle": "蓝量瓶",
+  "item.cqlove.staff_wood": "木法杖",
+  "item.cqlove.staff_stone": "石法杖",
+  "item.cqlove.staff_copper": "铜法杖",
+  "item.cqlove.staff_iron": "铁法杖",
+  "item.cqlove.staff_gold": "金法杖",
+  "item.cqlove.staff_diamond": "钻石法杖",
+  "item.cqlove.staff_netherite": "下界合金法杖",
   "key.cqlove.magic_slot_1": "技能槽 1 (Z)",
   "key.cqlove.magic_slot_2": "技能槽 2 (X)",
   "key.cqlove.magic_slot_3": "技能槽 3 (C)",
@@ -45,5 +52,6 @@
   "death.attack.cqlove.magic_bless": "%1$s 被祝福系魔法送走了",
   "death.attack.cqlove.magic_undead": "%1$s 被亡灵系魔法带走了",
   "death.attack.cqlove.magic_curse": "%1$s 被诅咒系魔法咒杀了",
-  "config.jade.plugin_cqlove.entity_elements": "魔法生物附着元素"
+  "config.jade.plugin_cqlove.entity_elements": "魔法生物附着元素",
+  "attribute.cqlove.magic_resistance": "魔法抗性"
 }

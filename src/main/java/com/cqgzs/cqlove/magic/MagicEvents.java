@@ -82,6 +82,8 @@ public final class MagicEvents {
         if (event.getEntity() instanceof LivingEntity living
                 && !(living instanceof net.minecraft.world.entity.player.Player)) {
             SummonStats.generate(living);
+            // 暮色森林怪物规则：矿工巨人攻击翻倍 + 写入魔法抗性属性（物理减伤率）
+            TwilightBossMagic.onEntityJoin(living);
         }
     }
 
@@ -96,9 +98,12 @@ public final class MagicEvents {
         }
         if (event.getEntity() instanceof LivingEntity living
                 && !(living instanceof net.minecraft.world.entity.player.Player)
-                && living.level().isClientSide() == false
-                && !SummonStats.isGenerated(living)) {
-            SummonStats.generate(living);
+                && living.level().isClientSide() == false) {
+            if (!SummonStats.isGenerated(living)) {
+                SummonStats.generate(living);
+            }
+            // 老存档/区块重载兜底：补挂暮色森林怪物规则并定期校准魔法抗性
+            TwilightBossMagic.tickEntity(living);
         }
     }
 
@@ -167,6 +172,8 @@ public final class MagicEvents {
         SpaceMagic.clearAll();
         // 元素附着 / 反应盾：同一个 JVM 重开集成服务器时不能带着上一局的实体引用
         ElementAttachment.clearAll();
+        // 暮色森林怪物：清掉米诺陶毒伤状态
+        TwilightBossMagic.clearAll();
         // 召唤物归属登记表：同一个 JVM 重开集成服务器时不能带着上一局的 UUID / 实体引用
         SummonRegistry.clearAll();
         // 客户端圆圈的服务端状态表也要清掉，避免同一个 JVM 里再开一次集成服务器时残留
@@ -230,6 +237,11 @@ public final class MagicEvents {
         if (MobMagic.tryConvert(event)) {
             return;
         }
+        // 暮色森林怪物：攻击改为附带元素的魔法伤害（娜迦植物 / 巫妖空间 / 米诺陶毒 ...）。
+        // 同 MobMagic：内部带防递归标记，转换后的伤害二次进入本事件
+        if (TwilightBossMagic.tryConvert(event)) {
+            return;
+        }
         // 亡灵系：鬼魂的物理攻击转为亡灵魔法伤害 / 无体之灵免疫物理伤害 / 仆从不伤主人
         if (UndeadMagic.onIncomingDamage(event)) {
             return;
@@ -238,9 +250,20 @@ public final class MagicEvents {
         if (SummonMagic.onIncomingDamage(event)) {
             return;
         }
+        // 暮色森林怪物防御：元素免疫（取消）/ 元素弱点（×2）/ 矿工巨人物理抗性双倍
+        if (TwilightBossMagic.onIncomingDamage(event)) {
+            return;
+        }
         // 土系：石盾减伤（物理 -60% / 魔法 -40%）、石化增伤、角斗场锁定的攻防削弱，
         // 对玩家与生物都生效（石盾也能套在生物身上）
         boolean magicHit = isMagicSource(event.getSource());
+        // 魔法抗性属性（cqlove:magic_resistance）：线性百分比减伤，0 不减免、100 免疫
+        if (magicHit) {
+            float resisted = MagicResistance.reduce(event.getEntity(), event.getAmount());
+            if (resisted != event.getAmount()) {
+                event.setAmount(resisted);
+            }
+        }
         float earthMultiplier = EarthMagic.incomingMultiplier(event.getEntity(), magicHit);
         if (earthMultiplier != 1.0F) {
             event.setAmount(event.getAmount() * earthMultiplier);
@@ -446,6 +469,8 @@ public final class MagicEvents {
             UndeadMagic.tickWorld();
             SummonMagic.tickWorld();
             SpaceMagic.tickWorld();
+            // 暮色森林怪物：米诺陶/米诺菇的毒伤 DOT（每秒 10 点，吃目标魔法抗性）
+            TwilightBossMagic.tickWorld();
             // 元素附着：清理过期附着 + 低频同步给客户端（Jade tooltip 用）
             ElementAttachment.tickWorld();
             // 元素反应晶核盾：围绕玩家旋转 + 失效清理

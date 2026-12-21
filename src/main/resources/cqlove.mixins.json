@@ -5,11 +5,14 @@
   "minVersion": "0.8",
   "mixins": [
     "IntegratedServerMixin",
-    "UUIDUtilMixin"
+    "UUIDUtilMixin",
+    "FoodDataMixin"
   ],
   "client": [
     "TextDisplayClientMixin",
-    "DisplayClientMixin"
+    "DisplayClientMixin",
+    "GuiFoodMixin",
+    "ContainerQuickMoveMixin"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:smithing_transform",
+  "template": "minecraft:netherite_upgrade_smithing_template",
+  "base": "cqlove:staff_diamond",
+  "addition": "minecraft:netherite_ingot",
+  "result": {
+    "id": "cqlove:staff_netherite"
+  }
+}

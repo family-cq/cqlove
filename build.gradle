@@ -118,6 +118,8 @@ dependencies {
     compileOnly files("libs/lambdynamiclights-api-4.11.3+26.1.2.jar")
     compileOnly files("libs/yumi-mc-foundation-1.1.0+26.1.jar")
     compileOnly files("libs/yumi-commons-event-2.0.0.jar")  // Event 类在此内嵌 jar 内
+    // 暮色森林（前置 mod，运行时装在 mods 里）：仅编译期依赖，供 cqlove 调用其 API，不打包进本模组
+    compileOnly files("libs/twilightforest-26.1.2-4.9.4068-universal.jar")
 
     // Example optional mod dependency with JEI
     // The JEI API is declared for compile time use, while the full JEI artifact is used at runtime

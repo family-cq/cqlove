@@ -104,16 +104,19 @@ public final class MagicCaster {
             return false;
         }
 
-        // 4. 蓝量
+        // 4. 蓝量（创造模式不消耗蓝量，也不做蓝量不足判定）
         int cost = skill.manaCost();
-        if (data.mana() < cost) {
+        boolean creative = player.isCreative();
+        if (!creative && data.mana() < cost) {
             NoticeApi.send(player, Component.literal(String.format(
                     "蓝量不足: 需要 %d, 当前 %.1f", cost, data.mana())).withStyle(ChatFormatting.RED));
             return false;
         }
 
         // 5. 扣蓝 + 写冷却（冷却时长取决于“玩家阶级 + 技能阶”）
-        data.setMana(data.mana() - cost);
+        if (!creative) {
+            data.setMana(data.mana() - cost);
+        }
         int cooldownSeconds = skill.cooldownSeconds(data.rank());
         // 雷神降临 buff：仅当"只觉醒了雷系"时，冷却 -50%（文档：有其他系列则不享受）
         if (data.thunderGodActive() && data.awakened().size() <= 1) {

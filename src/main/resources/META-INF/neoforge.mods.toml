@@ -80,40 +80,20 @@ config="${mod_id}.mixins.json"
     ordering="NONE"
     side="BOTH"
 
+# 暮色森林（Twilight Forest）作为前置 mod：cqlove 不内嵌其代码，通过依赖调用其 API
+[[dependencies.${mod_id}]]
+    modId="twilightforest"
+    type="required"
+    versionRange="[4.9.4068,)"
+    ordering="AFTER"
+    side="BOTH"
+
+# LambDynamicLights 可选集成：7 把法杖手持时发光（YumiMC entrypoint 机制）
+[[modproperties.${mod_id}."yumi:entrypoints"."lambdynlights:initializer"]]
+    value="com.cqgzs.cqlove.compat.LambDynamicLightsCompat"
+
 # Features are specific properties of the game environment, that you may want to declare you require. This example declares
 # that your mod requires GL version 3.2 or higher. Other features will be added. They are side aware so declaring this won't
 # stop your mod loading on the server for example.
 #[features.${mod_id}]
 #openGLVersion="[3.2,)"
-
-# ===== 暮色森林（Twilight Forest 4.9.4068）原始内容，modId 保持 twilightforest =====
-[[mods]]
-modId = "twilightforest"
-version = "4.9.4068"
-displayName = "The Twilight Forest"
-itemIcon = "twilightforest:twilight_portal_miniature_structure"
-displayURL = "https://www.curseforge.com/minecraft/mc-mods/the-twilight-forest"
-logoFile = "twilightforest_logo.png"
-credits = "By Benimatic (Ben Mazur)"
-authors = "Benimatic, AtomicBlom, Drullkus, Killer_Demon, quadraxis, Tamaized, williewillus, Andromander, GizmoTheMoonPig, jodlodi, SleepyHorse"
-description = '''
-An enchanted forest dimension.
-'''
-enumExtensions="META-INF/enumextensions.json"
-
-[[dependencies.twilightforest]]
-modId = "neoforge"
-type = "required"
-versionRange = "[26.1.2.112,)"
-ordering = "NONE"
-side = "BOTH"
-
-[[dependencies.twilightforest]]
-modId = "minecraft"
-type = "required"
-versionRange = "[26.1.2]"
-ordering = "NONE"
-side = "BOTH"
-
-[modproperties.twilightforest]
-configuredBackground = "twilightforest:textures/block/mazestone_large_brick.png"

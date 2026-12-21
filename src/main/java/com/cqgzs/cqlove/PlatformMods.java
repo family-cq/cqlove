@@ -30,6 +30,10 @@ public class PlatformMods {
         com.cqgzs.cqlove.magic.MagicData.ATTACHMENTS.register(modEventBus);
         // 魔法世界：召唤生物属性附件（每只召唤生物一份 10 项属性）
         com.cqgzs.cqlove.magic.SummonStats.ATTACHMENTS.register(modEventBus);
+        // 魔法世界：魔法抗性属性（cqlove:magic_resistance）+ 所有活体实体类型补挂
+        com.cqgzs.cqlove.magic.MagicResistance.register(modEventBus);
+        // 魔法世界：暮色森林怪物规则附件（判断规则是否已应用）
+        com.cqgzs.cqlove.magic.TwilightBossMagic.ATTACHMENTS.register(modEventBus);
         // 魔法世界：四本书 + 专属创造模式 Tab（书和其他物品都放这里，不再占用原版"原材料"页）
         com.cqgzs.cqlove.item.MagicItems.register(modEventBus);
         com.cqgzs.cqlove.item.MagicTab.register(modEventBus);

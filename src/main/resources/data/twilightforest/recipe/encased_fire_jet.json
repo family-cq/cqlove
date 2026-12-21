@@ -1,1 +1,0 @@
-{"type":"minecraft:crafting_shaped","category":"redstone","key":{"#":"twilightforest:encased_towerwood","^":"twilightforest:fire_jet","u":"minecraft:lava_bucket","\u2234":"#c:dusts/redstone"},"pattern":["#\u2234#","\u2234^\u2234","uuu"],"result":{"id":"twilightforest:encased_fire_jet"}}
