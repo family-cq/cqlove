@@ -23,7 +23,7 @@ import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
  *       叠加进 {@code PlayerMagicData.magicPower()}（魔法技能伤害用）。</li>
  * </ul>
  */
-public class StaffItem extends Item {
+public class StaffItem extends Item implements MagicPowerItem {
 
     /** 攻击速度统一 1.6（原版剑同款） */
     private static final float ATTACK_SPEED = 1.6F;
@@ -52,21 +52,14 @@ public class StaffItem extends Item {
                         .build());
     }
 
+    @Override
     public int magicPower() {
         return magicPower;
     }
 
-    /** 读取玩家手持法杖的魔力值（主手优先，副手也算；两把都拿取主手） */
+    /** 读取玩家手持法杖的魔力值（主手优先，副手也算；两把都拿取主手）——统一走 {@link MagicPowerItem} API */
     public static int magicPowerOf(Player player) {
-        ItemStack main = player.getMainHandItem();
-        if (main.getItem() instanceof StaffItem staff) {
-            return staff.magicPower;
-        }
-        ItemStack off = player.getOffhandItem();
-        if (off.getItem() instanceof StaffItem staff) {
-            return staff.magicPower;
-        }
-        return 0;
+        return MagicPowerItem.magicPowerOf(player);
     }
 
     /** 是否有手持法杖（供伤害计算判断） */

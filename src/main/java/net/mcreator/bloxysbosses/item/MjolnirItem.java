@@ -17,7 +17,9 @@ import net.minecraft.world.item.ToolMaterial;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 
-public class MjolnirItem extends AxeItem {
+public class MjolnirItem extends AxeItem implements com.cqgzs.cqlove.item.MagicPowerItem {
+   /** 魔力值（魔法攻击力）：走 cqlove 统一手持魔力值 API，与法杖同口径计入魔法伤害 */
+   public static final int MAGIC_POWER = 11;
    private static final ToolMaterial TOOL_TIER = new ToolMaterial(
       BlockTags.INCORRECT_FOR_DIAMOND_TOOL, 3192, 6.0F, 0.0F, 16, ItemTags.DIAMOND_TOOL_MATERIALS
    );
@@ -40,9 +42,15 @@ public class MjolnirItem extends AxeItem {
    }
 
    @Override
+   public int magicPower() {
+      return MAGIC_POWER;
+   }
+
+   @Override
    public void appendHoverText(ItemStack itemstack, TooltipContext context, net.minecraft.world.item.component.TooltipDisplay display, java.util.function.Consumer<Component> list, TooltipFlag flag) {
       super.appendHoverText(itemstack, context, display, list, flag);
       list.accept(Component.translatable("tooltip.bloxys_bosses.when_held").withStyle(net.minecraft.ChatFormatting.GOLD));
+      list.accept(Component.literal("魔力值 +" + MAGIC_POWER).withStyle(net.minecraft.ChatFormatting.AQUA));
       list.accept(Component.translatable("tooltip.bloxys_bosses.mjolnir.line1").withStyle(net.minecraft.ChatFormatting.YELLOW));
       list.accept(Component.translatable("tooltip.bloxys_bosses.mjolnir.line2").withStyle(net.minecraft.ChatFormatting.YELLOW));
    }

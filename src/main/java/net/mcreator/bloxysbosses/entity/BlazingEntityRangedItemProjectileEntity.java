@@ -20,15 +20,15 @@ public class BlazingEntityRangedItemProjectileEntity extends AbstractArrow imple
    public static final ItemStack PROJECTILE_ITEM = new ItemStack(Items.FIRE_CHARGE);
 
    public BlazingEntityRangedItemProjectileEntity(EntityType<? extends BlazingEntityRangedItemProjectileEntity> type, Level world) {
-      super(type, 0.0, 0.0, 0.0, world, PROJECTILE_ITEM, ItemStack.EMPTY);
+      super(type, 0.0, 0.0, 0.0, world, PROJECTILE_ITEM, (ItemStack) null);
    }
 
    public BlazingEntityRangedItemProjectileEntity(EntityType<? extends BlazingEntityRangedItemProjectileEntity> type, double x, double y, double z, Level world) {
-      super(type, x, y, z, world, PROJECTILE_ITEM, ItemStack.EMPTY);
+      super(type, x, y, z, world, PROJECTILE_ITEM, (ItemStack) null);
    }
 
    public BlazingEntityRangedItemProjectileEntity(EntityType<? extends BlazingEntityRangedItemProjectileEntity> type, LivingEntity entity, Level world) {
-      super(type, entity, world, PROJECTILE_ITEM, ItemStack.EMPTY);
+      super(type, entity, world, PROJECTILE_ITEM, (ItemStack) null);
    }
 
    public ItemStack getItem() {

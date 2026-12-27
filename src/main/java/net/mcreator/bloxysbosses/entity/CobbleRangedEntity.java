@@ -20,15 +20,15 @@ public class CobbleRangedEntity extends AbstractArrow implements ItemSupplier {
    public static final ItemStack PROJECTILE_ITEM = new ItemStack(Blocks.COBBLESTONE);
 
    public CobbleRangedEntity(EntityType<? extends CobbleRangedEntity> type, Level world) {
-      super(type, 0.0, 0.0, 0.0, world, PROJECTILE_ITEM, ItemStack.EMPTY);
+      super(type, 0.0, 0.0, 0.0, world, PROJECTILE_ITEM, (ItemStack) null);
    }
 
    public CobbleRangedEntity(EntityType<? extends CobbleRangedEntity> type, double x, double y, double z, Level world) {
-      super(type, x, y, z, world, PROJECTILE_ITEM, ItemStack.EMPTY);
+      super(type, x, y, z, world, PROJECTILE_ITEM, (ItemStack) null);
    }
 
    public CobbleRangedEntity(EntityType<? extends CobbleRangedEntity> type, LivingEntity entity, Level world) {
-      super(type, entity, world, PROJECTILE_ITEM, ItemStack.EMPTY);
+      super(type, entity, world, PROJECTILE_ITEM, (ItemStack) null);
    }
 
    public ItemStack getItem() {

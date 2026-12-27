@@ -22,15 +22,15 @@ public class MjolnirRangedProjectileEntity extends AbstractArrow implements Item
    public static final ItemStack PROJECTILE_ITEM = new ItemStack(Blocks.AIR);
 
    public MjolnirRangedProjectileEntity(EntityType<? extends MjolnirRangedProjectileEntity> type, Level world) {
-      super(type, 0.0, 0.0, 0.0, world, PROJECTILE_ITEM, ItemStack.EMPTY);
+      super(type, 0.0, 0.0, 0.0, world, PROJECTILE_ITEM, (ItemStack) null);
    }
 
    public MjolnirRangedProjectileEntity(EntityType<? extends MjolnirRangedProjectileEntity> type, double x, double y, double z, Level world) {
-      super(type, x, y, z, world, PROJECTILE_ITEM, ItemStack.EMPTY);
+      super(type, x, y, z, world, PROJECTILE_ITEM, (ItemStack) null);
    }
 
    public MjolnirRangedProjectileEntity(EntityType<? extends MjolnirRangedProjectileEntity> type, LivingEntity entity, Level world) {
-      super(type, entity, world, PROJECTILE_ITEM, ItemStack.EMPTY);
+      super(type, entity, world, PROJECTILE_ITEM, (ItemStack) null);
    }
 
    public ItemStack getItem() {

@@ -197,14 +197,15 @@ public final class PlayerMagicData implements ValueIOSerializable {
     }
 
     /**
-     * 魔力【基础值】：在 {@link #magicPower()} 之上把手持法杖的魔力值并进来。
+     * 魔力【基础值】：在 {@link #magicPower()} 之上把手持装备（法杖 / 雷神之锤等
+     * {@link com.cqgzs.cqlove.item.MagicPowerItem}）的魔力值并进来。
      *
-     * <p>法杖加成属于玩家自身属性的一部分，必须进基础值——这样伤害计算时
+     * <p>手持加成属于玩家自身属性的一部分，必须进基础值——这样伤害计算时
      * 会随元素精通 / 暴击一起缩放，而不是作为独立项加在最终伤害上；
      * /magic 面板、召唤物继承等所有读取魔力的地方也统一生效。</p>
      */
     public double magicPower(net.minecraft.world.entity.player.Player player) {
-        return magicPower() + com.cqgzs.cqlove.item.StaffItem.magicPowerOf(player);
+        return magicPower() + com.cqgzs.cqlove.item.MagicPowerItem.magicPowerOf(player);
     }
 
     // ------------------------------------------------------------------
