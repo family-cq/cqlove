@@ -18,9 +18,9 @@ public class DreamsMaskItem extends Item implements ICurioItem {
    }
 
    @OnlyIn(Dist.CLIENT)
-   public void appendHoverText(ItemStack itemstack, TooltipContext context, List<Component> list, TooltipFlag flag) {
-      super.appendHoverText(itemstack, context, list, flag);
-      list.add(Component.literal("§6When equipped:"));
-      list.add(Component.literal("§e- 2x Block Breaking Speed"));
+   public void appendHoverText(ItemStack itemstack, TooltipContext context, net.minecraft.world.item.component.TooltipDisplay display, java.util.function.Consumer<Component> list, TooltipFlag flag) {
+      super.appendHoverText(itemstack, context, display, list, flag);
+      list.accept(Component.literal("§6When equipped:"));
+      list.accept(Component.literal("§e- 2x Block Breaking Speed"));
    }
 }

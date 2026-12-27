@@ -46,14 +46,14 @@ public class WhenEntityUsesTotemProcedure {
 
          if (entity instanceof Player
             && entity instanceof LivingEntity lv
-            && CuriosApi.getCuriosHelper().findEquippedCurio((Item)BloxysBossesModItems.CHARM_OF_UNDYING.get(), lv).isPresent()) {
+            && CuriosApi.getCuriosInventory(lv).map(i -> i.isEquipped((Item)BloxysBossesModItems.CHARM_OF_UNDYING.get())).orElse(false)) {
             BloxysBossesMod.queueServerWork(1, () -> {
                if (entity instanceof LivingEntity _entity && !_entity.level().isClientSide()) {
-                  _entity.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 450, 0));
+                  _entity.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 450, 0));
                }
 
                if (entity instanceof LivingEntity _entity && !_entity.level().isClientSide()) {
-                  _entity.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 240, 1));
+                  _entity.addEffect(new MobEffectInstance(MobEffects.STRENGTH, 240, 1));
                }
 
                entity.invulnerableTime = 240;

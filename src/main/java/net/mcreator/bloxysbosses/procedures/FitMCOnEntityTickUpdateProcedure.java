@@ -12,13 +12,13 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.boss.enderdragon.EndCrystal;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.AbstractArrow;
-import net.minecraft.world.entity.projectile.Arrow;
+import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
+import net.minecraft.world.entity.projectile.arrow.Arrow;
 import net.minecraft.world.entity.projectile.Projectile;
-import net.minecraft.world.entity.projectile.ThrownEnderpearl;
+import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownEnderpearl;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.Level.ExplosionInteraction;
@@ -111,7 +111,7 @@ public class FitMCOnEntityTickUpdateProcedure {
 
             if ((entity instanceof FitMCEntity _datEntI ? (Integer)_datEntI.getEntityData().get(FitMCEntity.DATA_attackdelay) : 0) == 230
                && world instanceof ServerLevel _level) {
-               Entity entityToSpawn = EntityType.END_CRYSTAL.spawn(_level, BlockPos.containing(x, y, z), MobSpawnType.MOB_SUMMONED);
+               Entity entityToSpawn = EntityType.END_CRYSTAL.spawn(_level, BlockPos.containing(x, y, z), EntitySpawnReason.MOB_SUMMONED);
                if (entityToSpawn != null) {
                   entityToSpawn.setYRot(world.getRandom().nextFloat() * 360.0F);
                }

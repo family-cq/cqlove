@@ -2,7 +2,7 @@ package net.mcreator.bloxysbosses.client.model;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.minecraft.client.model.EntityModel;
+import net.mcreator.bloxysbosses.compat.BMHierarchicalModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
@@ -11,12 +11,12 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 
-public class Modelcreeperkingv3<T extends Entity> extends EntityModel<T> {
-   public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(new ResourceLocation("bloxys_bosses", "modelcreeperkingv_3"), "main");
+public class Modelcreeperkingv3<T extends Entity> extends BMHierarchicalModel<T> {
+   public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(Identifier.fromNamespaceAndPath("bloxys_bosses", "modelcreeperkingv_3"), "main");
    public final ModelPart head;
    public final ModelPart body;
    public final ModelPart leg1;
@@ -26,6 +26,7 @@ public class Modelcreeperkingv3<T extends Entity> extends EntityModel<T> {
    public final ModelPart headwear;
 
    public Modelcreeperkingv3(ModelPart root) {
+      super(root);
       this.head = root.getChild("head");
       this.body = root.getChild("body");
       this.leg1 = root.getChild("leg1");
@@ -113,13 +114,13 @@ public class Modelcreeperkingv3<T extends Entity> extends EntityModel<T> {
    public void renderToBuffer(
       PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, float red, float green, float blue, float alpha
    ) {
-      this.head.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
-      this.body.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
-      this.leg1.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
-      this.leg2.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
-      this.leg3.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
-      this.leg4.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
-      this.headwear.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
+      this.head.render(poseStack, vertexConsumer, packedLight, packedOverlay, -1);
+      this.body.render(poseStack, vertexConsumer, packedLight, packedOverlay, -1);
+      this.leg1.render(poseStack, vertexConsumer, packedLight, packedOverlay, -1);
+      this.leg2.render(poseStack, vertexConsumer, packedLight, packedOverlay, -1);
+      this.leg3.render(poseStack, vertexConsumer, packedLight, packedOverlay, -1);
+      this.leg4.render(poseStack, vertexConsumer, packedLight, packedOverlay, -1);
+      this.headwear.render(poseStack, vertexConsumer, packedLight, packedOverlay, -1);
    }
 
    public void setupAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {

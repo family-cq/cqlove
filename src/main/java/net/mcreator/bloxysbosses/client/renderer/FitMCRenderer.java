@@ -1,27 +1,24 @@
 package net.mcreator.bloxysbosses.client.renderer;
 
+import net.mcreator.bloxysbosses.compat.BMBaseHumanoidRenderer;
+
 import net.mcreator.bloxysbosses.entity.FitMCEntity;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.entity.HumanoidMobRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider.Context;
 import net.minecraft.client.renderer.entity.layers.HumanoidArmorLayer;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
-public class FitMCRenderer extends HumanoidMobRenderer<FitMCEntity, HumanoidModel<FitMCEntity>> {
+public class FitMCRenderer extends BMBaseHumanoidRenderer<FitMCEntity> {
    public FitMCRenderer(Context context) {
-      super(context, new HumanoidModel(context.bakeLayer(ModelLayers.PLAYER)), 0.5F);
+      super(context, new HumanoidModel<>(context.bakeLayer(ModelLayers.PLAYER)), 0.5F);
       this.addLayer(
-         new HumanoidArmorLayer(
-            this,
-            new HumanoidModel(context.bakeLayer(ModelLayers.PLAYER_INNER_ARMOR)),
-            new HumanoidModel(context.bakeLayer(ModelLayers.PLAYER_OUTER_ARMOR)),
-            context.getModelManager()
-         )
+         createArmorLayer(this, context)
       );
    }
 
-   public ResourceLocation getTextureLocation(FitMCEntity entity) {
-      return new ResourceLocation("bloxys_bosses:textures/entities/2vfitmc.png");
+   public Identifier getEntityTexture(FitMCEntity entity) {
+      return Identifier.parse("bloxys_bosses:textures/entities/2vfitmc.png");
    }
 }

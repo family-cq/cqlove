@@ -24,10 +24,10 @@ public class EnderRuneItem extends Item implements ICurioItem {
    }
 
    @OnlyIn(Dist.CLIENT)
-   public void appendHoverText(ItemStack itemstack, TooltipContext context, List<Component> list, TooltipFlag flag) {
-      super.appendHoverText(itemstack, context, list, flag);
-      list.add(Component.literal("§6When equipped:"));
-      list.add(Component.literal("§e- Negates 50% of Magic Damage"));
-      list.add(Component.literal("§e- Look at Endermen without angering them"));
+   public void appendHoverText(ItemStack itemstack, TooltipContext context, net.minecraft.world.item.component.TooltipDisplay display, java.util.function.Consumer<Component> list, TooltipFlag flag) {
+      super.appendHoverText(itemstack, context, display, list, flag);
+      list.accept(Component.literal("§6When equipped:"));
+      list.accept(Component.literal("§e- Negates 50% of Magic Damage"));
+      list.accept(Component.literal("§e- Look at Endermen without angering them"));
    }
 }

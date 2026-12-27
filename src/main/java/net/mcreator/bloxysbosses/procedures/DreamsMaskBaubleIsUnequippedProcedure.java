@@ -27,7 +27,7 @@ public class DreamsMaskBaubleIsUnequippedProcedure {
    private static void execute(@Nullable Event event, Entity entity, double breakSpeed) {
       if (entity != null) {
          if (entity instanceof LivingEntity lv
-            && CuriosApi.getCuriosHelper().findEquippedCurio((Item)BloxysBossesModItems.DREAMS_MASK.get(), lv).isPresent()
+            && CuriosApi.getCuriosInventory(lv).map(i -> i.isEquipped((Item)BloxysBossesModItems.DREAMS_MASK.get())).orElse(false)
             && event instanceof BreakSpeed _speed) {
             _speed.setNewSpeed((float)(breakSpeed * 2.0));
          }

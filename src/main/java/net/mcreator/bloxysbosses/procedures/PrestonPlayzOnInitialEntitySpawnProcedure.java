@@ -8,7 +8,7 @@ import net.minecraft.world.item.enchantment.Enchantments;
 public class PrestonPlayzOnInitialEntitySpawnProcedure {
    public static void execute(Entity entity) {
       if (entity != null) {
-         (entity instanceof LivingEntity _livEnt ? _livEnt.getMainHandItem() : ItemStack.EMPTY).enchant(Enchantments.FIRE_ASPECT, 2);
+         net.mcreator.bloxysbosses.compat.BMCompat.enchant(entity instanceof LivingEntity _livEnt ? _livEnt.getMainHandItem() : ItemStack.EMPTY, Enchantments.FIRE_ASPECT, 2);
       }
    }
 }

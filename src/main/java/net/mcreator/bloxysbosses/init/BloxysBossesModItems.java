@@ -20,7 +20,7 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Item.Properties;
 import net.minecraft.world.level.block.Block;
-import net.neoforged.neoforge.common.DeferredSpawnEggItem;
+import net.minecraft.world.item.SpawnEggItem;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.DeferredRegister.Items;
@@ -28,49 +28,49 @@ import net.neoforged.neoforge.registries.DeferredRegister.Items;
 public class BloxysBossesModItems {
    public static final Items REGISTRY = DeferredRegister.createItems("bloxys_bosses");
    public static final DeferredHolder<Item, Item> BLAZING_ENTITY_SPAWN_EGG = REGISTRY.register(
-      "blazing_entity_spawn_egg", () -> new DeferredSpawnEggItem(BloxysBossesModEntities.BLAZING_ENTITY, -6750208, -52480, new Properties())
+      "blazing_entity_spawn_egg", () -> new SpawnEggItem(new Properties().spawnEgg(BloxysBossesModEntities.BLAZING_ENTITY.get()))
    );
    public static final DeferredHolder<Item, Item> BLAZING_ROD = REGISTRY.register("blazing_rod", BlazingRodItem::new);
    public static final DeferredHolder<Item, Item> BLAZING_POWDER = REGISTRY.register("blazing_powder", BlazingPowderItem::new);
    public static final DeferredHolder<Item, Item> TRAVELING_ENDERMAN_SPAWN_EGG = REGISTRY.register(
-      "traveling_enderman_spawn_egg", () -> new DeferredSpawnEggItem(BloxysBossesModEntities.TRAVELING_ENDERMAN, -16777216, -10092442, new Properties())
+      "traveling_enderman_spawn_egg", () -> new SpawnEggItem(new Properties().spawnEgg(BloxysBossesModEntities.TRAVELING_ENDERMAN.get()))
    );
    public static final DeferredHolder<Item, Item> BLAZE_ROD_BLOCK = block(BloxysBossesModBlocks.BLAZE_ROD_BLOCK);
    public static final DeferredHolder<Item, Item> ZOMBIE_KING_SPAWN_EGG = REGISTRY.register(
-      "zombie_king_spawn_egg", () -> new DeferredSpawnEggItem(BloxysBossesModEntities.ZOMBIE_KING, -16751053, -16777063, new Properties())
+      "zombie_king_spawn_egg", () -> new SpawnEggItem(new Properties().spawnEgg(BloxysBossesModEntities.ZOMBIE_KING.get()))
    );
    public static final DeferredHolder<Item, Item> TECHNOBLADE_SPAWN_EGG = REGISTRY.register(
-      "technoblade_spawn_egg", () -> new DeferredSpawnEggItem(BloxysBossesModEntities.TECHNOBLADE, -65281, -52225, new Properties())
+      "technoblade_spawn_egg", () -> new SpawnEggItem(new Properties().spawnEgg(BloxysBossesModEntities.TECHNOBLADE.get()))
    );
    public static final DeferredHolder<Item, Item> TECHNOBLADE_BLOCK = block(BloxysBossesModBlocks.TECHNOBLADE_BLOCK);
    public static final DeferredHolder<Item, Item> DREAM_SPAWN_EGG = REGISTRY.register(
-      "dream_spawn_egg", () -> new DeferredSpawnEggItem(BloxysBossesModEntities.DREAM, -13369600, -16777216, new Properties())
+      "dream_spawn_egg", () -> new SpawnEggItem(new Properties().spawnEgg(BloxysBossesModEntities.DREAM.get()))
    );
    public static final DeferredHolder<Item, Item> DREAM_BLOCK = block(BloxysBossesModBlocks.DREAM_BLOCK);
    public static final DeferredHolder<Item, Item> CREEPER_KING_SPAWN_EGG = REGISTRY.register(
-      "creeper_king_spawn_egg", () -> new DeferredSpawnEggItem(BloxysBossesModEntities.CREEPER_KING, -16737997, -16750951, new Properties())
+      "creeper_king_spawn_egg", () -> new SpawnEggItem(new Properties().spawnEgg(BloxysBossesModEntities.CREEPER_KING.get()))
    );
    public static final DeferredHolder<Item, Item> CREEPER_KING_BLOCK = block(BloxysBossesModBlocks.CREEPER_KING_BLOCK);
    public static final DeferredHolder<Item, Item> GRIAN_SPAWN_EGG = REGISTRY.register(
-      "grian_spawn_egg", () -> new DeferredSpawnEggItem(BloxysBossesModEntities.GRIAN, -3407872, -13108, new Properties())
+      "grian_spawn_egg", () -> new SpawnEggItem(new Properties().spawnEgg(BloxysBossesModEntities.GRIAN.get()))
    );
    public static final DeferredHolder<Item, Item> GOLDEN_PORKCHOP = REGISTRY.register("golden_porkchop", GoldenPorkchopItem::new);
    public static final DeferredHolder<Item, Item> PRESTON_PLAYZ_SPAWN_EGG = REGISTRY.register(
-      "preston_playz_spawn_egg", () -> new DeferredSpawnEggItem(BloxysBossesModEntities.PRESTON_PLAYZ, -52480, -5037312, new Properties())
+      "preston_playz_spawn_egg", () -> new SpawnEggItem(new Properties().spawnEgg(BloxysBossesModEntities.PRESTON_PLAYZ.get()))
    );
    public static final DeferredHolder<Item, Item> PRESTONPLAYZ_BLOCK = block(BloxysBossesModBlocks.PRESTONPLAYZ_BLOCK);
    public static final DeferredHolder<Item, Item> GRIAN_BLOCK = block(BloxysBossesModBlocks.GRIAN_BLOCK);
    public static final DeferredHolder<Item, Item> PHILZA_SPAWN_EGG = REGISTRY.register(
-      "philza_spawn_egg", () -> new DeferredSpawnEggItem(BloxysBossesModEntities.PHILZA, -16737997, -1, new Properties())
+      "philza_spawn_egg", () -> new SpawnEggItem(new Properties().spawnEgg(BloxysBossesModEntities.PHILZA.get()))
    );
    public static final DeferredHolder<Item, Item> PHILZA_BLOCK = block(BloxysBossesModBlocks.PHILZA_BLOCK);
    public static final DeferredHolder<Item, Item> FIT_MC_SPAWN_EGG = REGISTRY.register(
-      "fit_mc_spawn_egg", () -> new DeferredSpawnEggItem(BloxysBossesModEntities.FIT_MC, -11790846, -6402257, new Properties())
+      "fit_mc_spawn_egg", () -> new SpawnEggItem(new Properties().spawnEgg(BloxysBossesModEntities.FIT_MC.get()))
    );
    public static final DeferredHolder<Item, Item> FIT_MC_BLOCK = block(BloxysBossesModBlocks.FIT_MC_BLOCK);
    public static final DeferredHolder<Item, Item> MJOLNIR = REGISTRY.register("mjolnir", MjolnirItem::new);
    public static final DeferredHolder<Item, Item> THOR_SPAWN_EGG = REGISTRY.register(
-      "thor_spawn_egg", () -> new DeferredSpawnEggItem(BloxysBossesModEntities.THOR, -6684672, -6684673, new Properties())
+      "thor_spawn_egg", () -> new SpawnEggItem(new Properties().spawnEgg(BloxysBossesModEntities.THOR.get()))
    );
    public static final DeferredHolder<Item, Item> THOR_BLOCK = block(BloxysBossesModBlocks.THOR_BLOCK);
    public static final DeferredHolder<Item, Item> ZOMBIE_KING_BLOCK = block(BloxysBossesModBlocks.ZOMBIE_KING_BLOCK);

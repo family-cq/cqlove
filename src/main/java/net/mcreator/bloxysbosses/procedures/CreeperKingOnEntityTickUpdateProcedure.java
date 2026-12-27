@@ -52,7 +52,7 @@ public class CreeperKingOnEntityTickUpdateProcedure {
                                     .getCommands()
                                     .performPrefixedCommand(
                                        new CommandSourceStack(
-                                             CommandSource.NULL, new Vec3(x, y, z), Vec2.ZERO, _level, 4, "", Component.literal(""), _level.getServer(), null
+                                             CommandSource.NULL, new Vec3(x, y, z), Vec2.ZERO, _level, net.minecraft.server.permissions.PermissionSet.ALL_PERMISSIONS, "", Component.literal(""), _level.getServer(), null
                                           )
                                           .withSuppressedOutput(),
                                        "execute at "
@@ -75,7 +75,7 @@ public class CreeperKingOnEntityTickUpdateProcedure {
                         .getCommands()
                         .performPrefixedCommand(
                            new CommandSourceStack(
-                                 CommandSource.NULL, new Vec3(x, y, z), Vec2.ZERO, _level, 4, "", Component.literal(""), _level.getServer(), null
+                                 CommandSource.NULL, new Vec3(x, y, z), Vec2.ZERO, _level, net.minecraft.server.permissions.PermissionSet.ALL_PERMISSIONS, "", Component.literal(""), _level.getServer(), null
                               )
                               .withSuppressedOutput(),
                            "summon creeper ~ ~ ~ {ExplosionRadius:2,Health:5,Attributes:[{Name:\"generic.scale\",Base:0.5f},{Name:\"generic.movement_speed\",Base:0.4f},{Name:\"generic.step_height\",Base:1.6f},{Name:\"generic.max_health\",Base:5f}],fuse:5}"
@@ -97,7 +97,7 @@ public class CreeperKingOnEntityTickUpdateProcedure {
                            .getCommands()
                            .performPrefixedCommand(
                               new CommandSourceStack(
-                                    CommandSource.NULL, new Vec3(x, y, z), Vec2.ZERO, _level, 4, "", Component.literal(""), _level.getServer(), null
+                                    CommandSource.NULL, new Vec3(x, y, z), Vec2.ZERO, _level, net.minecraft.server.permissions.PermissionSet.ALL_PERMISSIONS, "", Component.literal(""), _level.getServer(), null
                                  )
                                  .withSuppressedOutput(),
                               "summon creeper ~ ~ ~ {ExplosionRadius:2,Health:5,Attributes:[{Name:\"generic.scale\",Base:0.5f},{Name:\"generic.movement_speed\",Base:0.4f},{Name:\"generic.step_height\",Base:1.6f},{Name:\"generic.max_health\",Base:5f}],fuse:5}"

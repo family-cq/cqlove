@@ -18,7 +18,7 @@ import net.minecraft.core.Direction.AxisDirection;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.TicketType;
@@ -41,11 +41,10 @@ import net.minecraft.world.level.portal.PortalInfo;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.fml.common.EventBusSubscriber.Bus;
 import net.neoforged.neoforge.common.util.ITeleporter;
 import net.neoforged.neoforge.registries.RegisterEvent;
 
-@EventBusSubscriber(bus = Bus.MOD)
+@EventBusSubscriber
 public class BloodGodsRealmTeleporter implements ITeleporter {
    public static final TicketType<BlockPos> CUSTOM_PORTAL = TicketType.create("blood_gods_realm_portal", Vec3i::compareTo, 300);
    public static Holder<PoiType> poi = null;
@@ -60,7 +59,7 @@ public class BloodGodsRealmTeleporter implements ITeleporter {
             PoiType poiType = new PoiType(
                ImmutableSet.copyOf(((Block)BloxysBossesModBlocks.BLOOD_GODS_REALM_PORTAL.get()).getStateDefinition().getPossibleStates()), 0, 1
             );
-            registerHelper.register(new ResourceLocation("bloxys_bosses:blood_gods_realm_portal"), poiType);
+            registerHelper.register(Identifier.parse("bloxys_bosses:blood_gods_realm_portal"), poiType);
             poi = BuiltInRegistries.POINT_OF_INTEREST_TYPE.wrapAsHolder(poiType);
          }
       );
@@ -106,7 +105,7 @@ public class BloodGodsRealmTeleporter implements ITeleporter {
       double d1 = -1.0;
       BlockPos blockpos1 = null;
       WorldBorder worldborder = this.level.getWorldBorder();
-      int i = Math.min(this.level.getMaxBuildHeight(), this.level.getMinBuildHeight() + this.level.getLogicalHeight()) - 1;
+      int i = Math.min(this.level.getMaxY(), this.level.getMinY() + this.level.getLogicalHeight()) - 1;
       MutableBlockPos blockpos$mutableblockpos = p_77667_.mutable();
 
       for (MutableBlockPos blockpos$mutableblockpos1 : BlockPos.spiralAround(p_77667_, 16, Direction.EAST, Direction.SOUTH)) {
@@ -115,12 +114,12 @@ public class BloodGodsRealmTeleporter implements ITeleporter {
          if (worldborder.isWithinBounds(blockpos$mutableblockpos1) && worldborder.isWithinBounds(blockpos$mutableblockpos1.move(direction, 1))) {
             blockpos$mutableblockpos1.move(direction.getOpposite(), 1);
 
-            for (int l = j; l >= this.level.getMinBuildHeight(); l--) {
+            for (int l = j; l >= this.level.getMinY(); l--) {
                blockpos$mutableblockpos1.setY(l);
                if (this.canPortalReplaceBlock(blockpos$mutableblockpos1)) {
                   int i1 = l;
 
-                  while (l > this.level.getMinBuildHeight() && this.canPortalReplaceBlock(blockpos$mutableblockpos1.move(Direction.DOWN))) {
+                  while (l > this.level.getMinY() && this.canPortalReplaceBlock(blockpos$mutableblockpos1.move(Direction.DOWN))) {
                      l--;
                   }
 
@@ -155,7 +154,7 @@ public class BloodGodsRealmTeleporter implements ITeleporter {
       }
 
       if (d0 == -1.0) {
-         int k1 = Math.max(this.level.getMinBuildHeight() - -1, 70);
+         int k1 = Math.max(this.level.getMinY() - -1, 70);
          int i2 = i - 9;
          if (i2 < k1) {
             return Optional.empty();

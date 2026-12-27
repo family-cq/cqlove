@@ -5,14 +5,13 @@ import net.minecraft.client.renderer.DimensionSpecialEffects;
 import net.minecraft.client.renderer.DimensionSpecialEffects.SkyType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.fml.common.EventBusSubscriber.Bus;
 import net.neoforged.neoforge.client.event.RegisterDimensionSpecialEffectsEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerChangedDimensionEvent;
 
@@ -25,12 +24,12 @@ public class BloodGodsRealmDimension {
       double x = entity.getX();
       double y = entity.getY();
       double z = entity.getZ();
-      if (event.getTo() == ResourceKey.create(Registries.DIMENSION, new ResourceLocation("bloxys_bosses:blood_gods_realm"))) {
+      if (event.getTo() == ResourceKey.create(Registries.DIMENSION, Identifier.parse("bloxys_bosses:blood_gods_realm"))) {
          BloodGodsRealmPlayerEntersDimensionProcedure.execute(world, x, y, z, entity);
       }
    }
 
-   @EventBusSubscriber(bus = Bus.MOD, value = Dist.CLIENT)
+   @EventBusSubscriber(value = Dist.CLIENT)
    public static class BloodGodsRealmSpecialEffectsHandler {
       @SubscribeEvent
       public static void registerDimensionSpecialEffects(RegisterDimensionSpecialEffectsEvent event) {
@@ -43,7 +42,7 @@ public class BloodGodsRealmDimension {
                return false;
             }
          };
-         event.register(new ResourceLocation("bloxys_bosses:blood_gods_realm"), customEffect);
+         event.register(Identifier.parse("bloxys_bosses:blood_gods_realm"), customEffect);
       }
    }
 }

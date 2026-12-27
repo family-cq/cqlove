@@ -18,13 +18,13 @@ public class CharmOfUndyingItem extends Item implements ICurioItem {
    }
 
    @OnlyIn(Dist.CLIENT)
-   public void appendHoverText(ItemStack itemstack, TooltipContext context, List<Component> list, TooltipFlag flag) {
-      super.appendHoverText(itemstack, context, list, flag);
-      list.add(Component.literal("§6When equipped:"));
-      list.add(Component.literal("§e- When Totem of Undying is used"));
-      list.add(Component.literal("§e - Resistance for 22s"));
-      list.add(Component.literal("§e - Invincibility for 12s"));
-      list.add(Component.literal("§e - Strength II for 12s"));
-      list.add(Component.literal("§e - Fully Healed"));
+   public void appendHoverText(ItemStack itemstack, TooltipContext context, net.minecraft.world.item.component.TooltipDisplay display, java.util.function.Consumer<Component> list, TooltipFlag flag) {
+      super.appendHoverText(itemstack, context, display, list, flag);
+      list.accept(Component.literal("§6When equipped:"));
+      list.accept(Component.literal("§e- When Totem of Undying is used"));
+      list.accept(Component.literal("§e - Resistance for 22s"));
+      list.accept(Component.literal("§e - Invincibility for 12s"));
+      list.accept(Component.literal("§e - Strength II for 12s"));
+      list.accept(Component.literal("§e - Fully Healed"));
    }
 }

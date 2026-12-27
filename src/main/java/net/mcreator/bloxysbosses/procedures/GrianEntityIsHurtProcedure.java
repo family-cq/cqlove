@@ -7,7 +7,7 @@ import net.mcreator.bloxysbosses.init.BloxysBossesModEntities;
 import net.minecraft.commands.arguments.EntityAnchorArgument.Anchor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
@@ -16,9 +16,9 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.entity.projectile.Projectile;
-import net.minecraft.world.entity.projectile.ThrownEnderpearl;
+import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownEnderpearl;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.phys.Vec3;
@@ -121,7 +121,7 @@ public class GrianEntityIsHurtProcedure {
                                  _level.playSound(
                                     null,
                                     BlockPos.containing(x, y, z),
-                                    (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("block.stone.place")),
+                                    (SoundEvent)BuiltInRegistries.SOUND_EVENT.getValue(Identifier.parse("block.stone.place")),
                                     SoundSource.HOSTILE,
                                     1.0F,
                                     (float)Mth.nextDouble(RandomSource.create(), 0.5, 0.8)
@@ -131,7 +131,7 @@ public class GrianEntityIsHurtProcedure {
                                     x,
                                     y,
                                     z,
-                                    (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("block.stone.place")),
+                                    (SoundEvent)BuiltInRegistries.SOUND_EVENT.getValue(Identifier.parse("block.stone.place")),
                                     SoundSource.HOSTILE,
                                     1.0F,
                                     (float)Mth.nextDouble(RandomSource.create(), 0.5, 0.8),

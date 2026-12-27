@@ -20,11 +20,11 @@ public class EndCrystalFragmentItem extends Item implements ICurioItem {
    }
 
    @OnlyIn(Dist.CLIENT)
-   public void appendHoverText(ItemStack itemstack, TooltipContext context, List<Component> list, TooltipFlag flag) {
-      super.appendHoverText(itemstack, context, list, flag);
-      list.add(Component.literal("§6When equipped:"));
-      list.add(Component.literal("§e- Negates 100% of Elytra Kinetic Energy damage"));
-      list.add(Component.literal("§e- End Crystals heal you like the Ender Dragon"));
+   public void appendHoverText(ItemStack itemstack, TooltipContext context, net.minecraft.world.item.component.TooltipDisplay display, java.util.function.Consumer<Component> list, TooltipFlag flag) {
+      super.appendHoverText(itemstack, context, display, list, flag);
+      list.accept(Component.literal("§6When equipped:"));
+      list.accept(Component.literal("§e- Negates 100% of Elytra Kinetic Energy damage"));
+      list.accept(Component.literal("§e- End Crystals heal you like the Ender Dragon"));
    }
 
    public void curioTick(SlotContext slotContext, ItemStack stack) {

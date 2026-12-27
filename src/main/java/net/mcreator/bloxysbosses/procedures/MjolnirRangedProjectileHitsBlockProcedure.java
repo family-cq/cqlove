@@ -12,8 +12,8 @@ public class MjolnirRangedProjectileHitsBlockProcedure {
    public static void execute(LevelAccessor world, Entity entity, Entity sourceentity) {
       if (entity != null && sourceentity != null) {
          if (world instanceof ServerLevel _level) {
-            LightningBolt entityToSpawn = (LightningBolt)EntityType.LIGHTNING_BOLT.create(_level);
-            entityToSpawn.moveTo(Vec3.atBottomCenterOf(BlockPos.containing(entity.getX(), entity.getY(), entity.getZ())));
+            LightningBolt entityToSpawn = (LightningBolt)EntityType.LIGHTNING_BOLT.create(_level, net.minecraft.world.entity.EntitySpawnReason.EVENT);
+            net.mcreator.bloxysbosses.compat.BMCompat.moveTo(entityToSpawn, Vec3.atBottomCenterOf(BlockPos.containing(entity.getX(), entity.getY(), entity.getZ())));
             _level.addFreshEntity(entityToSpawn);
          }
 

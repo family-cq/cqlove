@@ -9,7 +9,7 @@ import net.minecraft.network.protocol.game.ClientboundLevelEventPacket;
 import net.minecraft.network.protocol.game.ClientboundPlayerAbilitiesPacket;
 import net.minecraft.network.protocol.game.ClientboundUpdateMobEffectPacket;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -19,7 +19,7 @@ import net.minecraft.world.level.Level;
 public class HeavenPortalBlockEntityCollidesInTheBlockProcedure {
    public static void execute(Entity entity) {
       if (entity != null) {
-         if (entity.level().dimension() == ResourceKey.create(Registries.DIMENSION, new ResourceLocation("bloxys_bosses:blood_gods_realm"))) {
+         if (entity.level().dimension() == ResourceKey.create(Registries.DIMENSION, Identifier.parse("bloxys_bosses:blood_gods_realm"))) {
             if (entity instanceof ServerPlayer _player && !_player.level().isClientSide()) {
                ResourceKey<Level> destinationType = Level.OVERWORLD;
                if (_player.level().dimension() == destinationType) {
@@ -45,23 +45,23 @@ public class HeavenPortalBlockEntityCollidesInTheBlockProcedure {
                _ent.teleportTo(
                   entity instanceof ServerPlayer _player && !_player.level().isClientSide()
                      ? (
-                        _player.getRespawnDimension().equals(_player.level().dimension()) && _player.getRespawnPosition() != null
-                           ? _player.getRespawnPosition().getX()
-                           : _player.level().getLevelData().getSpawnPos().getX()
+                        _player.getRespawnConfig().respawnData().dimension().equals(_player.level().dimension()) && _player.getRespawnConfig().respawnData().pos() != null
+                           ? _player.getRespawnConfig().respawnData().pos().getX()
+                           : _player.level().getLevelData().getRespawnData().pos().getX()
                      )
                      : 0.0,
                   entity instanceof ServerPlayer _player && !_player.level().isClientSide()
                      ? (
-                        _player.getRespawnDimension().equals(_player.level().dimension()) && _player.getRespawnPosition() != null
-                           ? _player.getRespawnPosition().getY()
-                           : _player.level().getLevelData().getSpawnPos().getY()
+                        _player.getRespawnConfig().respawnData().dimension().equals(_player.level().dimension()) && _player.getRespawnConfig().respawnData().pos() != null
+                           ? _player.getRespawnConfig().respawnData().pos().getY()
+                           : _player.level().getLevelData().getRespawnData().pos().getY()
                      )
                      : 0.0,
                   entity instanceof ServerPlayer _player && !_player.level().isClientSide()
                      ? (
-                        _player.getRespawnDimension().equals(_player.level().dimension()) && _player.getRespawnPosition() != null
-                           ? _player.getRespawnPosition().getZ()
-                           : _player.level().getLevelData().getSpawnPos().getZ()
+                        _player.getRespawnConfig().respawnData().dimension().equals(_player.level().dimension()) && _player.getRespawnConfig().respawnData().pos() != null
+                           ? _player.getRespawnConfig().respawnData().pos().getZ()
+                           : _player.level().getLevelData().getRespawnData().pos().getZ()
                      )
                      : 0.0
                );
@@ -70,23 +70,23 @@ public class HeavenPortalBlockEntityCollidesInTheBlockProcedure {
                      .teleport(
                         entity instanceof ServerPlayer _player && !_player.level().isClientSide()
                            ? (
-                              _player.getRespawnDimension().equals(_player.level().dimension()) && _player.getRespawnPosition() != null
-                                 ? _player.getRespawnPosition().getX()
-                                 : _player.level().getLevelData().getSpawnPos().getX()
+                              _player.getRespawnConfig().respawnData().dimension().equals(_player.level().dimension()) && _player.getRespawnConfig().respawnData().pos() != null
+                                 ? _player.getRespawnConfig().respawnData().pos().getX()
+                                 : _player.level().getLevelData().getRespawnData().pos().getX()
                            )
                            : 0.0,
                         entity instanceof ServerPlayer _player && !_player.level().isClientSide()
                            ? (
-                              _player.getRespawnDimension().equals(_player.level().dimension()) && _player.getRespawnPosition() != null
-                                 ? _player.getRespawnPosition().getY()
-                                 : _player.level().getLevelData().getSpawnPos().getY()
+                              _player.getRespawnConfig().respawnData().dimension().equals(_player.level().dimension()) && _player.getRespawnConfig().respawnData().pos() != null
+                                 ? _player.getRespawnConfig().respawnData().pos().getY()
+                                 : _player.level().getLevelData().getRespawnData().pos().getY()
                            )
                            : 0.0,
                         entity instanceof ServerPlayer _player && !_player.level().isClientSide()
                            ? (
-                              _player.getRespawnDimension().equals(_player.level().dimension()) && _player.getRespawnPosition() != null
-                                 ? _player.getRespawnPosition().getZ()
-                                 : _player.level().getLevelData().getSpawnPos().getZ()
+                              _player.getRespawnConfig().respawnData().dimension().equals(_player.level().dimension()) && _player.getRespawnConfig().respawnData().pos() != null
+                                 ? _player.getRespawnConfig().respawnData().pos().getZ()
+                                 : _player.level().getLevelData().getRespawnData().pos().getZ()
                            )
                            : 0.0,
                         _ent.getYRot(),
@@ -104,8 +104,7 @@ public class HeavenPortalBlockEntityCollidesInTheBlockProcedure {
                         CommandSource.NULL,
                         _ent.position(),
                         _ent.getRotationVector(),
-                        _ent.level() instanceof ServerLevel ? (ServerLevel)_ent.level() : null,
-                        4,
+                        _ent.level() instanceof ServerLevel ? (ServerLevel)_ent.level() : null, net.minecraft.server.permissions.PermissionSet.ALL_PERMISSIONS,
                         _ent.getName().getString(),
                         _ent.getDisplayName(),
                         _ent.level().getServer(),

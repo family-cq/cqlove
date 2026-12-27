@@ -7,12 +7,12 @@ import net.minecraft.commands.CommandSource;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Mirror;
@@ -27,14 +27,14 @@ public class BloodGodsRealmPlayerEntersDimensionProcedure {
       if (entity != null) {
          if (BloxysBossesModVariables.WorldVariables.get(world).blooddimensionstates == 0.0) {
             if (world instanceof ServerLevel _serverworld) {
-               StructureTemplate template = _serverworld.getStructureManager().getOrCreate(new ResourceLocation("bloxys_bosses", "technobladescastle"));
+               StructureTemplate template = _serverworld.getStructureManager().getOrCreate(Identifier.fromNamespaceAndPath("bloxys_bosses", "technobladescastle"));
                if (template != null) {
                   template.placeInWorld(
                      _serverworld,
                      new BlockPos(0, 32, 0),
                      new BlockPos(0, 32, 0),
                      new StructurePlaceSettings().setRotation(Rotation.NONE).setMirror(Mirror.NONE).setIgnoreEntities(false),
-                     _serverworld.random,
+                     _serverworld.getRandom(),
                      3
                   );
                }
@@ -43,7 +43,7 @@ public class BloodGodsRealmPlayerEntersDimensionProcedure {
             world.setBlock(new BlockPos(96, 95, 96), Blocks.AIR.defaultBlockState(), 3);
             if (world instanceof ServerLevel _level) {
                Entity entityToSpawn = ((EntityType)BloxysBossesModEntities.TECHNOBLADE_GODLIKE.get())
-                  .spawn(_level, new BlockPos(48, 69, 48), MobSpawnType.MOB_SUMMONED);
+                  .spawn(_level, new BlockPos(48, 69, 48), EntitySpawnReason.MOB_SUMMONED);
                if (entityToSpawn != null) {
                   entityToSpawn.setYRot(world.getRandom().nextFloat() * 360.0F);
                }
@@ -79,7 +79,7 @@ public class BloodGodsRealmPlayerEntersDimensionProcedure {
                _level.getServer()
                   .getCommands()
                   .performPrefixedCommand(
-                     new CommandSourceStack(CommandSource.NULL, new Vec3(x, y, z), Vec2.ZERO, _level, 4, "", Component.literal(""), _level.getServer(), null)
+                     new CommandSourceStack(CommandSource.NULL, new Vec3(x, y, z), Vec2.ZERO, _level, net.minecraft.server.permissions.PermissionSet.ALL_PERMISSIONS, "", Component.literal(""), _level.getServer(), null)
                         .withSuppressedOutput(),
                      "teleport @e[type=bloxys_bosses:technoblade_godlike] 48.5 69 48.50"
                   );

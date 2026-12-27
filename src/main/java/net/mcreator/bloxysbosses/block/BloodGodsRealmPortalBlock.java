@@ -9,7 +9,7 @@ import net.minecraft.core.Direction.Axis;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
@@ -76,9 +76,9 @@ public class BloodGodsRealmPortalBlock extends NetherPortalBlock {
       if (entity.canChangeDimensions() && !entity.level().isClientSide()) {
          if (entity.isOnPortalCooldown()) {
             entity.setPortalCooldown();
-         } else if (entity.level().dimension() != ResourceKey.create(Registries.DIMENSION, new ResourceLocation("bloxys_bosses:blood_gods_realm"))) {
+         } else if (entity.level().dimension() != ResourceKey.create(Registries.DIMENSION, Identifier.parse("bloxys_bosses:blood_gods_realm"))) {
             entity.setPortalCooldown();
-            this.teleportToDimension(entity, pos, ResourceKey.create(Registries.DIMENSION, new ResourceLocation("bloxys_bosses:blood_gods_realm")));
+            this.teleportToDimension(entity, pos, ResourceKey.create(Registries.DIMENSION, Identifier.parse("bloxys_bosses:blood_gods_realm")));
          } else {
             entity.setPortalCooldown();
             this.teleportToDimension(entity, pos, Level.OVERWORLD);

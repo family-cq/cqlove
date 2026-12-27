@@ -9,7 +9,7 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.network.syncher.SynchedEntityData.Builder;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
@@ -32,12 +32,14 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.event.entity.SpawnPlacementRegisterEvent;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.server.level.ServerLevel;
 
 public class ZombieKingEntity extends Monster {
    public static final EntityDataAccessor<Integer> DATA_attackdelay = SynchedEntityData.defineId(ZombieKingEntity.class, EntityDataSerializers.INT);
    public static final EntityDataAccessor<Integer> DATA_zombiespawn = SynchedEntityData.defineId(ZombieKingEntity.class, EntityDataSerializers.INT);
-   private final ServerBossEvent bossInfo = new ServerBossEvent(this.getDisplayName(), BossBarColor.GREEN, BossBarOverlay.PROGRESS);
+   private final ServerBossEvent bossInfo = new ServerBossEvent(java.util.UUID.randomUUID(), this.getDisplayName(), BossBarColor.GREEN, BossBarOverlay.PROGRESS);
 
    public ZombieKingEntity(EntityType<ZombieKingEntity> type, Level world) {
       super(type, world);
@@ -70,23 +72,23 @@ public class ZombieKingEntity extends Monster {
    }
 
    protected void dropCustomDeathLoot(DamageSource source, int looting, boolean recentlyHitIn) {
-      super.dropCustomDeathLoot(source, looting, recentlyHitIn);
-      this.spawnAtLocation(new ItemStack((ItemLike)BloxysBossesModItems.ZOMBIE_CROWN.get()));
+      super.dropCustomDeathLoot((ServerLevel) this.level(), source, recentlyHitIn);
+      this.spawnAtLocation((ServerLevel) this.level(), new ItemStack((ItemLike)BloxysBossesModItems.ZOMBIE_CROWN.get()));
    }
 
    public SoundEvent getAmbientSound() {
-      return (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("entity.zombie.ambient"));
+      return (SoundEvent)BuiltInRegistries.SOUND_EVENT.getValue(Identifier.parse("entity.zombie.ambient"));
    }
 
    public SoundEvent getHurtSound(DamageSource ds) {
-      return (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("entity.zombie.hurt"));
+      return (SoundEvent)BuiltInRegistries.SOUND_EVENT.getValue(Identifier.parse("entity.zombie.hurt"));
    }
 
    public SoundEvent getDeathSound() {
-      return (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("entity.zombie.death"));
+      return (SoundEvent)BuiltInRegistries.SOUND_EVENT.getValue(Identifier.parse("entity.zombie.death"));
    }
 
-   public boolean hurt(DamageSource damagesource, float amount) {
+   public boolean hurtServer(ServerLevel serverlevel, DamageSource damagesource, float amount) {
       double x = this.getX();
       double y = this.getY();
       double z = this.getZ();
@@ -95,23 +97,23 @@ public class ZombieKingEntity extends Monster {
       Entity sourceentity = damagesource.getEntity();
       Entity immediatesourceentity = damagesource.getDirectEntity();
       ZombieKingEntityIsHurtProcedure.execute(damagesource, entity, sourceentity);
-      return damagesource.is(DamageTypes.FALL) ? false : super.hurt(damagesource, amount);
+      return damagesource.is(DamageTypes.FALL) ? false : super.hurtServer(serverlevel, damagesource, amount);
    }
 
-   public void addAdditionalSaveData(CompoundTag compound) {
+   public void addAdditionalSaveData(ValueOutput compound) {
       super.addAdditionalSaveData(compound);
       compound.putInt("Dataattackdelay", (Integer)this.entityData.get(DATA_attackdelay));
       compound.putInt("Datazombiespawn", (Integer)this.entityData.get(DATA_zombiespawn));
    }
 
-   public void readAdditionalSaveData(CompoundTag compound) {
+   public void readAdditionalSaveData(ValueInput compound) {
       super.readAdditionalSaveData(compound);
-      if (compound.contains("Dataattackdelay")) {
-         this.entityData.set(DATA_attackdelay, compound.getInt("Dataattackdelay"));
+      if (compound.getInt("Dataattackdelay").isPresent()) {
+         this.entityData.set(DATA_attackdelay, compound.getInt("Dataattackdelay").orElse(0));
       }
 
-      if (compound.contains("Datazombiespawn")) {
-         this.entityData.set(DATA_zombiespawn, compound.getInt("Datazombiespawn"));
+      if (compound.getInt("Datazombiespawn").isPresent()) {
+         this.entityData.set(DATA_zombiespawn, compound.getInt("Datazombiespawn").orElse(0));
       }
    }
 
@@ -121,10 +123,10 @@ public class ZombieKingEntity extends Monster {
    }
 
    public boolean isPushedByFluid() {
-      double x = entity.getX();
-      double y = entity.getY();
-      double z = entity.getZ();
-      Level world = entity.level();
+      double x = this.getX();
+      double y = this.getY();
+      double z = this.getZ();
+      Level world = this.level();
       return false;
    }
 
@@ -142,12 +144,9 @@ public class ZombieKingEntity extends Monster {
       this.bossInfo.removePlayer(player);
    }
 
-   public void customServerAiStep() {
-      super.customServerAiStep();
+   public void customServerAiStep(ServerLevel serverlevel) {
+      super.customServerAiStep(serverlevel);
       this.bossInfo.setProgress(this.getHealth() / this.getMaxHealth());
-   }
-
-   public static void init(SpawnPlacementRegisterEvent event) {
    }
 
    public static net.minecraft.world.entity.ai.attributes.AttributeSupplier.Builder createAttributes() {

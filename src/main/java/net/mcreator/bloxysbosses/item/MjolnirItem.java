@@ -7,7 +7,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.AxeItem;
@@ -78,17 +78,17 @@ public class MjolnirItem extends AxeItem {
       return retval;
    }
 
-   public InteractionResultHolder<ItemStack> use(Level world, Player entity, InteractionHand hand) {
-      InteractionResultHolder<ItemStack> ar = super.use(world, entity, hand);
+   public InteractionResult use(Level world, Player entity, InteractionHand hand) {
+      InteractionResult<ItemStack> ar = super.use(world, entity, hand);
       MjolnirRightclickedProcedure.execute(entity, (ItemStack)ar.getObject());
       return ar;
    }
 
    @OnlyIn(Dist.CLIENT)
-   public void appendHoverText(ItemStack itemstack, TooltipContext context, List<Component> list, TooltipFlag flag) {
-      super.appendHoverText(itemstack, context, list, flag);
-      list.add(Component.literal("§6When held:"));
-      list.add(Component.literal("§e- Negates 100% of Lightning Damage"));
-      list.add(Component.literal("§e- Right-Click to Smite Thunder"));
+   public void appendHoverText(ItemStack itemstack, TooltipContext context, net.minecraft.world.item.component.TooltipDisplay display, java.util.function.Consumer<Component> list, TooltipFlag flag) {
+      super.appendHoverText(itemstack, context, display, list, flag);
+      list.accept(Component.literal("§6When held:"));
+      list.accept(Component.literal("§e- Negates 100% of Lightning Damage"));
+      list.accept(Component.literal("§e- Right-Click to Smite Thunder"));
    }
 }

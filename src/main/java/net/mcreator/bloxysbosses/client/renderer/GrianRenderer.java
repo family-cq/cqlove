@@ -1,5 +1,13 @@
 package net.mcreator.bloxysbosses.client.renderer;
 
+import net.mcreator.bloxysbosses.compat.BMHierarchicalModel;
+
+import net.mcreator.bloxysbosses.compat.BMRenderState;
+
+import net.mcreator.bloxysbosses.compat.BMLegacyRenderLayer;
+
+import net.mcreator.bloxysbosses.compat.BMBaseHumanoidRenderer;
+
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.mcreator.bloxysbosses.client.model.Modellcube;
@@ -12,30 +20,25 @@ import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.entity.HumanoidMobRenderer;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.EntityRendererProvider.Context;
 import net.minecraft.client.renderer.entity.layers.HumanoidArmorLayer;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.Level;
 
-public class GrianRenderer extends HumanoidMobRenderer<GrianEntity, HumanoidModel<GrianEntity>> {
+public class GrianRenderer extends BMBaseHumanoidRenderer<GrianEntity> {
    public GrianRenderer(Context context) {
-      super(context, new HumanoidModel(context.bakeLayer(ModelLayers.PLAYER)), 0.5F);
+      super(context, new HumanoidModel<>(context.bakeLayer(ModelLayers.PLAYER)), 0.5F);
       this.addLayer(
-         new HumanoidArmorLayer(
-            this,
-            new HumanoidModel(context.bakeLayer(ModelLayers.PLAYER_INNER_ARMOR)),
-            new HumanoidModel(context.bakeLayer(ModelLayers.PLAYER_OUTER_ARMOR)),
-            context.getModelManager()
-         )
+         createArmorLayer(this, context)
       );
       this.addLayer(
-         new RenderLayer<GrianEntity, HumanoidModel<GrianEntity>>(this) {
-            final ResourceLocation LAYER_TEXTURE = new ResourceLocation("bloxys_bosses:textures/entities/cobble.png");
+         new BMLegacyRenderLayer<GrianEntity, HumanoidModel<BMRenderState<GrianEntity>>>(this) {
+            final Identifier LAYER_TEXTURE = Identifier.parse("bloxys_bosses:textures/entities/cobble.png");
 
             public void render(
                PoseStack poseStack,
@@ -54,19 +57,18 @@ public class GrianRenderer extends HumanoidMobRenderer<GrianEntity, HumanoidMode
                double y = entity.getY();
                double z = entity.getZ();
                if (GrianDisplayCondition2Procedure.execute(entity)) {
-                  VertexConsumer vertexConsumer = bufferSource.getBuffer(RenderType.entityCutoutNoCull(this.LAYER_TEXTURE));
+                  VertexConsumer vertexConsumer = bufferSource.getBuffer(RenderTypes.entityCutout(this.LAYER_TEXTURE));
                   EntityModel model = new Modellcube(Minecraft.getInstance().getEntityModels().bakeLayer(Modellcube.LAYER_LOCATION));
-                  ((HumanoidModel)this.getParentModel()).copyPropertiesTo(model);
-                  model.prepareMobModel(entity, limbSwing, limbSwingAmount, partialTicks);
-                  model.setupAnim(entity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
-                  model.renderToBuffer(poseStack, vertexConsumer, light, OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, 1.0F);
+                  // copyPropertiesTo 已由 26.1.2 移除，姿态在下方 setupAnim 中直接设置
+                                    ((BMHierarchicalModel)model).setupAnim(entity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
+                  model.renderToBuffer(poseStack, vertexConsumer, light, OverlayTexture.NO_OVERLAY, -1);
                }
             }
          }
       );
       this.addLayer(
-         new RenderLayer<GrianEntity, HumanoidModel<GrianEntity>>(this) {
-            final ResourceLocation LAYER_TEXTURE = new ResourceLocation("bloxys_bosses:textures/entities/cobble.png");
+         new BMLegacyRenderLayer<GrianEntity, HumanoidModel<BMRenderState<GrianEntity>>>(this) {
+            final Identifier LAYER_TEXTURE = Identifier.parse("bloxys_bosses:textures/entities/cobble.png");
 
             public void render(
                PoseStack poseStack,
@@ -85,19 +87,18 @@ public class GrianRenderer extends HumanoidMobRenderer<GrianEntity, HumanoidMode
                double y = entity.getY();
                double z = entity.getZ();
                if (GrianDisplayConditionProcedure.execute(entity)) {
-                  VertexConsumer vertexConsumer = bufferSource.getBuffer(RenderType.entityCutoutNoCull(this.LAYER_TEXTURE));
+                  VertexConsumer vertexConsumer = bufferSource.getBuffer(RenderTypes.entityCutout(this.LAYER_TEXTURE));
                   EntityModel model = new Modelrcube(Minecraft.getInstance().getEntityModels().bakeLayer(Modelrcube.LAYER_LOCATION));
-                  ((HumanoidModel)this.getParentModel()).copyPropertiesTo(model);
-                  model.prepareMobModel(entity, limbSwing, limbSwingAmount, partialTicks);
-                  model.setupAnim(entity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
-                  model.renderToBuffer(poseStack, vertexConsumer, light, OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, 1.0F);
+                  // copyPropertiesTo 已由 26.1.2 移除，姿态在下方 setupAnim 中直接设置
+                                    ((BMHierarchicalModel)model).setupAnim(entity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
+                  model.renderToBuffer(poseStack, vertexConsumer, light, OverlayTexture.NO_OVERLAY, -1);
                }
             }
          }
       );
    }
 
-   public ResourceLocation getTextureLocation(GrianEntity entity) {
-      return new ResourceLocation("bloxys_bosses:textures/entities/2vgrian.png");
+   public Identifier getEntityTexture(GrianEntity entity) {
+      return Identifier.parse("bloxys_bosses:textures/entities/2vgrian.png");
    }
 }

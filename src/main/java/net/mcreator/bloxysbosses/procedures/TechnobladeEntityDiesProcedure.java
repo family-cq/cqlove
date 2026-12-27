@@ -4,7 +4,7 @@ import net.mcreator.bloxysbosses.BloxysBossesMod;
 import net.mcreator.bloxysbosses.init.BloxysBossesModItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LightningBolt;
@@ -77,8 +77,8 @@ public class TechnobladeEntityDiesProcedure {
                            () -> {
                               for (int index2 = 0; index2 < 5; index2++) {
                                  if (world instanceof ServerLevel _levelx) {
-                                    LightningBolt entityToSpawnx = (LightningBolt)EntityType.LIGHTNING_BOLT.create(_levelx);
-                                    entityToSpawnx.moveTo(Vec3.atBottomCenterOf(BlockPos.containing(x + 2.0, y, z + 2.0)));
+                                    LightningBolt entityToSpawnx = (LightningBolt)EntityType.LIGHTNING_BOLT.create(_levelx, net.minecraft.world.entity.EntitySpawnReason.EVENT);
+                                    net.mcreator.bloxysbosses.compat.BMCompat.moveTo(entityToSpawnx, Vec3.atBottomCenterOf(BlockPos.containing(x + 2.0, y, z + 2.0)));
                                     entityToSpawnx.setVisualOnly(true);
                                     _levelx.addFreshEntity(entityToSpawnx);
                                  }
@@ -86,14 +86,14 @@ public class TechnobladeEntityDiesProcedure {
 
                               if (world instanceof ServerLevel _serverworld) {
                                  StructureTemplate template = _serverworld.getStructureManager()
-                                    .getOrCreate(new ResourceLocation("bloxys_bosses", "heavenportalstructure"));
+                                    .getOrCreate(Identifier.fromNamespaceAndPath("bloxys_bosses", "heavenportalstructure"));
                                  if (template != null) {
                                     template.placeInWorld(
                                        _serverworld,
                                        BlockPos.containing(x, y, z),
                                        BlockPos.containing(x, y, z),
                                        new StructurePlaceSettings().setRotation(Rotation.NONE).setMirror(Mirror.NONE).setIgnoreEntities(false),
-                                       _serverworld.random,
+                                       _serverworld.getRandom(),
                                        3
                                     );
                                  }

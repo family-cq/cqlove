@@ -14,7 +14,7 @@ public class TechnobladeGodlikeOnInitialEntitySpawnProcedure {
          _level.getServer()
             .getCommands()
             .performPrefixedCommand(
-               new CommandSourceStack(CommandSource.NULL, new Vec3(x, y, z), Vec2.ZERO, _level, 4, "", Component.literal(""), _level.getServer(), null)
+               new CommandSourceStack(CommandSource.NULL, new Vec3(x, y, z), Vec2.ZERO, _level, net.minecraft.server.permissions.PermissionSet.ALL_PERMISSIONS, "", Component.literal(""), _level.getServer(), null)
                   .withSuppressedOutput(),
                "attribute @e[type=bloxys_bosses:technoblade_godlike,limit=1] minecraft:generic.movement_speed base set 0.33"
             );
@@ -24,7 +24,7 @@ public class TechnobladeGodlikeOnInitialEntitySpawnProcedure {
          _level.getServer()
             .getCommands()
             .performPrefixedCommand(
-               new CommandSourceStack(CommandSource.NULL, new Vec3(x, y, z), Vec2.ZERO, _level, 4, "", Component.literal(""), _level.getServer(), null)
+               new CommandSourceStack(CommandSource.NULL, new Vec3(x, y, z), Vec2.ZERO, _level, net.minecraft.server.permissions.PermissionSet.ALL_PERMISSIONS, "", Component.literal(""), _level.getServer(), null)
                   .withSuppressedOutput(),
                "attribute @e[type=bloxys_bosses:technoblade_godlike,limit=1] minecraft:generic.flying_speed base set 2.2"
             );
@@ -34,7 +34,7 @@ public class TechnobladeGodlikeOnInitialEntitySpawnProcedure {
          _level.getServer()
             .getCommands()
             .performPrefixedCommand(
-               new CommandSourceStack(CommandSource.NULL, new Vec3(x, y, z), Vec2.ZERO, _level, 4, "", Component.literal(""), _level.getServer(), null)
+               new CommandSourceStack(CommandSource.NULL, new Vec3(x, y, z), Vec2.ZERO, _level, net.minecraft.server.permissions.PermissionSet.ALL_PERMISSIONS, "", Component.literal(""), _level.getServer(), null)
                   .withSuppressedOutput(),
                "attribute @e[type=bloxys_bosses:technoblade_godlike,limit=1] forge:entity_gravity base set 0"
             );

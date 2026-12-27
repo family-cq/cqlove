@@ -10,7 +10,7 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.network.syncher.SynchedEntityData.Builder;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
@@ -39,11 +39,13 @@ import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.event.entity.SpawnPlacementRegisterEvent;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.server.level.ServerLevel;
 
 public class TechnobladeGodlikeEntity extends Monster {
    public static final EntityDataAccessor<Integer> DATA_fireballdelay = SynchedEntityData.defineId(TechnobladeGodlikeEntity.class, EntityDataSerializers.INT);
-   private final ServerBossEvent bossInfo = new ServerBossEvent(this.getDisplayName(), BossBarColor.RED, BossBarOverlay.PROGRESS);
+   private final ServerBossEvent bossInfo = new ServerBossEvent(java.util.UUID.randomUUID(), this.getDisplayName(), BossBarColor.RED, BossBarOverlay.PROGRESS);
 
    public TechnobladeGodlikeEntity(EntityType<TechnobladeGodlikeEntity> type, Level world) {
       super(type, world);
@@ -124,18 +126,18 @@ public class TechnobladeGodlikeEntity extends Monster {
    }
 
    public SoundEvent getHurtSound(DamageSource ds) {
-      return (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("entity.generic.hurt"));
+      return (SoundEvent)BuiltInRegistries.SOUND_EVENT.getValue(Identifier.parse("entity.generic.hurt"));
    }
 
    public SoundEvent getDeathSound() {
-      return (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("entity.generic.death"));
+      return (SoundEvent)BuiltInRegistries.SOUND_EVENT.getValue(Identifier.parse("entity.generic.death"));
    }
 
-   public boolean causeFallDamage(float l, float d, DamageSource source) {
+   public boolean causeFallDamage(double l, float d, DamageSource source) {
       return false;
    }
 
-   public boolean hurt(DamageSource damagesource, float amount) {
+   public boolean hurtServer(ServerLevel serverlevel, DamageSource damagesource, float amount) {
       if (damagesource.is(DamageTypes.IN_FIRE)) {
          return false;
       } else if (damagesource.is(DamageTypes.FALL)) {
@@ -151,7 +153,7 @@ public class TechnobladeGodlikeEntity extends Monster {
       } else if (damagesource.is(DamageTypes.FALLING_ANVIL)) {
          return false;
       } else {
-         return !damagesource.is(DamageTypes.WITHER) && !damagesource.is(DamageTypes.WITHER_SKULL) ? super.hurt(damagesource, amount) : false;
+         return !damagesource.is(DamageTypes.WITHER) && !damagesource.is(DamageTypes.WITHER_SKULL) ? super.hurtServer(serverlevel, damagesource, amount) : false;
       }
    }
 
@@ -163,15 +165,15 @@ public class TechnobladeGodlikeEntity extends Monster {
       return true;
    }
 
-   public void addAdditionalSaveData(CompoundTag compound) {
+   public void addAdditionalSaveData(ValueOutput compound) {
       super.addAdditionalSaveData(compound);
       compound.putInt("Datafireballdelay", (Integer)this.entityData.get(DATA_fireballdelay));
    }
 
-   public void readAdditionalSaveData(CompoundTag compound) {
+   public void readAdditionalSaveData(ValueInput compound) {
       super.readAdditionalSaveData(compound);
-      if (compound.contains("Datafireballdelay")) {
-         this.entityData.set(DATA_fireballdelay, compound.getInt("Datafireballdelay"));
+      if (compound.getInt("Datafireballdelay").isPresent()) {
+         this.entityData.set(DATA_fireballdelay, compound.getInt("Datafireballdelay").orElse(0));
       }
    }
 
@@ -181,10 +183,10 @@ public class TechnobladeGodlikeEntity extends Monster {
    }
 
    public boolean isPushedByFluid() {
-      double x = entity.getX();
-      double y = entity.getY();
-      double z = entity.getZ();
-      Level world = entity.level();
+      double x = this.getX();
+      double y = this.getY();
+      double z = this.getZ();
+      Level world = this.level();
       return false;
    }
 
@@ -202,8 +204,8 @@ public class TechnobladeGodlikeEntity extends Monster {
       this.bossInfo.removePlayer(player);
    }
 
-   public void customServerAiStep() {
-      super.customServerAiStep();
+   public void customServerAiStep(ServerLevel serverlevel) {
+      super.customServerAiStep(serverlevel);
       this.bossInfo.setProgress(this.getHealth() / this.getMaxHealth());
    }
 
@@ -217,9 +219,6 @@ public class TechnobladeGodlikeEntity extends Monster {
    public void aiStep() {
       super.aiStep();
       this.setNoGravity(true);
-   }
-
-   public static void init(SpawnPlacementRegisterEvent event) {
    }
 
    public static net.minecraft.world.entity.ai.attributes.AttributeSupplier.Builder createAttributes() {

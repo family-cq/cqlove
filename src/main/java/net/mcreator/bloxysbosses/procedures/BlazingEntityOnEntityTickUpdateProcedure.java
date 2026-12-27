@@ -6,7 +6,7 @@ import net.minecraft.commands.arguments.EntityAnchorArgument.Anchor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
@@ -17,10 +17,10 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.AbstractHurtingProjectile;
-import net.minecraft.world.entity.projectile.LargeFireball;
+import net.minecraft.world.entity.projectile.hurtingprojectile.AbstractHurtingProjectile;
+import net.minecraft.world.entity.projectile.hurtingprojectile.LargeFireball;
 import net.minecraft.world.entity.projectile.Projectile;
-import net.minecraft.world.entity.projectile.SmallFireball;
+import net.minecraft.world.entity.projectile.hurtingprojectile.SmallFireball;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Blocks;
@@ -81,7 +81,7 @@ public class BlazingEntityOnEntityTickUpdateProcedure {
                                  _level.playSound(
                                     null,
                                     BlockPos.containing(x, y, z),
-                                    (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("entity.blaze.shoot")),
+                                    (SoundEvent)BuiltInRegistries.SOUND_EVENT.getValue(Identifier.parse("entity.blaze.shoot")),
                                     SoundSource.HOSTILE,
                                     1.0F,
                                     (float)Mth.nextDouble(RandomSource.create(), 0.5, 0.8)
@@ -91,7 +91,7 @@ public class BlazingEntityOnEntityTickUpdateProcedure {
                                     x,
                                     y,
                                     z,
-                                    (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("entity.blaze.shoot")),
+                                    (SoundEvent)BuiltInRegistries.SOUND_EVENT.getValue(Identifier.parse("entity.blaze.shoot")),
                                     SoundSource.HOSTILE,
                                     1.0F,
                                     (float)Mth.nextDouble(RandomSource.create(), 0.5, 0.8),
@@ -152,7 +152,7 @@ public class BlazingEntityOnEntityTickUpdateProcedure {
                                  _level.playSound(
                                     null,
                                     BlockPos.containing(x, y, z),
-                                    (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("entity.blaze.shoot")),
+                                    (SoundEvent)BuiltInRegistries.SOUND_EVENT.getValue(Identifier.parse("entity.blaze.shoot")),
                                     SoundSource.HOSTILE,
                                     1.5F,
                                     (float)Mth.nextDouble(RandomSource.create(), 0.5, 0.8)
@@ -162,7 +162,7 @@ public class BlazingEntityOnEntityTickUpdateProcedure {
                                     x,
                                     y,
                                     z,
-                                    (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("entity.blaze.shoot")),
+                                    (SoundEvent)BuiltInRegistries.SOUND_EVENT.getValue(Identifier.parse("entity.blaze.shoot")),
                                     SoundSource.HOSTILE,
                                     1.5F,
                                     (float)Mth.nextDouble(RandomSource.create(), 0.5, 0.8),
@@ -185,13 +185,13 @@ public class BlazingEntityOnEntityTickUpdateProcedure {
          }
 
          if (world.getBlockState(BlockPos.containing(x, y, z)).getBlock() == Blocks.WATER) {
-            entity.hurt(new DamageSource(world.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(DamageTypes.DROWN)), 3.0F);
+            entity.hurt(new DamageSource(world.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(DamageTypes.DROWN)), 3.0F);
          } else if (world.getBlockState(BlockPos.containing(x, y, z)).getBlock() == Blocks.WATER) {
-            entity.hurt(new DamageSource(world.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(DamageTypes.DROWN)), 3.0F);
+            entity.hurt(new DamageSource(world.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(DamageTypes.DROWN)), 3.0F);
          }
 
-         if (world.getLevelData().isRaining()) {
-            entity.hurt(new DamageSource(world.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(DamageTypes.DROWN)), 4.0F);
+         if (net.mcreator.bloxysbosses.compat.BMCompat.isRaining(world)) {
+            entity.hurt(new DamageSource(world.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(DamageTypes.DROWN)), 4.0F);
          }
       }
    }

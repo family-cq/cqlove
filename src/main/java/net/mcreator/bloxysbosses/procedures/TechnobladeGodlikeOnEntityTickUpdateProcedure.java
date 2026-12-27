@@ -3,7 +3,7 @@ package net.mcreator.bloxysbosses.procedures;
 import javax.annotation.Nullable;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.neoforged.bus.api.Event;
@@ -24,7 +24,7 @@ public class TechnobladeGodlikeOnEntityTickUpdateProcedure {
 
    private static void execute(@Nullable Event event, Entity entity) {
       if (entity != null) {
-         if (entity.level().dimension() == ResourceKey.create(Registries.DIMENSION, new ResourceLocation("bloxys_bosses:blood_gods_realm"))
+         if (entity.level().dimension() == ResourceKey.create(Registries.DIMENSION, Identifier.parse("bloxys_bosses:blood_gods_realm"))
             && entity.getY() < 24.0) {
             Entity _ent = entity;
             _ent.teleportTo(48.5, 67.0, 4.5);

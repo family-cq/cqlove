@@ -12,7 +12,7 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.network.syncher.SynchedEntityData.Builder;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
@@ -40,11 +40,13 @@ import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.event.entity.SpawnPlacementRegisterEvent;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.server.level.ServerLevel;
 
 public class ThorEntity extends Monster {
    public static final EntityDataAccessor<Integer> DATA_attackdelay = SynchedEntityData.defineId(ThorEntity.class, EntityDataSerializers.INT);
-   private final ServerBossEvent bossInfo = new ServerBossEvent(this.getDisplayName(), BossBarColor.BLUE, BossBarOverlay.PROGRESS);
+   private final ServerBossEvent bossInfo = new ServerBossEvent(java.util.UUID.randomUUID(), this.getDisplayName(), BossBarColor.BLUE, BossBarOverlay.PROGRESS);
 
    public ThorEntity(EntityType<ThorEntity> type, Level world) {
       super(type, world);
@@ -84,24 +86,24 @@ public class ThorEntity extends Monster {
    }
 
    protected void dropCustomDeathLoot(DamageSource source, int looting, boolean recentlyHitIn) {
-      super.dropCustomDeathLoot(source, looting, recentlyHitIn);
-      this.spawnAtLocation(new ItemStack(Items.ENCHANTED_GOLDEN_APPLE));
+      super.dropCustomDeathLoot((ServerLevel) this.level(), source, recentlyHitIn);
+      this.spawnAtLocation((ServerLevel) this.level(), new ItemStack(Items.ENCHANTED_GOLDEN_APPLE));
    }
 
    public SoundEvent getHurtSound(DamageSource ds) {
-      return (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("entity.generic.hurt"));
+      return (SoundEvent)BuiltInRegistries.SOUND_EVENT.getValue(Identifier.parse("entity.generic.hurt"));
    }
 
    public SoundEvent getDeathSound() {
-      return (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("entity.generic.death"));
+      return (SoundEvent)BuiltInRegistries.SOUND_EVENT.getValue(Identifier.parse("entity.generic.death"));
    }
 
-   public boolean causeFallDamage(float l, float d, DamageSource source) {
+   public boolean causeFallDamage(double l, float d, DamageSource source) {
       ThorEntityFallsProcedure.execute();
       return super.causeFallDamage(l, d, source);
    }
 
-   public boolean hurt(DamageSource damagesource, float amount) {
+   public boolean hurtServer(ServerLevel serverlevel, DamageSource damagesource, float amount) {
       double x = this.getX();
       double y = this.getY();
       double z = this.getZ();
@@ -119,7 +121,7 @@ public class ThorEntity extends Monster {
       } else if (damagesource.is(DamageTypes.LIGHTNING_BOLT)) {
          return false;
       } else {
-         return !damagesource.is(DamageTypes.EXPLOSION) && !damagesource.is(DamageTypes.PLAYER_EXPLOSION) ? super.hurt(damagesource, amount) : false;
+         return !damagesource.is(DamageTypes.EXPLOSION) && !damagesource.is(DamageTypes.PLAYER_EXPLOSION) ? super.hurtServer(serverlevel, damagesource, amount) : false;
       }
    }
 
@@ -136,15 +138,15 @@ public class ThorEntity extends Monster {
       ThorEntityDiesProcedure.execute(this.level(), this.getX(), this.getY(), this.getZ(), source.getEntity());
    }
 
-   public void addAdditionalSaveData(CompoundTag compound) {
+   public void addAdditionalSaveData(ValueOutput compound) {
       super.addAdditionalSaveData(compound);
       compound.putInt("Dataattackdelay", (Integer)this.entityData.get(DATA_attackdelay));
    }
 
-   public void readAdditionalSaveData(CompoundTag compound) {
+   public void readAdditionalSaveData(ValueInput compound) {
       super.readAdditionalSaveData(compound);
-      if (compound.contains("Dataattackdelay")) {
-         this.entityData.set(DATA_attackdelay, compound.getInt("Dataattackdelay"));
+      if (compound.getInt("Dataattackdelay").isPresent()) {
+         this.entityData.set(DATA_attackdelay, compound.getInt("Dataattackdelay").orElse(0));
       }
    }
 
@@ -154,10 +156,10 @@ public class ThorEntity extends Monster {
    }
 
    public boolean isPushedByFluid() {
-      double x = entity.getX();
-      double y = entity.getY();
-      double z = entity.getZ();
-      Level world = entity.level();
+      double x = this.getX();
+      double y = this.getY();
+      double z = this.getZ();
+      Level world = this.level();
       return false;
    }
 
@@ -175,12 +177,9 @@ public class ThorEntity extends Monster {
       this.bossInfo.removePlayer(player);
    }
 
-   public void customServerAiStep() {
-      super.customServerAiStep();
+   public void customServerAiStep(ServerLevel serverlevel) {
+      super.customServerAiStep(serverlevel);
       this.bossInfo.setProgress(this.getHealth() / this.getMaxHealth());
-   }
-
-   public static void init(SpawnPlacementRegisterEvent event) {
    }
 
    public static net.minecraft.world.entity.ai.attributes.AttributeSupplier.Builder createAttributes() {

@@ -6,12 +6,11 @@ import net.mcreator.bloxysbosses.client.renderer.ZombieCrownRenderer;
 import net.minecraft.world.item.Item;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.fml.common.EventBusSubscriber.Bus;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterLayerDefinitions;
 import top.theillusivec4.curios.api.client.CuriosRendererRegistry;
 
-@EventBusSubscriber(bus = Bus.MOD)
+@EventBusSubscriber
 public class BloxysBossesModCuriosRenderers {
    @SubscribeEvent
    public static void registerLayers(RegisterLayerDefinitions evt) {

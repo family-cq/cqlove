@@ -19,12 +19,12 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.Event;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.entity.living.LivingAttackEvent;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 
 @EventBusSubscriber
 public class TechnobladeHitPlayerProcedure {
    @SubscribeEvent
-   public static void onEntityAttacked(LivingAttackEvent event) {
+   public static void onEntityAttacked(LivingIncomingDamageEvent event) {
       if (event.getEntity() != null) {
          execute(event, event.getEntity().level(), event.getEntity(), event.getSource().getEntity());
       }
@@ -38,32 +38,32 @@ public class TechnobladeHitPlayerProcedure {
       if (entity != null && sourceentity != null) {
          if (entity instanceof Player && sourceentity instanceof TechnobladeGodlikeEntity) {
             entity.setDeltaMovement(new Vec3(entity.getLookAngle().x * -4.0, 1.0, entity.getLookAngle().z * -4.0));
-            entity.hurt(new DamageSource(world.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(DamageTypes.GENERIC)), 6.0F);
+            entity.hurt(new DamageSource(world.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(DamageTypes.GENERIC)), 6.0F);
             if (Math.random() < 0.5) {
                if (world instanceof ServerLevel _level) {
-                  LightningBolt entityToSpawn = (LightningBolt)EntityType.LIGHTNING_BOLT.create(_level);
-                  entityToSpawn.moveTo(Vec3.atBottomCenterOf(BlockPos.containing(entity.getX(), entity.getY(), entity.getZ())));
+                  LightningBolt entityToSpawn = (LightningBolt)EntityType.LIGHTNING_BOLT.create(_level, net.minecraft.world.entity.EntitySpawnReason.EVENT);
+                  net.mcreator.bloxysbosses.compat.BMCompat.moveTo(entityToSpawn, Vec3.atBottomCenterOf(BlockPos.containing(entity.getX(), entity.getY(), entity.getZ())));
                   entityToSpawn.setVisualOnly(true);
                   _level.addFreshEntity(entityToSpawn);
                }
 
-               entity.hurt(new DamageSource(world.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(DamageTypes.GENERIC)), 4.0F);
+               entity.hurt(new DamageSource(world.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(DamageTypes.GENERIC)), 4.0F);
             }
 
             if (BloxysBossesModVariables.WorldVariables.get(world).technosstate == 44.0) {
                if (world instanceof ServerLevel _level) {
-                  LightningBolt entityToSpawn = (LightningBolt)EntityType.LIGHTNING_BOLT.create(_level);
-                  entityToSpawn.moveTo(Vec3.atBottomCenterOf(BlockPos.containing(entity.getX(), entity.getY(), entity.getZ())));
+                  LightningBolt entityToSpawn = (LightningBolt)EntityType.LIGHTNING_BOLT.create(_level, net.minecraft.world.entity.EntitySpawnReason.EVENT);
+                  net.mcreator.bloxysbosses.compat.BMCompat.moveTo(entityToSpawn, Vec3.atBottomCenterOf(BlockPos.containing(entity.getX(), entity.getY(), entity.getZ())));
                   entityToSpawn.setVisualOnly(true);
                   _level.addFreshEntity(entityToSpawn);
                }
 
-               entity.hurt(new DamageSource(world.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(DamageTypes.GENERIC)), 3.0F);
+               entity.hurt(new DamageSource(world.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(DamageTypes.GENERIC)), 3.0F);
             }
          } else if (sourceentity instanceof Player && entity instanceof TechnobladeGodlikeEntity) {
-            if (!new DamageSource(world.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(DamageTypes.ARROW), sourceentity)
+            if (!new DamageSource(world.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(DamageTypes.ARROW), sourceentity)
                   .is(DamageTypes.ARROW)
-               && !new DamageSource(world.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(DamageTypes.ARROW), sourceentity)
+               && !new DamageSource(world.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(DamageTypes.ARROW), sourceentity)
                   .is(DamageTypes.TRIDENT)) {
                if (world.getEntitiesOfClass(Player.class, AABB.ofSize(new Vec3(entity.getX(), entity.getY(), entity.getZ()), 12.0, 12.0, 12.0), e -> true)
                      .isEmpty()

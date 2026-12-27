@@ -11,7 +11,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.phys.AABB;
@@ -75,7 +75,7 @@ public class ZombieKingOnEntityTickUpdateProcedure {
                      .stream()
                      .sorted(Comparator.comparingDouble(_entcnd -> _entcnd.distanceToSqr(_center)))
                      .toList()) {
-                     if (entityiterator.getType().is(EntityTypeTags.UNDEAD)) {
+                     if (entityiterator.getType().builtInRegistryHolder().is(EntityTypeTags.UNDEAD)) {
                         if (entityiterator instanceof Mob _entity && (entity instanceof Mob _mobEnt ? _mobEnt.getTarget() : null) instanceof LivingEntity _ent) {
                            _entity.setTarget(_ent);
                         }
@@ -102,28 +102,28 @@ public class ZombieKingOnEntityTickUpdateProcedure {
             }
 
             if (world instanceof ServerLevel _level) {
-               Entity entityToSpawn = EntityType.ZOMBIE.spawn(_level, BlockPos.containing(x, y, z + 0.5), MobSpawnType.MOB_SUMMONED);
+               Entity entityToSpawn = EntityType.ZOMBIE.spawn(_level, BlockPos.containing(x, y, z + 0.5), EntitySpawnReason.MOB_SUMMONED);
                if (entityToSpawn != null) {
                   entityToSpawn.setDeltaMovement(0.0, 0.0, 0.0);
                }
             }
 
             if (world instanceof ServerLevel _level) {
-               Entity entityToSpawn = EntityType.ZOMBIE.spawn(_level, BlockPos.containing(x + 0.5, y, z), MobSpawnType.MOB_SUMMONED);
+               Entity entityToSpawn = EntityType.ZOMBIE.spawn(_level, BlockPos.containing(x + 0.5, y, z), EntitySpawnReason.MOB_SUMMONED);
                if (entityToSpawn != null) {
                   entityToSpawn.setDeltaMovement(0.0, 0.0, 0.0);
                }
             }
 
             if (world instanceof ServerLevel _level) {
-               Entity entityToSpawn = EntityType.ZOMBIE.spawn(_level, BlockPos.containing(x, y, z - 0.5), MobSpawnType.MOB_SUMMONED);
+               Entity entityToSpawn = EntityType.ZOMBIE.spawn(_level, BlockPos.containing(x, y, z - 0.5), EntitySpawnReason.MOB_SUMMONED);
                if (entityToSpawn != null) {
                   entityToSpawn.setDeltaMovement(0.0, 0.0, 0.0);
                }
             }
 
             if (world instanceof ServerLevel _level) {
-               Entity entityToSpawn = EntityType.ZOMBIE.spawn(_level, BlockPos.containing(x - 0.5, y, z), MobSpawnType.MOB_SUMMONED);
+               Entity entityToSpawn = EntityType.ZOMBIE.spawn(_level, BlockPos.containing(x - 0.5, y, z), EntitySpawnReason.MOB_SUMMONED);
                if (entityToSpawn != null) {
                   entityToSpawn.setDeltaMovement(0.0, 0.0, 0.0);
                }
@@ -137,28 +137,28 @@ public class ZombieKingOnEntityTickUpdateProcedure {
             }
 
             if (world instanceof ServerLevel _level) {
-               Entity entityToSpawn = EntityType.ZOMBIE.spawn(_level, BlockPos.containing(x, y, z + 0.5), MobSpawnType.MOB_SUMMONED);
+               Entity entityToSpawn = EntityType.ZOMBIE.spawn(_level, BlockPos.containing(x, y, z + 0.5), EntitySpawnReason.MOB_SUMMONED);
                if (entityToSpawn != null) {
                   entityToSpawn.setDeltaMovement(0.0, 0.0, 0.0);
                }
             }
 
             if (world instanceof ServerLevel _level) {
-               Entity entityToSpawn = EntityType.ZOMBIE.spawn(_level, BlockPos.containing(x + 0.5, y, z), MobSpawnType.MOB_SUMMONED);
+               Entity entityToSpawn = EntityType.ZOMBIE.spawn(_level, BlockPos.containing(x + 0.5, y, z), EntitySpawnReason.MOB_SUMMONED);
                if (entityToSpawn != null) {
                   entityToSpawn.setDeltaMovement(0.0, 0.0, 0.0);
                }
             }
 
             if (world instanceof ServerLevel _level) {
-               Entity entityToSpawn = EntityType.ZOMBIE.spawn(_level, BlockPos.containing(x, y, z - 0.5), MobSpawnType.MOB_SUMMONED);
+               Entity entityToSpawn = EntityType.ZOMBIE.spawn(_level, BlockPos.containing(x, y, z - 0.5), EntitySpawnReason.MOB_SUMMONED);
                if (entityToSpawn != null) {
                   entityToSpawn.setDeltaMovement(0.0, 0.0, 0.0);
                }
             }
 
             if (world instanceof ServerLevel _level) {
-               Entity entityToSpawn = EntityType.ZOMBIE.spawn(_level, BlockPos.containing(x - 0.5, y, z), MobSpawnType.MOB_SUMMONED);
+               Entity entityToSpawn = EntityType.ZOMBIE.spawn(_level, BlockPos.containing(x - 0.5, y, z), EntitySpawnReason.MOB_SUMMONED);
                if (entityToSpawn != null) {
                   entityToSpawn.setDeltaMovement(0.0, 0.0, 0.0);
                }
@@ -172,28 +172,28 @@ public class ZombieKingOnEntityTickUpdateProcedure {
             }
 
             if (world instanceof ServerLevel _level) {
-               Entity entityToSpawn = EntityType.ZOMBIE.spawn(_level, BlockPos.containing(x, y, z + 0.5), MobSpawnType.MOB_SUMMONED);
+               Entity entityToSpawn = EntityType.ZOMBIE.spawn(_level, BlockPos.containing(x, y, z + 0.5), EntitySpawnReason.MOB_SUMMONED);
                if (entityToSpawn != null) {
                   entityToSpawn.setDeltaMovement(0.0, 0.0, 0.0);
                }
             }
 
             if (world instanceof ServerLevel _level) {
-               Entity entityToSpawn = EntityType.ZOMBIE.spawn(_level, BlockPos.containing(x + 0.5, y, z), MobSpawnType.MOB_SUMMONED);
+               Entity entityToSpawn = EntityType.ZOMBIE.spawn(_level, BlockPos.containing(x + 0.5, y, z), EntitySpawnReason.MOB_SUMMONED);
                if (entityToSpawn != null) {
                   entityToSpawn.setDeltaMovement(0.0, 0.0, 0.0);
                }
             }
 
             if (world instanceof ServerLevel _level) {
-               Entity entityToSpawn = EntityType.ZOMBIE.spawn(_level, BlockPos.containing(x, y, z - 0.5), MobSpawnType.MOB_SUMMONED);
+               Entity entityToSpawn = EntityType.ZOMBIE.spawn(_level, BlockPos.containing(x, y, z - 0.5), EntitySpawnReason.MOB_SUMMONED);
                if (entityToSpawn != null) {
                   entityToSpawn.setDeltaMovement(0.0, 0.0, 0.0);
                }
             }
 
             if (world instanceof ServerLevel _level) {
-               Entity entityToSpawn = EntityType.ZOMBIE.spawn(_level, BlockPos.containing(x - 0.5, y, z), MobSpawnType.MOB_SUMMONED);
+               Entity entityToSpawn = EntityType.ZOMBIE.spawn(_level, BlockPos.containing(x - 0.5, y, z), EntitySpawnReason.MOB_SUMMONED);
                if (entityToSpawn != null) {
                   entityToSpawn.setDeltaMovement(0.0, 0.0, 0.0);
                }

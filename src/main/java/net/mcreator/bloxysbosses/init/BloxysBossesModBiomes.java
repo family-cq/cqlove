@@ -9,7 +9,7 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.Holder.Direct;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeGenerationSettings;
@@ -39,9 +39,9 @@ public class BloxysBossesModBiomes {
    @SubscribeEvent
    public static void onServerAboutToStart(ServerAboutToStartEvent event) {
       MinecraftServer server = event.getServer();
-      Registry<DimensionType> dimensionTypeRegistry = server.registryAccess().registryOrThrow(Registries.DIMENSION_TYPE);
-      Registry<LevelStem> levelStemTypeRegistry = server.registryAccess().registryOrThrow(Registries.LEVEL_STEM);
-      Registry<Biome> biomeRegistry = server.registryAccess().registryOrThrow(Registries.BIOME);
+      Registry<DimensionType> dimensionTypeRegistry = server.registryAccess().lookupOrThrow(Registries.DIMENSION_TYPE);
+      Registry<LevelStem> levelStemTypeRegistry = server.registryAccess().lookupOrThrow(Registries.LEVEL_STEM);
+      Registry<Biome> biomeRegistry = server.registryAccess().lookupOrThrow(Registries.BIOME);
 
       for (LevelStem levelStem : levelStemTypeRegistry.stream().toList()) {
          DimensionType dimensionType = (DimensionType)levelStem.type().value();
@@ -61,7 +61,7 @@ public class BloxysBossesModBiomes {
                         Parameter.span(0.0F, 1.0F),
                         0L
                      ),
-                     biomeRegistry.getHolderOrThrow(ResourceKey.create(Registries.BIOME, new ResourceLocation("bloxys_bosses", "monumental_plains")))
+                     biomeRegistry.getHolderOrThrow(ResourceKey.create(Registries.BIOME, Identifier.fromNamespaceAndPath("bloxys_bosses", "monumental_plains")))
                   )
                );
                addParameterPoint(
@@ -76,7 +76,7 @@ public class BloxysBossesModBiomes {
                         Parameter.span(0.0F, 1.0F),
                         0L
                      ),
-                     biomeRegistry.getHolderOrThrow(ResourceKey.create(Registries.BIOME, new ResourceLocation("bloxys_bosses", "monumental_plains")))
+                     biomeRegistry.getHolderOrThrow(ResourceKey.create(Registries.BIOME, Identifier.fromNamespaceAndPath("bloxys_bosses", "monumental_plains")))
                   )
                );
                chunkGenerator.biomeSource = MultiNoiseBiomeSource.createFromList(new ParameterList(parameters));
@@ -97,7 +97,7 @@ public class BloxysBossesModBiomes {
                      surfaceRules,
                      1,
                      preliminarySurfaceRule(
-                        ResourceKey.create(Registries.BIOME, new ResourceLocation("bloxys_bosses", "monumental_plains")),
+                        ResourceKey.create(Registries.BIOME, Identifier.fromNamespaceAndPath("bloxys_bosses", "monumental_plains")),
                         Blocks.GRASS_BLOCK.defaultBlockState(),
                         Blocks.DIRT.defaultBlockState(),
                         Blocks.WATER.defaultBlockState()

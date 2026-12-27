@@ -2,7 +2,7 @@ package net.mcreator.bloxysbosses.procedures;
 
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -32,14 +32,14 @@ public class WhenZombieSpawnInMonumentalPlainsProcedure {
 
    private static void execute(@Nullable Event event, LevelAccessor world, double x, double y, double z, Entity entity) {
       if (entity != null) {
-         if (world.getBiome(BlockPos.containing(x, y, z)).is(new ResourceLocation("bloxys_bosses:monumental_plains")) && entity instanceof Zombie) {
+         if (world.getBiome(BlockPos.containing(x, y, z)).is(Identifier.parse("bloxys_bosses:monumental_plains")) && entity instanceof Zombie) {
             if (entity instanceof LivingEntity _entity && !_entity.level().isClientSide()) {
-               _entity.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 99999, 0, true, true));
+               _entity.addEffect(new MobEffectInstance(MobEffects.SPEED, 99999, 0, true, true));
             }
 
             Entity _entity = entity;
             if (_entity instanceof Player _player) {
-               _player.getInventory().armor.set(0, new ItemStack(Items.LEATHER_BOOTS));
+               _player.getInventory().setItem(36, new ItemStack(Items.LEATHER_BOOTS));
                _player.getInventory().setChanged();
             } else if (_entity instanceof LivingEntity _living) {
                _living.setItemSlot(EquipmentSlot.FEET, new ItemStack(Items.LEATHER_BOOTS));
@@ -47,7 +47,7 @@ public class WhenZombieSpawnInMonumentalPlainsProcedure {
 
             _entity = entity;
             if (_entity instanceof Player _player) {
-               _player.getInventory().armor.set(1, new ItemStack(Items.LEATHER_LEGGINGS));
+               _player.getInventory().setItem(37, new ItemStack(Items.LEATHER_LEGGINGS));
                _player.getInventory().setChanged();
             } else if (_entity instanceof LivingEntity _living) {
                _living.setItemSlot(EquipmentSlot.LEGS, new ItemStack(Items.LEATHER_LEGGINGS));
@@ -55,7 +55,7 @@ public class WhenZombieSpawnInMonumentalPlainsProcedure {
 
             _entity = entity;
             if (_entity instanceof Player _player) {
-               _player.getInventory().armor.set(2, new ItemStack(Items.LEATHER_CHESTPLATE));
+               _player.getInventory().setItem(38, new ItemStack(Items.LEATHER_CHESTPLATE));
                _player.getInventory().setChanged();
             } else if (_entity instanceof LivingEntity _living) {
                _living.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.LEATHER_CHESTPLATE));
@@ -63,7 +63,7 @@ public class WhenZombieSpawnInMonumentalPlainsProcedure {
 
             _entity = entity;
             if (_entity instanceof Player _player) {
-               _player.getInventory().armor.set(3, new ItemStack(Items.IRON_HELMET));
+               _player.getInventory().setItem(39, new ItemStack(Items.IRON_HELMET));
                _player.getInventory().setChanged();
             } else if (_entity instanceof LivingEntity _living) {
                _living.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.IRON_HELMET));

@@ -5,10 +5,10 @@ import net.mcreator.bloxysbosses.entity.MjolnirRangedProjectileEntity;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.AbstractArrow.Pickup;
+import net.minecraft.world.entity.projectile.arrow.AbstractArrow.Pickup;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ProjectileWeaponItem;
@@ -35,16 +35,16 @@ public class MjolnirRangedItem extends Item {
    }
 
    @OnlyIn(Dist.CLIENT)
-   public void appendHoverText(ItemStack itemstack, TooltipContext context, List<Component> list, TooltipFlag flag) {
-      super.appendHoverText(itemstack, context, list, flag);
-      list.add(Component.literal("You arent supposed to have this"));
-      list.add(Component.literal("you know..."));
+   public void appendHoverText(ItemStack itemstack, TooltipContext context, net.minecraft.world.item.component.TooltipDisplay display, java.util.function.Consumer<Component> list, TooltipFlag flag) {
+      super.appendHoverText(itemstack, context, display, list, flag);
+      list.accept(Component.literal("You arent supposed to have this"));
+      list.accept(Component.literal("you know..."));
    }
 
-   public InteractionResultHolder<ItemStack> use(Level world, Player entity, InteractionHand hand) {
-      InteractionResultHolder<ItemStack> ar = InteractionResultHolder.fail(entity.getItemInHand(hand));
+   public InteractionResult use(Level world, Player entity, InteractionHand hand) {
+      InteractionResult ar = InteractionResult.FAIL;
       if (entity.getAbilities().instabuild || this.findAmmo(entity) != ItemStack.EMPTY) {
-         ar = InteractionResultHolder.success(entity.getItemInHand(hand));
+         ar = InteractionResult.SUCCESS;
          entity.startUsingItem(hand);
       }
 
@@ -74,8 +74,8 @@ public class MjolnirRangedItem extends Item {
    private ItemStack findAmmo(Player player) {
       ItemStack stack = ProjectileWeaponItem.getHeldProjectile(player, e -> e.getItem() == MjolnirRangedProjectileEntity.PROJECTILE_ITEM.getItem());
       if (stack == ItemStack.EMPTY) {
-         for (int i = 0; i < player.getInventory().items.size(); i++) {
-            ItemStack teststack = (ItemStack)player.getInventory().items.get(i);
+         for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
+            ItemStack teststack = player.getInventory().getItem(i);
             if (teststack != null && teststack.getItem() == MjolnirRangedProjectileEntity.PROJECTILE_ITEM.getItem()) {
                stack = teststack;
                break;

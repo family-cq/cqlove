@@ -18,10 +18,10 @@ public class PrestonsFireEssenceItem extends Item implements ICurioItem {
    }
 
    @OnlyIn(Dist.CLIENT)
-   public void appendHoverText(ItemStack itemstack, TooltipContext context, List<Component> list, TooltipFlag flag) {
-      super.appendHoverText(itemstack, context, list, flag);
-      list.add(Component.literal("§6When equipped:"));
-      list.add(Component.literal("§e- Negates 100% of ON-FIRE Damage"));
-      list.add(Component.literal("§e- Always Fire Aspect"));
+   public void appendHoverText(ItemStack itemstack, TooltipContext context, net.minecraft.world.item.component.TooltipDisplay display, java.util.function.Consumer<Component> list, TooltipFlag flag) {
+      super.appendHoverText(itemstack, context, display, list, flag);
+      list.accept(Component.literal("§6When equipped:"));
+      list.accept(Component.literal("§e- Negates 100% of ON-FIRE Damage"));
+      list.accept(Component.literal("§e- Always Fire Aspect"));
    }
 }

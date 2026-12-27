@@ -3,13 +3,13 @@ package net.mcreator.bloxysbosses.entity;
 import net.mcreator.bloxysbosses.init.BloxysBossesModEntities;
 import net.mcreator.bloxysbosses.procedures.CobbleRangedProjectileHitsBlockProcedure;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.entity.projectile.ItemSupplier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -23,15 +23,15 @@ public class CobbleRangedEntity extends AbstractArrow implements ItemSupplier {
    public static final ItemStack PROJECTILE_ITEM = new ItemStack(Blocks.COBBLESTONE);
 
    public CobbleRangedEntity(EntityType<? extends CobbleRangedEntity> type, Level world) {
-      super(type, world, PROJECTILE_ITEM);
+      super(type, 0.0, 0.0, 0.0, world, PROJECTILE_ITEM, ItemStack.EMPTY);
    }
 
    public CobbleRangedEntity(EntityType<? extends CobbleRangedEntity> type, double x, double y, double z, Level world) {
-      super(type, x, y, z, world, PROJECTILE_ITEM);
+      super(type, x, y, z, world, PROJECTILE_ITEM, ItemStack.EMPTY);
    }
 
    public CobbleRangedEntity(EntityType<? extends CobbleRangedEntity> type, LivingEntity entity, Level world) {
-      super(type, entity, world, PROJECTILE_ITEM);
+      super(type, entity, world, PROJECTILE_ITEM, ItemStack.EMPTY);
    }
 
    @OnlyIn(Dist.CLIENT)
@@ -41,6 +41,10 @@ public class CobbleRangedEntity extends AbstractArrow implements ItemSupplier {
 
    protected ItemStack getDefaultPickupItem() {
       return new ItemStack(Blocks.COBBLESTONE);
+   }
+
+   /** 26.1.2 已移除 AbstractArrow.setKnockback，保留兼容入口 */
+   public void setKnockback(int knockback) {
    }
 
    protected void doPostHurtEffects(LivingEntity entity) {
@@ -57,7 +61,7 @@ public class CobbleRangedEntity extends AbstractArrow implements ItemSupplier {
 
    public void tick() {
       super.tick();
-      if (this.inGround) {
+      if (this.isInGround()) {
          this.discard();
       }
    }
@@ -85,7 +89,7 @@ public class CobbleRangedEntity extends AbstractArrow implements ItemSupplier {
          entity.getX(),
          entity.getY(),
          entity.getZ(),
-         (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("entity.arrow.shoot")),
+         (SoundEvent)BuiltInRegistries.SOUND_EVENT.getValue(Identifier.parse("entity.arrow.shoot")),
          SoundSource.PLAYERS,
          1.0F,
          1.0F / (random.nextFloat() * 0.5F + 1.0F) + power / 2.0F
@@ -112,7 +116,7 @@ public class CobbleRangedEntity extends AbstractArrow implements ItemSupplier {
             entity.getX(),
             entity.getY(),
             entity.getZ(),
-            (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("entity.arrow.shoot")),
+            (SoundEvent)BuiltInRegistries.SOUND_EVENT.getValue(Identifier.parse("entity.arrow.shoot")),
             SoundSource.PLAYERS,
             1.0F,
             1.0F / (RandomSource.create().nextFloat() * 0.5F + 1.0F)

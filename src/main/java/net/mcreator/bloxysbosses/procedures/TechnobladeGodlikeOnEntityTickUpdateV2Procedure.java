@@ -8,7 +8,7 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.arguments.EntityAnchorArgument.Anchor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
@@ -18,10 +18,10 @@ import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.AbstractHurtingProjectile;
-import net.minecraft.world.entity.projectile.LargeFireball;
+import net.minecraft.world.entity.projectile.hurtingprojectile.AbstractHurtingProjectile;
+import net.minecraft.world.entity.projectile.hurtingprojectile.LargeFireball;
 import net.minecraft.world.entity.projectile.Projectile;
-import net.minecraft.world.entity.projectile.WitherSkull;
+import net.minecraft.world.entity.projectile.hurtingprojectile.WitherSkull;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantments;
@@ -160,7 +160,7 @@ public class TechnobladeGodlikeOnEntityTickUpdateV2Procedure {
 
             Entity _entity = entity;
             if (_entity instanceof Player _player) {
-               _player.getInventory().armor.set(2, new ItemStack(Items.NETHERITE_CHESTPLATE));
+               _player.getInventory().setItem(38, new ItemStack(Items.NETHERITE_CHESTPLATE));
                _player.getInventory().setChanged();
             } else if (_entity instanceof LivingEntity _living) {
                _living.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.NETHERITE_CHESTPLATE));
@@ -168,7 +168,7 @@ public class TechnobladeGodlikeOnEntityTickUpdateV2Procedure {
 
             _entity = entity;
             if (_entity instanceof Player _player) {
-               _player.getInventory().armor.set(1, new ItemStack(Items.NETHERITE_LEGGINGS));
+               _player.getInventory().setItem(37, new ItemStack(Items.NETHERITE_LEGGINGS));
                _player.getInventory().setChanged();
             } else if (_entity instanceof LivingEntity _living) {
                _living.setItemSlot(EquipmentSlot.LEGS, new ItemStack(Items.NETHERITE_LEGGINGS));
@@ -176,18 +176,18 @@ public class TechnobladeGodlikeOnEntityTickUpdateV2Procedure {
 
             _entity = entity;
             if (_entity instanceof Player _player) {
-               _player.getInventory().armor.set(0, new ItemStack(Items.NETHERITE_BOOTS));
+               _player.getInventory().setItem(36, new ItemStack(Items.NETHERITE_BOOTS));
                _player.getInventory().setChanged();
             } else if (_entity instanceof LivingEntity _living) {
                _living.setItemSlot(EquipmentSlot.FEET, new ItemStack(Items.NETHERITE_BOOTS));
             }
 
-            (entity instanceof LivingEntity _livEnt ? _livEnt.getMainHandItem() : ItemStack.EMPTY).enchant(Enchantments.SHARPNESS, 5);
+            net.mcreator.bloxysbosses.compat.BMCompat.enchant(entity instanceof LivingEntity _livEnt ? _livEnt.getMainHandItem() : ItemStack.EMPTY, Enchantments.SHARPNESS, 5);
             if (world instanceof ServerLevel _level) {
                _level.getServer()
                   .getCommands()
                   .performPrefixedCommand(
-                     new CommandSourceStack(CommandSource.NULL, new Vec3(x, y, z), Vec2.ZERO, _level, 4, "", Component.literal(""), _level.getServer(), null)
+                     new CommandSourceStack(CommandSource.NULL, new Vec3(x, y, z), Vec2.ZERO, _level, net.minecraft.server.permissions.PermissionSet.ALL_PERMISSIONS, "", Component.literal(""), _level.getServer(), null)
                         .withSuppressedOutput(),
                      "teleport @e[type=bloxys_bosses:technoblade_godlike] 48.5 69 48.50"
                   );
@@ -201,7 +201,7 @@ public class TechnobladeGodlikeOnEntityTickUpdateV2Procedure {
                _level.getServer()
                   .getCommands()
                   .performPrefixedCommand(
-                     new CommandSourceStack(CommandSource.NULL, new Vec3(x, y, z), Vec2.ZERO, _level, 4, "", Component.literal(""), _level.getServer(), null)
+                     new CommandSourceStack(CommandSource.NULL, new Vec3(x, y, z), Vec2.ZERO, _level, net.minecraft.server.permissions.PermissionSet.ALL_PERMISSIONS, "", Component.literal(""), _level.getServer(), null)
                         .withSuppressedOutput(),
                      "team add TechnobladeGodlike"
                   );
@@ -219,12 +219,12 @@ public class TechnobladeGodlikeOnEntityTickUpdateV2Procedure {
                }
             }
 
-            (entity instanceof LivingEntity _livEnt ? _livEnt.getMainHandItem() : ItemStack.EMPTY).enchant(Enchantments.IMPALING, 5);
+            net.mcreator.bloxysbosses.compat.BMCompat.enchant(entity instanceof LivingEntity _livEnt ? _livEnt.getMainHandItem() : ItemStack.EMPTY, Enchantments.IMPALING, 5);
             if (world instanceof ServerLevel _level) {
                _level.getServer()
                   .getCommands()
                   .performPrefixedCommand(
-                     new CommandSourceStack(CommandSource.NULL, new Vec3(x, y, z), Vec2.ZERO, _level, 4, "", Component.literal(""), _level.getServer(), null)
+                     new CommandSourceStack(CommandSource.NULL, new Vec3(x, y, z), Vec2.ZERO, _level, net.minecraft.server.permissions.PermissionSet.ALL_PERMISSIONS, "", Component.literal(""), _level.getServer(), null)
                         .withSuppressedOutput(),
                      "team join TechnobladeGodlike @e[type=bloxys_bosses:technoblade_godlike]"
                   );
@@ -234,7 +234,7 @@ public class TechnobladeGodlikeOnEntityTickUpdateV2Procedure {
                _level.getServer()
                   .getCommands()
                   .performPrefixedCommand(
-                     new CommandSourceStack(CommandSource.NULL, new Vec3(x, y, z), Vec2.ZERO, _level, 4, "", Component.literal(""), _level.getServer(), null)
+                     new CommandSourceStack(CommandSource.NULL, new Vec3(x, y, z), Vec2.ZERO, _level, net.minecraft.server.permissions.PermissionSet.ALL_PERMISSIONS, "", Component.literal(""), _level.getServer(), null)
                         .withSuppressedOutput(),
                      "teleport @e[type=bloxys_bosses:technoblade_godlike] 48.5 69 48.50"
                   );
@@ -258,7 +258,7 @@ public class TechnobladeGodlikeOnEntityTickUpdateV2Procedure {
                         .getCommands()
                         .performPrefixedCommand(
                            new CommandSourceStack(
-                                 CommandSource.NULL, new Vec3(x, y, z), Vec2.ZERO, _levelxxx, 4, "", Component.literal(""), _levelxxx.getServer(), null
+                                 CommandSource.NULL, new Vec3(x, y, z), Vec2.ZERO, _levelxxx, net.minecraft.server.permissions.PermissionSet.ALL_PERMISSIONS, "", Component.literal(""), _levelxxx.getServer(), null
                               )
                               .withSuppressedOutput(),
                            "summon wither 46.5 80 48.50 {CustomName:'[{\"text\":\"SUBSCRIBE TO TECHNOBLADE\"}]',PersistenceRequired:1b}"
@@ -270,7 +270,7 @@ public class TechnobladeGodlikeOnEntityTickUpdateV2Procedure {
                         .getCommands()
                         .performPrefixedCommand(
                            new CommandSourceStack(
-                                 CommandSource.NULL, new Vec3(x, y, z), Vec2.ZERO, _levelxx, 4, "", Component.literal(""), _levelxx.getServer(), null
+                                 CommandSource.NULL, new Vec3(x, y, z), Vec2.ZERO, _levelxx, net.minecraft.server.permissions.PermissionSet.ALL_PERMISSIONS, "", Component.literal(""), _levelxx.getServer(), null
                               )
                               .withSuppressedOutput(),
                            "team join TechnobladeGodlike @e[type=minecraft:wither]"
@@ -282,7 +282,7 @@ public class TechnobladeGodlikeOnEntityTickUpdateV2Procedure {
                         .getCommands()
                         .performPrefixedCommand(
                            new CommandSourceStack(
-                                 CommandSource.NULL, new Vec3(x, y, z), Vec2.ZERO, _levelx, 4, "", Component.literal(""), _levelx.getServer(), null
+                                 CommandSource.NULL, new Vec3(x, y, z), Vec2.ZERO, _levelx, net.minecraft.server.permissions.PermissionSet.ALL_PERMISSIONS, "", Component.literal(""), _levelx.getServer(), null
                               )
                               .withSuppressedOutput(),
                            "team modify TechnobladeGodlike color red"
@@ -300,12 +300,12 @@ public class TechnobladeGodlikeOnEntityTickUpdateV2Procedure {
                }
             }
 
-            (entity instanceof LivingEntity _livEnt ? _livEnt.getMainHandItem() : ItemStack.EMPTY).enchant(Enchantments.SHARPNESS, 5);
+            net.mcreator.bloxysbosses.compat.BMCompat.enchant(entity instanceof LivingEntity _livEnt ? _livEnt.getMainHandItem() : ItemStack.EMPTY, Enchantments.SHARPNESS, 5);
             if (world instanceof ServerLevel _level) {
                _level.getServer()
                   .getCommands()
                   .performPrefixedCommand(
-                     new CommandSourceStack(CommandSource.NULL, new Vec3(x, y, z), Vec2.ZERO, _level, 4, "", Component.literal(""), _level.getServer(), null)
+                     new CommandSourceStack(CommandSource.NULL, new Vec3(x, y, z), Vec2.ZERO, _level, net.minecraft.server.permissions.PermissionSet.ALL_PERMISSIONS, "", Component.literal(""), _level.getServer(), null)
                         .withSuppressedOutput(),
                      "teleport @e[type=bloxys_bosses:technoblade_godlike] 48.5 69 48.50"
                   );
@@ -315,7 +315,7 @@ public class TechnobladeGodlikeOnEntityTickUpdateV2Procedure {
                _level.getServer()
                   .getCommands()
                   .performPrefixedCommand(
-                     new CommandSourceStack(CommandSource.NULL, new Vec3(x, y, z), Vec2.ZERO, _level, 4, "", Component.literal(""), _level.getServer(), null)
+                     new CommandSourceStack(CommandSource.NULL, new Vec3(x, y, z), Vec2.ZERO, _level, net.minecraft.server.permissions.PermissionSet.ALL_PERMISSIONS, "", Component.literal(""), _level.getServer(), null)
                         .withSuppressedOutput(),
                      "team modify TechnobladeGodlike color dark_red"
                   );
@@ -330,14 +330,14 @@ public class TechnobladeGodlikeOnEntityTickUpdateV2Procedure {
                () -> {
                   if (world instanceof ServerLevel _serverworld) {
                      StructureTemplate template = _serverworld.getStructureManager()
-                        .getOrCreate(new ResourceLocation("bloxys_bosses", "technobladescastleblood"));
+                        .getOrCreate(Identifier.fromNamespaceAndPath("bloxys_bosses", "technobladescastleblood"));
                      if (template != null) {
                         template.placeInWorld(
                            _serverworld,
                            new BlockPos(0, 32, 0),
                            new BlockPos(0, 32, 0),
                            new StructurePlaceSettings().setRotation(Rotation.NONE).setMirror(Mirror.NONE).setIgnoreEntities(false),
-                           _serverworld.random,
+                           _serverworld.getRandom(),
                            3
                         );
                      }
@@ -348,7 +348,7 @@ public class TechnobladeGodlikeOnEntityTickUpdateV2Procedure {
                         .getCommands()
                         .performPrefixedCommand(
                            new CommandSourceStack(
-                                 CommandSource.NULL, new Vec3(x, y, z), Vec2.ZERO, _levelxx, 4, "", Component.literal(""), _levelxx.getServer(), null
+                                 CommandSource.NULL, new Vec3(x, y, z), Vec2.ZERO, _levelxx, net.minecraft.server.permissions.PermissionSet.ALL_PERMISSIONS, "", Component.literal(""), _levelxx.getServer(), null
                               )
                               .withSuppressedOutput(),
                            "summon wither 50.5 80 48.50 {CustomName:'[{\"text\":\"BLOOD FOR THE BLOOD GOD\"}]',PersistenceRequired:1b}"
@@ -361,7 +361,7 @@ public class TechnobladeGodlikeOnEntityTickUpdateV2Procedure {
                         .getCommands()
                         .performPrefixedCommand(
                            new CommandSourceStack(
-                                 CommandSource.NULL, new Vec3(x, y, z), Vec2.ZERO, _levelx, 4, "", Component.literal(""), _levelx.getServer(), null
+                                 CommandSource.NULL, new Vec3(x, y, z), Vec2.ZERO, _levelx, net.minecraft.server.permissions.PermissionSet.ALL_PERMISSIONS, "", Component.literal(""), _levelx.getServer(), null
                               )
                               .withSuppressedOutput(),
                            "team join TechnobladeGodlike @e[type=minecraft:wither]"
@@ -374,8 +374,8 @@ public class TechnobladeGodlikeOnEntityTickUpdateV2Procedure {
          } else if (BloxysBossesModVariables.WorldVariables.get(world).technosstate == 5.0) {
             for (int index0 = 0; index0 < 6; index0++) {
                if (world instanceof ServerLevel _level) {
-                  LightningBolt entityToSpawn = (LightningBolt)EntityType.LIGHTNING_BOLT.create(_level);
-                  entityToSpawn.moveTo(Vec3.atBottomCenterOf(BlockPos.containing(entity.getX(), entity.getY(), entity.getZ())));
+                  LightningBolt entityToSpawn = (LightningBolt)EntityType.LIGHTNING_BOLT.create(_level, net.minecraft.world.entity.EntitySpawnReason.EVENT);
+                  net.mcreator.bloxysbosses.compat.BMCompat.moveTo(entityToSpawn, Vec3.atBottomCenterOf(BlockPos.containing(entity.getX(), entity.getY(), entity.getZ())));
                   entityToSpawn.setVisualOnly(true);
                   _level.addFreshEntity(entityToSpawn);
                }
@@ -432,8 +432,7 @@ public class TechnobladeGodlikeOnEntityTickUpdateV2Procedure {
                                                    CommandSource.NULL,
                                                    new Vec3(x, y, z),
                                                    Vec2.ZERO,
-                                                   _levelx,
-                                                   4,
+                                                   _levelx, net.minecraft.server.permissions.PermissionSet.ALL_PERMISSIONS,
                                                    "",
                                                    Component.literal(""),
                                                    _levelx.getServer(),
@@ -455,14 +454,14 @@ public class TechnobladeGodlikeOnEntityTickUpdateV2Procedure {
 
                                           if (world instanceof ServerLevel _serverworld) {
                                              StructureTemplate template = _serverworld.getStructureManager()
-                                                .getOrCreate(new ResourceLocation("bloxys_bosses", "heavenportalstructure"));
+                                                .getOrCreate(Identifier.fromNamespaceAndPath("bloxys_bosses", "heavenportalstructure"));
                                              if (template != null) {
                                                 template.placeInWorld(
                                                    _serverworld,
                                                    new BlockPos(46, 74, 46),
                                                    new BlockPos(46, 74, 46),
                                                    new StructurePlaceSettings().setRotation(Rotation.NONE).setMirror(Mirror.NONE).setIgnoreEntities(false),
-                                                   _serverworld.random,
+                                                   _serverworld.getRandom(),
                                                    3
                                                 );
                                              }

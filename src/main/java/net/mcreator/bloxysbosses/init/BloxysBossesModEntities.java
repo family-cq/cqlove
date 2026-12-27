@@ -22,18 +22,16 @@ import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.EntityType.Builder;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.fml.common.EventBusSubscriber.Bus;
 import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
-import net.neoforged.neoforge.event.entity.SpawnPlacementRegisterEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
-@EventBusSubscriber(bus = Bus.MOD)
+@EventBusSubscriber
 public class BloxysBossesModEntities {
    public static final DeferredRegister<EntityType<?>> REGISTRY = DeferredRegister.create(Registries.ENTITY_TYPE, "bloxys_bosses");
    public static final DeferredHolder<EntityType<?>, EntityType<BlazingEntityEntity>> BLAZING_ENTITY = register(
       "blazing_entity",
-      Builder.of(BlazingEntityEntity::new, MobCategory.MONSTER)
+      Builder.<BlazingEntityEntity>of((type, world) -> new BlazingEntityEntity(type, world), MobCategory.MONSTER)
          .setShouldReceiveVelocityUpdates(true)
          .setTrackingRange(64)
          .setUpdateInterval(3)
@@ -42,7 +40,7 @@ public class BloxysBossesModEntities {
    );
    public static final DeferredHolder<EntityType<?>, EntityType<TravelingEndermanEntity>> TRAVELING_ENDERMAN = register(
       "traveling_enderman",
-      Builder.of(TravelingEndermanEntity::new, MobCategory.MONSTER)
+      Builder.<TravelingEndermanEntity>of((type, world) -> new TravelingEndermanEntity(type, world), MobCategory.MONSTER)
          .setShouldReceiveVelocityUpdates(true)
          .setTrackingRange(64)
          .setUpdateInterval(3)
@@ -50,19 +48,19 @@ public class BloxysBossesModEntities {
    );
    public static final DeferredHolder<EntityType<?>, EntityType<ZombieKingEntity>> ZOMBIE_KING = register(
       "zombie_king",
-      Builder.of(ZombieKingEntity::new, MobCategory.MONSTER).setShouldReceiveVelocityUpdates(true).setTrackingRange(64).setUpdateInterval(3).sized(1.1F, 4.0F)
+      Builder.<ZombieKingEntity>of((type, world) -> new ZombieKingEntity(type, world), MobCategory.MONSTER).setShouldReceiveVelocityUpdates(true).setTrackingRange(64).setUpdateInterval(3).sized(1.1F, 4.0F)
    );
    public static final DeferredHolder<EntityType<?>, EntityType<TechnobladeEntity>> TECHNOBLADE = register(
       "technoblade",
-      Builder.of(TechnobladeEntity::new, MobCategory.MONSTER).setShouldReceiveVelocityUpdates(true).setTrackingRange(64).setUpdateInterval(3).sized(0.7F, 2.0F)
+      Builder.<TechnobladeEntity>of((type, world) -> new TechnobladeEntity(type, world), MobCategory.MONSTER).setShouldReceiveVelocityUpdates(true).setTrackingRange(64).setUpdateInterval(3).sized(0.7F, 2.0F)
    );
    public static final DeferredHolder<EntityType<?>, EntityType<DreamEntity>> DREAM = register(
       "dream",
-      Builder.of(DreamEntity::new, MobCategory.MONSTER).setShouldReceiveVelocityUpdates(true).setTrackingRange(64).setUpdateInterval(3).sized(0.7F, 2.0F)
+      Builder.<DreamEntity>of((type, world) -> new DreamEntity(type, world), MobCategory.MONSTER).setShouldReceiveVelocityUpdates(true).setTrackingRange(64).setUpdateInterval(3).sized(0.7F, 2.0F)
    );
    public static final DeferredHolder<EntityType<?>, EntityType<CreeperKingEntity>> CREEPER_KING = register(
       "creeper_king",
-      Builder.of(CreeperKingEntity::new, MobCategory.MONSTER)
+      Builder.<CreeperKingEntity>of((type, world) -> new CreeperKingEntity(type, world), MobCategory.MONSTER)
          .setShouldReceiveVelocityUpdates(true)
          .setTrackingRange(64)
          .setUpdateInterval(3)
@@ -71,11 +69,11 @@ public class BloxysBossesModEntities {
    );
    public static final DeferredHolder<EntityType<?>, EntityType<GrianEntity>> GRIAN = register(
       "grian",
-      Builder.of(GrianEntity::new, MobCategory.MONSTER).setShouldReceiveVelocityUpdates(true).setTrackingRange(64).setUpdateInterval(3).sized(0.7F, 2.0F)
+      Builder.<GrianEntity>of((type, world) -> new GrianEntity(type, world), MobCategory.MONSTER).setShouldReceiveVelocityUpdates(true).setTrackingRange(64).setUpdateInterval(3).sized(0.7F, 2.0F)
    );
    public static final DeferredHolder<EntityType<?>, EntityType<PrestonPlayzEntity>> PRESTON_PLAYZ = register(
       "preston_playz",
-      Builder.of(PrestonPlayzEntity::new, MobCategory.MONSTER)
+      Builder.<PrestonPlayzEntity>of((type, world) -> new PrestonPlayzEntity(type, world), MobCategory.MONSTER)
          .setShouldReceiveVelocityUpdates(true)
          .setTrackingRange(64)
          .setUpdateInterval(3)
@@ -84,7 +82,7 @@ public class BloxysBossesModEntities {
    );
    public static final DeferredHolder<EntityType<?>, EntityType<PhilzaEntity>> PHILZA = register(
       "philza",
-      Builder.of(PhilzaEntity::new, MobCategory.MONSTER)
+      Builder.<PhilzaEntity>of((type, world) -> new PhilzaEntity(type, world), MobCategory.MONSTER)
          .setShouldReceiveVelocityUpdates(true)
          .setTrackingRange(64)
          .setUpdateInterval(3)
@@ -93,7 +91,7 @@ public class BloxysBossesModEntities {
    );
    public static final DeferredHolder<EntityType<?>, EntityType<FitMCEntity>> FIT_MC = register(
       "fit_mc",
-      Builder.of(FitMCEntity::new, MobCategory.MONSTER)
+      Builder.<FitMCEntity>of((type, world) -> new FitMCEntity(type, world), MobCategory.MONSTER)
          .setShouldReceiveVelocityUpdates(true)
          .setTrackingRange(76)
          .setUpdateInterval(3)
@@ -102,7 +100,7 @@ public class BloxysBossesModEntities {
    );
    public static final DeferredHolder<EntityType<?>, EntityType<ThorEntity>> THOR = register(
       "thor",
-      Builder.of(ThorEntity::new, MobCategory.MONSTER)
+      Builder.<ThorEntity>of((type, world) -> new ThorEntity(type, world), MobCategory.MONSTER)
          .setShouldReceiveVelocityUpdates(true)
          .setTrackingRange(64)
          .setUpdateInterval(3)
@@ -111,7 +109,7 @@ public class BloxysBossesModEntities {
    );
    public static final DeferredHolder<EntityType<?>, EntityType<TechnobladeGodlikeEntity>> TECHNOBLADE_GODLIKE = register(
       "technoblade_godlike",
-      Builder.of(TechnobladeGodlikeEntity::new, MobCategory.MONSTER)
+      Builder.<TechnobladeGodlikeEntity>of((type, world) -> new TechnobladeGodlikeEntity(type, world), MobCategory.MONSTER)
          .setShouldReceiveVelocityUpdates(true)
          .setTrackingRange(64)
          .setUpdateInterval(3)
@@ -120,7 +118,7 @@ public class BloxysBossesModEntities {
    );
    public static final DeferredHolder<EntityType<?>, EntityType<BlazingEntityRangedItemProjectileEntity>> BLAZING_ENTITY_RANGED_ITEM_PROJECTILE = register(
       "blazing_entity_ranged_item_projectile",
-      Builder.of(BlazingEntityRangedItemProjectileEntity::new, MobCategory.MISC)
+      Builder.<BlazingEntityRangedItemProjectileEntity>of((type, world) -> new BlazingEntityRangedItemProjectileEntity(type, world), MobCategory.MISC)
          .setShouldReceiveVelocityUpdates(true)
          .setTrackingRange(64)
          .setUpdateInterval(1)
@@ -128,7 +126,7 @@ public class BloxysBossesModEntities {
    );
    public static final DeferredHolder<EntityType<?>, EntityType<MjolnirRangedProjectileEntity>> MJOLNIR_RANGED_PROJECTILE = register(
       "mjolnir_ranged_projectile",
-      Builder.of(MjolnirRangedProjectileEntity::new, MobCategory.MISC)
+      Builder.<MjolnirRangedProjectileEntity>of((type, world) -> new MjolnirRangedProjectileEntity(type, world), MobCategory.MISC)
          .setShouldReceiveVelocityUpdates(true)
          .setTrackingRange(64)
          .setUpdateInterval(1)
@@ -136,27 +134,11 @@ public class BloxysBossesModEntities {
    );
    public static final DeferredHolder<EntityType<?>, EntityType<CobbleRangedEntity>> COBBLE_RANGED = register(
       "cobble_ranged",
-      Builder.of(CobbleRangedEntity::new, MobCategory.MISC).setShouldReceiveVelocityUpdates(true).setTrackingRange(64).setUpdateInterval(1).sized(0.5F, 0.5F)
+      Builder.<CobbleRangedEntity>of((type, world) -> new CobbleRangedEntity(type, world), MobCategory.MISC).setShouldReceiveVelocityUpdates(true).setTrackingRange(64).setUpdateInterval(1).sized(0.5F, 0.5F)
    );
 
    private static <T extends Entity> DeferredHolder<EntityType<?>, EntityType<T>> register(String registryname, Builder<T> entityTypeBuilder) {
       return REGISTRY.register(registryname, () -> entityTypeBuilder.build(registryname));
-   }
-
-   @SubscribeEvent
-   public static void init(SpawnPlacementRegisterEvent event) {
-      BlazingEntityEntity.init(event);
-      TravelingEndermanEntity.init(event);
-      ZombieKingEntity.init(event);
-      TechnobladeEntity.init(event);
-      DreamEntity.init(event);
-      CreeperKingEntity.init(event);
-      GrianEntity.init(event);
-      PrestonPlayzEntity.init(event);
-      PhilzaEntity.init(event);
-      FitMCEntity.init(event);
-      ThorEntity.init(event);
-      TechnobladeGodlikeEntity.init(event);
    }
 
    @SubscribeEvent

@@ -5,7 +5,7 @@ import net.mcreator.bloxysbosses.entity.TravelingEndermanEntity;
 import net.minecraft.commands.arguments.EntityAnchorArgument.Anchor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
@@ -14,10 +14,10 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.AbstractHurtingProjectile;
-import net.minecraft.world.entity.projectile.DragonFireball;
+import net.minecraft.world.entity.projectile.hurtingprojectile.AbstractHurtingProjectile;
+import net.minecraft.world.entity.projectile.hurtingprojectile.DragonFireball;
 import net.minecraft.world.entity.projectile.Projectile;
-import net.minecraft.world.entity.projectile.WitherSkull;
+import net.minecraft.world.entity.projectile.hurtingprojectile.WitherSkull;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.phys.Vec3;
@@ -80,7 +80,7 @@ public class EnderPhantomOnEntityTickUpdateProcedure {
                                  _level.playSound(
                                     null,
                                     BlockPos.containing(x, y, z),
-                                    (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("entity.wither.shoot")),
+                                    (SoundEvent)BuiltInRegistries.SOUND_EVENT.getValue(Identifier.parse("entity.wither.shoot")),
                                     SoundSource.HOSTILE,
                                     1.0F,
                                     (float)Mth.nextDouble(RandomSource.create(), 0.5, 0.8)
@@ -90,7 +90,7 @@ public class EnderPhantomOnEntityTickUpdateProcedure {
                                     x,
                                     y,
                                     z,
-                                    (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("entity.wither.shoot")),
+                                    (SoundEvent)BuiltInRegistries.SOUND_EVENT.getValue(Identifier.parse("entity.wither.shoot")),
                                     SoundSource.HOSTILE,
                                     1.0F,
                                     (float)Mth.nextDouble(RandomSource.create(), 0.5, 0.8),
@@ -155,7 +155,7 @@ public class EnderPhantomOnEntityTickUpdateProcedure {
                                  _level.playSound(
                                     null,
                                     BlockPos.containing(x, y, z),
-                                    (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("entity.ender_dragon.shoot")),
+                                    (SoundEvent)BuiltInRegistries.SOUND_EVENT.getValue(Identifier.parse("entity.ender_dragon.shoot")),
                                     SoundSource.HOSTILE,
                                     1.5F,
                                     (float)Mth.nextDouble(RandomSource.create(), 0.5, 0.8)
@@ -165,7 +165,7 @@ public class EnderPhantomOnEntityTickUpdateProcedure {
                                     x,
                                     y,
                                     z,
-                                    (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("entity.ender_dragon.shoot")),
+                                    (SoundEvent)BuiltInRegistries.SOUND_EVENT.getValue(Identifier.parse("entity.ender_dragon.shoot")),
                                     SoundSource.HOSTILE,
                                     1.5F,
                                     (float)Mth.nextDouble(RandomSource.create(), 0.5, 0.8),

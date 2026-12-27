@@ -9,7 +9,7 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
@@ -19,7 +19,6 @@ import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedData.Factory;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.fml.common.EventBusSubscriber.Bus;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerChangedDimensionEvent;
@@ -29,7 +28,7 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries.Keys;
 
-@EventBusSubscriber(bus = Bus.MOD)
+@EventBusSubscriber
 public class BloxysBossesModVariables {
    public static final DeferredRegister<AttachmentType<?>> ATTACHMENT_TYPES = DeferredRegister.create(Keys.ATTACHMENT_TYPES, "bloxys_bosses");
 
@@ -106,7 +105,7 @@ public class BloxysBossesModVariables {
    }
 
    public record SavedDataSyncMessage(int dataType, SavedData data) implements CustomPacketPayload {
-      public static final Type<BloxysBossesModVariables.SavedDataSyncMessage> TYPE = new Type(new ResourceLocation("bloxys_bosses", "saved_data_sync"));
+      public static final Type<BloxysBossesModVariables.SavedDataSyncMessage> TYPE = new Type(Identifier.fromNamespaceAndPath("bloxys_bosses", "saved_data_sync"));
       public static final StreamCodec<RegistryFriendlyByteBuf, BloxysBossesModVariables.SavedDataSyncMessage> STREAM_CODEC = StreamCodec.of(
          (buffer, message) -> {
             buffer.writeInt(message.dataType);

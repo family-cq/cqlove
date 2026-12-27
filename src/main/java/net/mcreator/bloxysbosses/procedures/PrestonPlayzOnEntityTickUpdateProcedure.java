@@ -8,7 +8,7 @@ import net.minecraft.commands.arguments.EntityAnchorArgument.Anchor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
@@ -23,11 +23,11 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.AbstractHurtingProjectile;
-import net.minecraft.world.entity.projectile.LargeFireball;
+import net.minecraft.world.entity.projectile.hurtingprojectile.AbstractHurtingProjectile;
+import net.minecraft.world.entity.projectile.hurtingprojectile.LargeFireball;
 import net.minecraft.world.entity.projectile.Projectile;
-import net.minecraft.world.entity.projectile.SmallFireball;
-import net.minecraft.world.entity.projectile.ThrownEnderpearl;
+import net.minecraft.world.entity.projectile.hurtingprojectile.SmallFireball;
+import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownEnderpearl;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Blocks;
@@ -94,7 +94,7 @@ public class PrestonPlayzOnEntityTickUpdateProcedure {
                                  _level.playSound(
                                     null,
                                     BlockPos.containing(x, y, z),
-                                    (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("entity.blaze.shoot")),
+                                    (SoundEvent)BuiltInRegistries.SOUND_EVENT.getValue(Identifier.parse("entity.blaze.shoot")),
                                     SoundSource.HOSTILE,
                                     1.0F,
                                     (float)Mth.nextDouble(RandomSource.create(), 0.5, 0.8)
@@ -104,7 +104,7 @@ public class PrestonPlayzOnEntityTickUpdateProcedure {
                                     x,
                                     y,
                                     z,
-                                    (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("entity.blaze.shoot")),
+                                    (SoundEvent)BuiltInRegistries.SOUND_EVENT.getValue(Identifier.parse("entity.blaze.shoot")),
                                     SoundSource.HOSTILE,
                                     1.0F,
                                     (float)Mth.nextDouble(RandomSource.create(), 0.5, 0.8),
@@ -163,7 +163,7 @@ public class PrestonPlayzOnEntityTickUpdateProcedure {
                         _level.playSound(
                            null,
                            BlockPos.containing(x, y, z),
-                           (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("entity.blaze.shoot")),
+                           (SoundEvent)BuiltInRegistries.SOUND_EVENT.getValue(Identifier.parse("entity.blaze.shoot")),
                            SoundSource.HOSTILE,
                            1.5F,
                            (float)Mth.nextDouble(RandomSource.create(), 0.5, 0.8)
@@ -173,7 +173,7 @@ public class PrestonPlayzOnEntityTickUpdateProcedure {
                            x,
                            y,
                            z,
-                           (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("entity.blaze.shoot")),
+                           (SoundEvent)BuiltInRegistries.SOUND_EVENT.getValue(Identifier.parse("entity.blaze.shoot")),
                            SoundSource.HOSTILE,
                            1.5F,
                            (float)Mth.nextDouble(RandomSource.create(), 0.5, 0.8),
@@ -200,8 +200,7 @@ public class PrestonPlayzOnEntityTickUpdateProcedure {
                               CommandSource.NULL,
                               _ent.position(),
                               _ent.getRotationVector(),
-                              _ent.level() instanceof ServerLevel ? (ServerLevel)_ent.level() : null,
-                              4,
+                              _ent.level() instanceof ServerLevel ? (ServerLevel)_ent.level() : null, net.minecraft.server.permissions.PermissionSet.ALL_PERMISSIONS,
                               _ent.getName().getString(),
                               _ent.getDisplayName(),
                               _ent.level().getServer(),
@@ -241,7 +240,7 @@ public class PrestonPlayzOnEntityTickUpdateProcedure {
                }
             }
 
-            entity.hurt(new DamageSource(world.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(DamageTypes.DROWN)), 1.0F);
+            entity.hurt(new DamageSource(world.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(DamageTypes.DROWN)), 1.0F);
          } else if (world.getBlockState(BlockPos.containing(x, y, z)).getBlock() == Blocks.WATER) {
             if ((entity instanceof PrestonPlayzEntity _datEntI ? (Integer)_datEntI.getEntityData().get(PrestonPlayzEntity.DATA_attackdelay) : 0) == 65
                && (entity instanceof Mob _mobEnt ? _mobEnt.getTarget() : null) instanceof Player) {
@@ -269,11 +268,11 @@ public class PrestonPlayzOnEntityTickUpdateProcedure {
                }
             }
 
-            entity.hurt(new DamageSource(world.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(DamageTypes.DROWN)), 1.0F);
+            entity.hurt(new DamageSource(world.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(DamageTypes.DROWN)), 1.0F);
          }
 
-         if (world.getLevelData().isRaining() && world.canSeeSkyFromBelowWater(BlockPos.containing(x, y, z))) {
-            entity.hurt(new DamageSource(world.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(DamageTypes.DROWN)), 1.0F);
+         if (net.mcreator.bloxysbosses.compat.BMCompat.isRaining(world) && world.canSeeSkyFromBelowWater(BlockPos.containing(x, y, z))) {
+            entity.hurt(new DamageSource(world.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(DamageTypes.DROWN)), 1.0F);
          }
       }
    }

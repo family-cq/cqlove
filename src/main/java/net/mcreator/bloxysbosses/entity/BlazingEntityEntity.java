@@ -9,7 +9,7 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.network.syncher.SynchedEntityData.Builder;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
@@ -38,12 +38,14 @@ import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.event.entity.SpawnPlacementRegisterEvent;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.server.level.ServerLevel;
 
 public class BlazingEntityEntity extends Monster {
    public static final EntityDataAccessor<Integer> DATA_attackdelay = SynchedEntityData.defineId(BlazingEntityEntity.class, EntityDataSerializers.INT);
    public static final EntityDataAccessor<Integer> DATA_attackselected = SynchedEntityData.defineId(BlazingEntityEntity.class, EntityDataSerializers.INT);
-   private final ServerBossEvent bossInfo = new ServerBossEvent(this.getDisplayName(), BossBarColor.RED, BossBarOverlay.PROGRESS);
+   private final ServerBossEvent bossInfo = new ServerBossEvent(java.util.UUID.randomUUID(), this.getDisplayName(), BossBarColor.RED, BossBarOverlay.PROGRESS);
 
    public BlazingEntityEntity(EntityType<BlazingEntityEntity> type, Level world) {
       super(type, world);
@@ -96,22 +98,22 @@ public class BlazingEntityEntity extends Monster {
    }
 
    public SoundEvent getAmbientSound() {
-      return (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("entity.blaze.ambient"));
+      return (SoundEvent)BuiltInRegistries.SOUND_EVENT.getValue(Identifier.parse("entity.blaze.ambient"));
    }
 
    public SoundEvent getHurtSound(DamageSource ds) {
-      return (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("entity.blaze.hurt"));
+      return (SoundEvent)BuiltInRegistries.SOUND_EVENT.getValue(Identifier.parse("entity.blaze.hurt"));
    }
 
    public SoundEvent getDeathSound() {
-      return (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("entity.blaze.death"));
+      return (SoundEvent)BuiltInRegistries.SOUND_EVENT.getValue(Identifier.parse("entity.blaze.death"));
    }
 
-   public boolean causeFallDamage(float l, float d, DamageSource source) {
+   public boolean causeFallDamage(double l, float d, DamageSource source) {
       return false;
    }
 
-   public boolean hurt(DamageSource damagesource, float amount) {
+   public boolean hurtServer(ServerLevel serverlevel, DamageSource damagesource, float amount) {
       if (damagesource.is(DamageTypes.IN_FIRE)) {
          return false;
       } else if (damagesource.is(DamageTypes.FALL)) {
@@ -119,7 +121,7 @@ public class BlazingEntityEntity extends Monster {
       } else if (damagesource.is(DamageTypes.EXPLOSION) || damagesource.is(DamageTypes.PLAYER_EXPLOSION)) {
          return false;
       } else {
-         return !damagesource.is(DamageTypes.WITHER) && !damagesource.is(DamageTypes.WITHER_SKULL) ? super.hurt(damagesource, amount) : false;
+         return !damagesource.is(DamageTypes.WITHER) && !damagesource.is(DamageTypes.WITHER_SKULL) ? super.hurtServer(serverlevel, damagesource, amount) : false;
       }
    }
 
@@ -136,20 +138,20 @@ public class BlazingEntityEntity extends Monster {
       BlazingEntityEntityDiesProcedure.execute(this.level(), this.getX(), this.getY(), this.getZ());
    }
 
-   public void addAdditionalSaveData(CompoundTag compound) {
+   public void addAdditionalSaveData(ValueOutput compound) {
       super.addAdditionalSaveData(compound);
       compound.putInt("Dataattackdelay", (Integer)this.entityData.get(DATA_attackdelay));
       compound.putInt("Dataattackselected", (Integer)this.entityData.get(DATA_attackselected));
    }
 
-   public void readAdditionalSaveData(CompoundTag compound) {
+   public void readAdditionalSaveData(ValueInput compound) {
       super.readAdditionalSaveData(compound);
-      if (compound.contains("Dataattackdelay")) {
-         this.entityData.set(DATA_attackdelay, compound.getInt("Dataattackdelay"));
+      if (compound.getInt("Dataattackdelay").isPresent()) {
+         this.entityData.set(DATA_attackdelay, compound.getInt("Dataattackdelay").orElse(0));
       }
 
-      if (compound.contains("Dataattackselected")) {
-         this.entityData.set(DATA_attackselected, compound.getInt("Dataattackselected"));
+      if (compound.getInt("Dataattackselected").isPresent()) {
+         this.entityData.set(DATA_attackselected, compound.getInt("Dataattackselected").orElse(0));
       }
    }
 
@@ -172,8 +174,8 @@ public class BlazingEntityEntity extends Monster {
       this.bossInfo.removePlayer(player);
    }
 
-   public void customServerAiStep() {
-      super.customServerAiStep();
+   public void customServerAiStep(ServerLevel serverlevel) {
+      super.customServerAiStep(serverlevel);
       this.bossInfo.setProgress(this.getHealth() / this.getMaxHealth());
    }
 
@@ -191,9 +193,6 @@ public class BlazingEntityEntity extends Monster {
    public void aiStep() {
       super.aiStep();
       this.setNoGravity(true);
-   }
-
-   public static void init(SpawnPlacementRegisterEvent event) {
    }
 
    public static net.minecraft.world.entity.ai.attributes.AttributeSupplier.Builder createAttributes() {
