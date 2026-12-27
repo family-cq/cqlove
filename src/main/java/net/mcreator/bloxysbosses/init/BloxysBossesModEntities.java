@@ -138,7 +138,15 @@ public class BloxysBossesModEntities {
    );
 
    private static <T extends Entity> DeferredHolder<EntityType<?>, EntityType<T>> register(String registryname, Builder<T> entityTypeBuilder) {
-      return REGISTRY.register(registryname, () -> entityTypeBuilder.build(registryname));
+      return REGISTRY.register(
+         registryname,
+         () -> entityTypeBuilder.build(
+            net.minecraft.resources.ResourceKey.create(
+               net.minecraft.core.registries.Registries.ENTITY_TYPE,
+               net.minecraft.resources.Identifier.fromNamespaceAndPath("bloxys_bosses", registryname)
+            )
+         )
+      );
    }
 
    @SubscribeEvent

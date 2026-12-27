@@ -31,7 +31,7 @@ public class BlazingEntityRangedItemItem extends Item {
       return ItemUseAnimation.SPEAR;
    }
 
-   public int getUseDuration(ItemStack itemstack) {
+   public int getUseDuration(ItemStack itemstack, net.minecraft.world.entity.LivingEntity entity) {
       return 72000;
    }
 
@@ -55,16 +55,16 @@ public class BlazingEntityRangedItemItem extends Item {
       return ar;
    }
 
-   public void releaseUsing(ItemStack itemstack, Level world, LivingEntity entity, int time) {
+   public boolean releaseUsing(ItemStack itemstack, Level world, LivingEntity entity, int time) {
       if (!world.isClientSide() && entity instanceof ServerPlayer player) {
          ItemStack stack = this.findAmmo(player);
          if (player.getAbilities().instabuild || stack != ItemStack.EMPTY) {
             BlazingEntityRangedItemProjectileEntity projectile = BlazingEntityRangedItemProjectileEntity.shoot(world, entity, world.getRandom());
-            itemstack.hurtAndBreak(1, entity, LivingEntity.getSlotForHand(entity.getUsedItemHand()));
+            itemstack.hurtAndBreak(1, entity, entity.getUsedItemHand());
             if (player.getAbilities().instabuild) {
                projectile.pickup = Pickup.CREATIVE_ONLY;
             } else if (stack.isDamageableItem()) {
-               stack.hurtAndBreak(1, world.getRandom(), player, () -> {
+               stack.hurtAndBreak(1, (net.minecraft.server.level.ServerLevel) world, player, item -> {
                   stack.shrink(1);
                   stack.setDamageValue(0);
                });
@@ -73,6 +73,7 @@ public class BlazingEntityRangedItemItem extends Item {
             }
          }
       }
+      return true;
    }
 
    private ItemStack findAmmo(Player player) {

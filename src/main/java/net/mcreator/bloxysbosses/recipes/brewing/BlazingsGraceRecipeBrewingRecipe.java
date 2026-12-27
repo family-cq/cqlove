@@ -20,11 +20,11 @@ public class BlazingsGraceRecipeBrewingRecipe implements IBrewingRecipe {
    }
 
    public boolean isInput(ItemStack input) {
-      return Ingredient.of(new ItemStack[]{new ItemStack(Items.GLASS_BOTTLE)}).test(input);
+      return Ingredient.of(Items.GLASS_BOTTLE).test(input);
    }
 
    public boolean isIngredient(ItemStack ingredient) {
-      return Ingredient.of(new ItemStack[]{new ItemStack((ItemLike)BloxysBossesModItems.BLAZING_POWDER.get())}).test(ingredient);
+      return Ingredient.of(BloxysBossesModItems.BLAZING_POWDER.get()).test(ingredient);
    }
 
    public ItemStack getOutput(ItemStack input, ItemStack ingredient) {

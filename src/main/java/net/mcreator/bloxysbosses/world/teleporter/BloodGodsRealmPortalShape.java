@@ -4,7 +4,7 @@ import java.util.Optional;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.mcreator.bloxysbosses.init.BloxysBossesModBlocks;
-import net.minecraft.BlockUtil.FoundRectangle;
+import net.minecraft.util.BlockUtil.FoundRectangle;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.BlockPos.MutableBlockPos;
@@ -19,7 +19,7 @@ import net.minecraft.world.level.block.NetherPortalBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.BlockBehaviour.StatePredicate;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraft.world.level.portal.PortalInfo;
+import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.Shapes;
@@ -205,7 +205,7 @@ public class BloodGodsRealmPortalShape {
       return new Vec3(d2, d5, d4);
    }
 
-   public static PortalInfo createPortalInfo(
+   public static TeleportTransition createPortalInfo(
       ServerLevel p_259301_, FoundRectangle p_259931_, Axis p_259901_, Vec3 p_259630_, Entity p_259166_, Vec3 p_260043_, float p_259853_, float p_259667_
    ) {
       BlockPos blockpos = p_259931_.minCorner;
@@ -222,7 +222,7 @@ public class BloodGodsRealmPortalShape {
       boolean flag = direction$axis == Axis.X;
       Vec3 vec31 = new Vec3(blockpos.getX() + (flag ? d2 : d4), blockpos.getY() + d3, blockpos.getZ() + (flag ? d4 : d2));
       Vec3 vec32 = findCollisionFreePosition(vec31, p_259301_, p_259166_, entitydimensions);
-      return new PortalInfo(vec32, vec3, p_259853_ + i, p_259667_);
+      return new TeleportTransition(p_259301_, vec32, vec3, p_259853_ + i, p_259667_, TeleportTransition.PLACE_PORTAL_TICKET);
    }
 
    private static Vec3 findCollisionFreePosition(Vec3 p_260315_, ServerLevel p_259704_, Entity p_259626_, EntityDimensions p_259816_) {

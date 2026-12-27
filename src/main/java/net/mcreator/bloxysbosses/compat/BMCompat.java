@@ -11,6 +11,7 @@ import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
 
 /**
@@ -44,11 +45,15 @@ public final class BMCompat {
 
     /** 26.1.2 的 Entity.moveTo 不再接受 Vec3。 */
     public static void moveTo(Entity entity, Vec3 pos) {
-        entity.moveTo(pos.x, pos.y, pos.z);
+        entity.setPos(pos.x, pos.y, pos.z);
     }
 
     /** LevelAccessor 在 26.1.2 不再暴露 isRaining()。 */
     public static boolean isRaining(LevelAccessor level) {
         return level instanceof Level l && l.isRaining();
+    }
+
+    /** 26.1.2 AbstractArrow 已移除 setKnockback(int)，保留空实现兼容旧调用。 */
+    public static void setKnockback(AbstractArrow arrow, int knockback) {
     }
 }

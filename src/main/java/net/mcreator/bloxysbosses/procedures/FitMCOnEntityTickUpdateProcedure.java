@@ -57,7 +57,7 @@ public class FitMCOnEntityTickUpdateProcedure {
                                     AbstractArrow entityToSpawn = new Arrow(EntityType.ARROW, level);
                                     entityToSpawn.setOwner(shooter);
                                     entityToSpawn.setBaseDamage(damage);
-                                    entityToSpawn.setKnockback(knockback);
+                                    net.mcreator.bloxysbosses.compat.BMCompat.setKnockback(entityToSpawn, knockback);
                                     return entityToSpawn;
                                  }
                               }).getArrow(projectileLevel, entity, 2.0F, 1);

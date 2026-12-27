@@ -4,7 +4,11 @@
   "compatibilityLevel": "JAVA_21",
   "minVersion": "0.8",
   "mixins": [
+    "ChunkGeneratorBiomeAccessor",
     "IntegratedServerMixin",
+    "MultiNoiseBiomeSourceAccessor",
+    "NoiseBasedChunkGeneratorAccessor",
+    "SurfaceRulesSequenceAccessor",
     "UUIDUtilMixin"
   ],
   "client": [

@@ -32,7 +32,7 @@ import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.monster.EnderMan;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
-import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownPotion;
+import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownSplashPotion;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.Level;
@@ -104,7 +104,7 @@ public class TravelingEndermanEntity extends EnderMan {
       BlazingEntityEntityIsHurtProcedure.execute(entity, sourceentity);
       if (damagesource.getDirectEntity() instanceof AbstractArrow) {
          return false;
-      } else if (damagesource.getDirectEntity() instanceof ThrownPotion
+      } else if (damagesource.getDirectEntity() instanceof ThrownSplashPotion
          || damagesource.getDirectEntity() instanceof AreaEffectCloud
          || damagesource.typeHolder().is(NeoForgeMod.POISON_DAMAGE)) {
          return false;

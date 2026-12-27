@@ -1,5 +1,8 @@
 package net.mcreator.bloxysbosses.network;
 
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.mcreator.bloxysbosses.BloxysBossesMod;
 import net.minecraft.core.HolderLookup.Provider;
 import net.minecraft.nbt.CompoundTag;
@@ -16,7 +19,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.saveddata.SavedData;
-import net.minecraft.world.level.saveddata.SavedData.Factory;
+import net.minecraft.world.level.saveddata.SavedDataType;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
@@ -46,14 +49,16 @@ public class BloxysBossesModVariables {
       @SubscribeEvent
       public static void onPlayerLoggedIn(PlayerLoggedInEvent event) {
          if (event.getEntity() instanceof ServerPlayer player) {
-            SavedData mapdata = BloxysBossesModVariables.MapVariables.get(event.getEntity().level());
-            SavedData worlddata = BloxysBossesModVariables.WorldVariables.get(event.getEntity().level());
+            MapVariables mapdata = MapVariables.get(player.level());
+            WorldVariables worlddata = WorldVariables.get(player.level());
             if (mapdata != null) {
-               PacketDistributor.sendToPlayer(player, new BloxysBossesModVariables.SavedDataSyncMessage(0, mapdata), new CustomPacketPayload[0]);
+               PacketDistributor.sendToPlayer(player,
+                  new SavedDataSyncMessage(0, 0.0, 0.0), new CustomPacketPayload[0]);
             }
-
             if (worlddata != null) {
-               PacketDistributor.sendToPlayer(player, new BloxysBossesModVariables.SavedDataSyncMessage(1, worlddata), new CustomPacketPayload[0]);
+               PacketDistributor.sendToPlayer(player,
+                  new SavedDataSyncMessage(1, worlddata.blooddimensionstates, worlddata.technosstate),
+                  new CustomPacketPayload[0]);
             }
          }
       }
@@ -61,9 +66,11 @@ public class BloxysBossesModVariables {
       @SubscribeEvent
       public static void onPlayerChangedDimension(PlayerChangedDimensionEvent event) {
          if (event.getEntity() instanceof ServerPlayer player) {
-            SavedData worlddata = BloxysBossesModVariables.WorldVariables.get(event.getEntity().level());
+            WorldVariables worlddata = WorldVariables.get(player.level());
             if (worlddata != null) {
-               PacketDistributor.sendToPlayer(player, new BloxysBossesModVariables.SavedDataSyncMessage(1, worlddata), new CustomPacketPayload[0]);
+               PacketDistributor.sendToPlayer(player,
+                  new SavedDataSyncMessage(1, worlddata.blooddimensionstates, worlddata.technosstate),
+                  new CustomPacketPayload[0]);
             }
          }
       }
@@ -71,13 +78,10 @@ public class BloxysBossesModVariables {
 
    public static class MapVariables extends SavedData {
       public static final String DATA_NAME = "bloxys_bosses_mapvars";
-      static BloxysBossesModVariables.MapVariables clientSide = new BloxysBossesModVariables.MapVariables();
-
-      public static BloxysBossesModVariables.MapVariables load(CompoundTag tag, Provider lookupProvider) {
-         BloxysBossesModVariables.MapVariables data = new BloxysBossesModVariables.MapVariables();
-         data.read(tag, lookupProvider);
-         return data;
-      }
+      public static final Codec<MapVariables> CODEC = MapCodec.unitCodec(MapVariables::new);
+      public static final SavedDataType<MapVariables> TYPE = new SavedDataType<>(
+         Identifier.fromNamespaceAndPath("bloxys_bosses", "mapvars"), MapVariables::new, CODEC);
+      static MapVariables clientSide = new MapVariables();
 
       public void read(CompoundTag nbt, Provider lookupProvider) {
       }
@@ -89,86 +93,72 @@ public class BloxysBossesModVariables {
       public void syncData(LevelAccessor world) {
          this.setDirty();
          if (world instanceof Level && !world.isClientSide()) {
-            PacketDistributor.sendToAllPlayers(new BloxysBossesModVariables.SavedDataSyncMessage(0, this), new CustomPacketPayload[0]);
+            PacketDistributor.sendToAllPlayers(
+               new SavedDataSyncMessage(0, 0.0, 0.0), new CustomPacketPayload[0]);
          }
       }
 
-      public static BloxysBossesModVariables.MapVariables get(LevelAccessor world) {
+      public static MapVariables get(LevelAccessor world) {
          return world instanceof ServerLevelAccessor serverLevelAcc
-            ? (BloxysBossesModVariables.MapVariables)serverLevelAcc.getLevel()
-               .getServer()
-               .getLevel(Level.OVERWORLD)
-               .getDataStorage()
-               .computeIfAbsent(new Factory(BloxysBossesModVariables.MapVariables::new, BloxysBossesModVariables.MapVariables::load), "bloxys_bosses_mapvars")
+            ? serverLevelAcc.getLevel().getServer().getLevel(Level.OVERWORLD)
+               .getDataStorage().computeIfAbsent(TYPE)
             : clientSide;
       }
    }
 
-   public record SavedDataSyncMessage(int dataType, SavedData data) implements CustomPacketPayload {
-      public static final Type<BloxysBossesModVariables.SavedDataSyncMessage> TYPE = new Type(Identifier.fromNamespaceAndPath("bloxys_bosses", "saved_data_sync"));
-      public static final StreamCodec<RegistryFriendlyByteBuf, BloxysBossesModVariables.SavedDataSyncMessage> STREAM_CODEC = StreamCodec.of(
+   public record SavedDataSyncMessage(int dataType, double blooddimensionstates, double technosstate) implements CustomPacketPayload {
+      public static final Type<SavedDataSyncMessage> TYPE = new Type<>(Identifier.fromNamespaceAndPath("bloxys_bosses", "saved_data_sync"));
+      public static final StreamCodec<RegistryFriendlyByteBuf, SavedDataSyncMessage> STREAM_CODEC = StreamCodec.of(
          (buffer, message) -> {
             buffer.writeInt(message.dataType);
-            if (message.data != null) {
-               buffer.writeNbt(message.data.save(new CompoundTag(), buffer.registryAccess()));
-            }
-         }, buffer -> {
-            int dataType = buffer.readInt();
-            CompoundTag nbt = buffer.readNbt();
-            SavedData data = null;
-            if (nbt != null) {
-               data = (SavedData)(dataType == 0 ? new BloxysBossesModVariables.MapVariables() : new BloxysBossesModVariables.WorldVariables());
-               if (data instanceof BloxysBossesModVariables.MapVariables mapVariables) {
-                  mapVariables.read(nbt, buffer.registryAccess());
-               } else if (data instanceof BloxysBossesModVariables.WorldVariables worldVariables) {
-                  worldVariables.read(nbt, buffer.registryAccess());
-               }
-            }
-
-            return new BloxysBossesModVariables.SavedDataSyncMessage(dataType, data);
-         }
+            buffer.writeDouble(message.blooddimensionstates);
+            buffer.writeDouble(message.technosstate);
+         }, buffer -> new SavedDataSyncMessage(buffer.readInt(), buffer.readDouble(), buffer.readDouble())
       );
 
-      public Type<BloxysBossesModVariables.SavedDataSyncMessage> type() {
+      @Override
+      public Type<SavedDataSyncMessage> type() {
          return TYPE;
       }
 
-      public static void handleData(BloxysBossesModVariables.SavedDataSyncMessage message, IPayloadContext context) {
-         if (context.flow() == PacketFlow.CLIENTBOUND && message.data != null) {
-            context.enqueueWork(
-                  () -> {
-                     if (message.dataType == 0) {
-                        BloxysBossesModVariables.MapVariables.clientSide
-                           .read(message.data.save(new CompoundTag(), context.player().registryAccess()), context.player().registryAccess());
-                     } else {
-                        BloxysBossesModVariables.WorldVariables.clientSide
-                           .read(message.data.save(new CompoundTag(), context.player().registryAccess()), context.player().registryAccess());
-                     }
-                  }
-               )
-               .exceptionally(e -> {
-                  context.connection().disconnect(Component.literal(e.getMessage()));
-                  return null;
-               });
+      public static void handleData(SavedDataSyncMessage message, IPayloadContext context) {
+         if (context.flow() == PacketFlow.CLIENTBOUND) {
+            context.enqueueWork(() -> {
+               if (message.dataType == 0) {
+                  MapVariables.clientSide.setDirty();
+               } else {
+                  WorldVariables.clientSide.blooddimensionstates = message.blooddimensionstates;
+                  WorldVariables.clientSide.technosstate = message.technosstate;
+               }
+            }).exceptionally(e -> {
+               context.connection().disconnect(Component.literal(e.getMessage()));
+               return null;
+            });
          }
       }
    }
 
    public static class WorldVariables extends SavedData {
       public static final String DATA_NAME = "bloxys_bosses_worldvars";
+      public static final Codec<WorldVariables> CODEC = RecordCodecBuilder.create(inst -> inst.group(
+         Codec.DOUBLE.fieldOf("blooddimensionstates").forGetter(v -> v.blooddimensionstates),
+         Codec.DOUBLE.fieldOf("technosstate").forGetter(v -> v.technosstate)
+      ).apply(inst, (blood, techno) -> {
+         WorldVariables v = new WorldVariables();
+         v.blooddimensionstates = blood;
+         v.technosstate = techno;
+         return v;
+      }));
+      public static final SavedDataType<WorldVariables> TYPE = new SavedDataType<>(
+         Identifier.fromNamespaceAndPath("bloxys_bosses", "worldvars"), WorldVariables::new, CODEC);
+
       public double blooddimensionstates = 0.0;
       public double technosstate = 0.0;
-      static BloxysBossesModVariables.WorldVariables clientSide = new BloxysBossesModVariables.WorldVariables();
-
-      public static BloxysBossesModVariables.WorldVariables load(CompoundTag tag, Provider lookupProvider) {
-         BloxysBossesModVariables.WorldVariables data = new BloxysBossesModVariables.WorldVariables();
-         data.read(tag, lookupProvider);
-         return data;
-      }
+      static WorldVariables clientSide = new WorldVariables();
 
       public void read(CompoundTag nbt, Provider lookupProvider) {
-         this.blooddimensionstates = nbt.getDouble("blooddimensionstates");
-         this.technosstate = nbt.getDouble("technosstate");
+         this.blooddimensionstates = nbt.getDoubleOr("blooddimensionstates", 0.0);
+         this.technosstate = nbt.getDoubleOr("technosstate", 0.0);
       }
 
       public CompoundTag save(CompoundTag nbt, Provider lookupProvider) {
@@ -180,16 +170,15 @@ public class BloxysBossesModVariables {
       public void syncData(LevelAccessor world) {
          this.setDirty();
          if (world instanceof ServerLevel level) {
-            PacketDistributor.sendToPlayersInDimension(level, new BloxysBossesModVariables.SavedDataSyncMessage(1, this), new CustomPacketPayload[0]);
+            PacketDistributor.sendToPlayersInDimension(level,
+               new SavedDataSyncMessage(1, this.blooddimensionstates, this.technosstate),
+               new CustomPacketPayload[0]);
          }
       }
 
-      public static BloxysBossesModVariables.WorldVariables get(LevelAccessor world) {
+      public static WorldVariables get(LevelAccessor world) {
          return world instanceof ServerLevel level
-            ? (BloxysBossesModVariables.WorldVariables)level.getDataStorage()
-               .computeIfAbsent(
-                  new Factory(BloxysBossesModVariables.WorldVariables::new, BloxysBossesModVariables.WorldVariables::load), "bloxys_bosses_worldvars"
-               )
+            ? level.getDataStorage().computeIfAbsent(TYPE)
             : clientSide;
       }
    }

@@ -3,31 +3,29 @@ package net.mcreator.bloxysbosses.world.teleporter;
 import com.google.common.collect.ImmutableSet;
 import java.util.Comparator;
 import java.util.Optional;
-import java.util.function.Function;
 import net.mcreator.bloxysbosses.init.BloxysBossesModBlocks;
-import net.minecraft.BlockUtil;
-import net.minecraft.BlockUtil.FoundRectangle;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
-import net.minecraft.core.Holder;
-import net.minecraft.core.Vec3i;
 import net.minecraft.core.BlockPos.MutableBlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.Direction.Axis;
 import net.minecraft.core.Direction.AxisDirection;
+import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.TicketType;
+import net.minecraft.util.BlockUtil;
+import net.minecraft.util.BlockUtil.FoundRectangle;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.ai.village.poi.PoiManager;
+import net.minecraft.world.entity.ai.village.poi.PoiManager.Occupancy;
 import net.minecraft.world.entity.ai.village.poi.PoiRecord;
 import net.minecraft.world.entity.ai.village.poi.PoiType;
-import net.minecraft.world.entity.ai.village.poi.PoiManager.Occupancy;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -37,16 +35,15 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.border.WorldBorder;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.levelgen.Heightmap.Types;
-import net.minecraft.world.level.portal.PortalInfo;
+import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.common.util.ITeleporter;
 import net.neoforged.neoforge.registries.RegisterEvent;
 
 @EventBusSubscriber
-public class BloodGodsRealmTeleporter implements ITeleporter {
-   public static final TicketType<BlockPos> CUSTOM_PORTAL = TicketType.create("blood_gods_realm_portal", Vec3i::compareTo, 300);
+public class BloodGodsRealmTeleporter {
+   public static final TicketType CUSTOM_PORTAL = new TicketType(300L, 0);
    public static Holder<PoiType> poi = null;
    private final ServerLevel level;
    private final BlockPos entityEnterPos;
@@ -84,7 +81,7 @@ public class BloodGodsRealmTeleporter implements ITeleporter {
       return optional.map(
          p_192975_ -> {
             BlockPos blockpos = p_192975_.getPos();
-            this.level.getChunkSource().addRegionTicket(CUSTOM_PORTAL, new ChunkPos(blockpos), 3, blockpos);
+            this.level.getChunkSource().addTicketWithRadius(CUSTOM_PORTAL, ChunkPos.containing(blockpos), 3);
             BlockState blockstate = this.level.getBlockState(blockpos);
             return BlockUtil.getLargestRectangleAround(
                blockpos,
@@ -224,29 +221,11 @@ public class BloodGodsRealmTeleporter implements ITeleporter {
       return true;
    }
 
-   public Entity placeEntity(Entity entity, ServerLevel currentWorld, ServerLevel server, float yaw, Function<Boolean, Entity> repositionEntity) {
-      PortalInfo portalinfo = this.getPortalInfo(entity, server);
-      if (entity instanceof ServerPlayer player) {
-         player.setServerLevel(server);
-         server.addDuringPortalTeleport(player);
-         player.connection.teleport(portalinfo.pos.x, portalinfo.pos.y, portalinfo.pos.z, portalinfo.yRot, portalinfo.xRot);
-         player.connection.resetPosition();
-         CriteriaTriggers.CHANGED_DIMENSION.trigger(player, currentWorld.dimension(), server.dimension());
-         return entity;
-      } else {
-         Entity entityNew = entity.getType().create(server);
-         if (entityNew != null) {
-            entityNew.restoreFrom(entity);
-            entityNew.moveTo(portalinfo.pos.x, portalinfo.pos.y, portalinfo.pos.z, portalinfo.yRot, entityNew.getXRot());
-            entityNew.setDeltaMovement(portalinfo.speed);
-            server.addDuringTeleport(entityNew);
-         }
-
-         return entityNew;
-      }
+   public TeleportTransition getTeleportTransition(Entity entity) {
+      return this.getPortalTransition(entity, this.level);
    }
 
-   private PortalInfo getPortalInfo(Entity entity, ServerLevel server) {
+   private TeleportTransition getPortalTransition(Entity entity, ServerLevel server) {
       WorldBorder worldborder = server.getWorldBorder();
       double d0 = DimensionType.getTeleportationScale(entity.level().dimensionType(), server.dimensionType());
       BlockPos blockpos1 = worldborder.clampToBounds(entity.getX() * d0, entity.getY(), entity.getZ() * d0);
@@ -274,7 +253,11 @@ public class BloodGodsRealmTeleporter implements ITeleporter {
                );
             }
          )
-         .orElse(new PortalInfo(entity.position(), Vec3.ZERO, entity.getYRot(), entity.getXRot()));
+         .orElseGet(
+            () -> new TeleportTransition(
+               server, entity.position(), Vec3.ZERO, entity.getYRot(), entity.getXRot(), TeleportTransition.PLACE_PORTAL_TICKET
+            )
+         );
    }
 
    protected Optional<FoundRectangle> getExitPortal(Entity entity, BlockPos pos, WorldBorder worldBorder) {

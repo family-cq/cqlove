@@ -32,7 +32,7 @@ public class BloodGodsRealmItem extends Item {
       boolean success = false;
       if (world.isEmptyBlock(pos)) {
          BloodGodsRealmPortalBlock.portalSpawn(world, pos);
-         itemstack.hurtAndBreak(1, entity, LivingEntity.getSlotForHand(context.getHand()));
+         itemstack.hurtAndBreak(1, entity, context.getHand());
          success = true;
       }
 

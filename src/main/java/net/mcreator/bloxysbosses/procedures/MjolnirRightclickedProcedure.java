@@ -15,7 +15,7 @@ public class MjolnirRightclickedProcedure {
    public static void execute(Entity entity, ItemStack itemstack) {
       if (entity != null) {
          if (entity instanceof Player _player) {
-            _player.getCooldowns().addCooldown(itemstack.getItem(), 60);
+            _player.getCooldowns().addCooldown(itemstack, 60);
          }
 
          Entity _shootFrom = entity;
@@ -28,7 +28,7 @@ public class MjolnirRightclickedProcedure {
                      );
                      entityToSpawn.setOwner(shooter);
                      entityToSpawn.setBaseDamage(damage);
-                     entityToSpawn.setKnockback(knockback);
+                     net.mcreator.bloxysbosses.compat.BMCompat.setKnockback(entityToSpawn, knockback);
                      entityToSpawn.setSilent(true);
                      return entityToSpawn;
                   }
@@ -40,10 +40,9 @@ public class MjolnirRightclickedProcedure {
          }
 
          ItemStack _ist = itemstack;
-         _ist.hurtAndBreak(1, RandomSource.create(), null, () -> {
-            _ist.shrink(1);
-            _ist.setDamageValue(0);
-         });
+         if (entity instanceof net.minecraft.world.entity.LivingEntity _living) {
+            _ist.hurtAndBreak(1, _living, net.minecraft.world.InteractionHand.MAIN_HAND);
+         }
       }
    }
 }

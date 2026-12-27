@@ -10,6 +10,6 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 public class BloxysBossesModPotions {
    public static final DeferredRegister<Potion> REGISTRY = DeferredRegister.create(Registries.POTION, "bloxys_bosses");
    public static final DeferredHolder<Potion, Potion> BLAZINGS_GRACE = REGISTRY.register(
-      "blazings_grace", () -> new Potion(new MobEffectInstance[]{new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 19200, 0, false, true)})
+      "blazings_grace", () -> new Potion("blazings_grace", new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 19200, 0, false, true))
    );
 }

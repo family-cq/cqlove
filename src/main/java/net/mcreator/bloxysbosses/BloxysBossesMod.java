@@ -13,7 +13,7 @@ import net.mcreator.bloxysbosses.init.BloxysBossesModPotions;
 import net.mcreator.bloxysbosses.init.BloxysBossesModSounds;
 import net.mcreator.bloxysbosses.init.BloxysBossesModTabs;
 import net.mcreator.bloxysbosses.network.BloxysBossesModVariables;
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type;
@@ -51,7 +51,7 @@ public class BloxysBossesMod {
    }
 
    public static <T extends CustomPacketPayload> void addNetworkMessage(
-      Type<T> id, StreamCodec<? extends FriendlyByteBuf, T> reader, IPayloadHandler<T> handler
+      Type<T> id, StreamCodec<? super RegistryFriendlyByteBuf, T> reader, IPayloadHandler<T> handler
    ) {
       if (networkingRegistered) {
          throw new IllegalStateException("Cannot register new network messages after networking has been registered");
@@ -62,8 +62,13 @@ public class BloxysBossesMod {
 
    private void registerNetworking(RegisterPayloadHandlersEvent event) {
       PayloadRegistrar registrar = event.registrar("bloxys_bosses");
-      MESSAGES.forEach((id, networkMessage) -> registrar.playBidirectional(id, networkMessage.reader(), networkMessage.handler()));
+      MESSAGES.forEach((id, networkMessage) -> registerMessage(registrar, id, networkMessage));
       networkingRegistered = true;
+   }
+
+   @SuppressWarnings({"unchecked", "rawtypes"})
+   private static void registerMessage(PayloadRegistrar registrar, Type id, NetworkMessage networkMessage) {
+      registrar.playBidirectional(id, networkMessage.reader(), networkMessage.handler());
    }
 
    public static void queueServerWork(int tick, Runnable action) {
@@ -85,6 +90,6 @@ public class BloxysBossesMod {
       workQueue.removeAll(actions);
    }
 
-   private record NetworkMessage<T extends CustomPacketPayload>(StreamCodec<? extends FriendlyByteBuf, T> reader, IPayloadHandler<T> handler) {
+   private record NetworkMessage<T extends CustomPacketPayload>(StreamCodec<? super RegistryFriendlyByteBuf, T> reader, IPayloadHandler<T> handler) {
    }
 }

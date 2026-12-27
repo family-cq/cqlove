@@ -19,7 +19,7 @@ public class PhilzaEntityIsHurtProcedure {
                      AbstractArrow entityToSpawn = new Arrow(EntityType.ARROW, level);
                      entityToSpawn.setOwner(shooter);
                      entityToSpawn.setBaseDamage(damage);
-                     entityToSpawn.setKnockback(knockback);
+                     net.mcreator.bloxysbosses.compat.BMCompat.setKnockback(entityToSpawn, knockback);
                      entityToSpawn.setCritArrow(true);
                      return entityToSpawn;
                   }

@@ -23,10 +23,8 @@ public class HeavenPortalBlockBlock extends Block {
             .strength(-1.0F, 3600000.0F)
             .lightLevel(s -> 5)
             .requiresCorrectToolForDrops()
-            .noCollission()
+            .noCollision()
             .noOcclusion()
-            .hasPostProcess((bs, br, bp) -> true)
-            .emissiveRendering((bs, br, bp) -> true)
             .isRedstoneConductor((bs, br, bp) -> false)
       );
    }
@@ -47,8 +45,8 @@ public class HeavenPortalBlockBlock extends Block {
       return box(0.0, 0.0, 0.0, 16.0, 12.0, 16.0);
    }
 
-   public void entityInside(BlockState blockstate, Level world, BlockPos pos, Entity entity) {
-      super.entityInside(blockstate, world, pos, entity);
+   public void entityInside(BlockState blockstate, Level world, BlockPos pos, Entity entity, net.minecraft.world.entity.InsideBlockEffectApplier applier, boolean flag) {
+      super.entityInside(blockstate, world, pos, entity, applier, flag);
       HeavenPortalBlockEntityCollidesInTheBlockProcedure.execute(entity);
    }
 }

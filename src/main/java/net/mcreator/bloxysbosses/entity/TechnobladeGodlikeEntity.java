@@ -100,7 +100,7 @@ public class TechnobladeGodlikeEntity extends Monster {
                public void tick() {
                   LivingEntity livingentity = TechnobladeGodlikeEntity.this.getTarget();
                   if (TechnobladeGodlikeEntity.this.getBoundingBox().intersects(livingentity.getBoundingBox())) {
-                     TechnobladeGodlikeEntity.this.doHurtTarget(livingentity);
+                     TechnobladeGodlikeEntity.this.doHurtTarget((net.minecraft.server.level.ServerLevel) TechnobladeGodlikeEntity.this.level(), livingentity);
                   } else {
                      double d0 = TechnobladeGodlikeEntity.this.distanceToSqr(livingentity);
                      if (d0 < 64.0) {

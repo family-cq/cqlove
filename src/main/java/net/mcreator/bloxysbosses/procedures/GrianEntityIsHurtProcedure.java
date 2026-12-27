@@ -105,7 +105,7 @@ public class GrianEntityIsHurtProcedure {
                                        );
                                        entityToSpawn.setOwner(shooter);
                                        entityToSpawn.setBaseDamage(damage);
-                                       entityToSpawn.setKnockback(knockback);
+                                       net.mcreator.bloxysbosses.compat.BMCompat.setKnockback(entityToSpawn, knockback);
                                        entityToSpawn.setSilent(true);
                                        return entityToSpawn;
                                     }

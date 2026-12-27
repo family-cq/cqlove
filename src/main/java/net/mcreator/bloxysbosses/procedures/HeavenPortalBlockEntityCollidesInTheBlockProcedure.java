@@ -26,10 +26,10 @@ public class HeavenPortalBlockEntityCollidesInTheBlockProcedure {
                   return;
                }
 
-               ServerLevel nextLevel = _player.server.getLevel(destinationType);
+               ServerLevel nextLevel = _player.level().getServer().getLevel(destinationType);
                if (nextLevel != null) {
                   _player.connection.send(new ClientboundGameEventPacket(ClientboundGameEventPacket.WIN_GAME, 0.0F));
-                  _player.teleportTo(nextLevel, _player.getX(), _player.getY(), _player.getZ(), _player.getYRot(), _player.getXRot());
+                  _player.teleportTo(nextLevel, _player.getX(), _player.getY(), _player.getZ(), java.util.Set.of(), _player.getYRot(), _player.getXRot(), true);
                   _player.connection.send(new ClientboundPlayerAbilitiesPacket(_player.getAbilities()));
 
                   for (MobEffectInstance _effectinstance : _player.getActiveEffects()) {
@@ -96,8 +96,8 @@ public class HeavenPortalBlockEntityCollidesInTheBlockProcedure {
             }
          } else {
             Entity _ent = entity;
-            if (!_ent.level().isClientSide() && _ent.getServer() != null) {
-               _ent.getServer()
+            if (!_ent.level().isClientSide() && _ent.level().getServer() != null) {
+               _ent.level().getServer()
                   .getCommands()
                   .performPrefixedCommand(
                      new CommandSourceStack(

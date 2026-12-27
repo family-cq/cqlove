@@ -110,7 +110,7 @@ public class PhilzaOnEntityTickUpdateProcedure {
                         AbstractArrow entityToSpawn = new Arrow(EntityType.ARROW, level);
                         entityToSpawn.setOwner(shooter);
                         entityToSpawn.setBaseDamage(damage);
-                        entityToSpawn.setKnockback(knockback);
+                        net.mcreator.bloxysbosses.compat.BMCompat.setKnockback(entityToSpawn, knockback);
                         entityToSpawn.igniteForSeconds(100);
                         return entityToSpawn;
                      }
