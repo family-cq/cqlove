@@ -86,6 +86,8 @@ public final class MagicEvents {
             TwilightBossMagic.onEntityJoin(living);
             // 天境 Boss 规则：滑行魔石/武神女王/烈阳巨灵 的双抗 + 元素攻击/免疫/弱点
             AetherBossMagic.onEntityJoin(living);
+            // Bloxy's Bosses 规则：12 个 Boss 的双抗 + 元素攻击/免疫/弱点 + 爆炸免疫
+            BloxysBossMagic.onEntityJoin(living);
         }
     }
 
@@ -108,6 +110,8 @@ public final class MagicEvents {
             TwilightBossMagic.tickEntity(living);
             // 老存档/区块重载兜底：补挂天境 Boss 规则并定期校准魔力值
             AetherBossMagic.tickEntity(living);
+            // 老存档/区块重载兜底：补挂 Bloxy's Bosses 规则并定期校准魔力值
+            BloxysBossMagic.tickEntity(living);
         }
     }
 
@@ -250,6 +254,10 @@ public final class MagicEvents {
         if (AetherBossMagic.tryConvert(event)) {
             return;
         }
+        // Bloxy's Bosses：攻击改为附带元素的魔法伤害（炽焰火 / 旅行末影人空间 / 梦境冰 ...）
+        if (BloxysBossMagic.tryConvert(event)) {
+            return;
+        }
         // 亡灵系：鬼魂的物理攻击转为亡灵魔法伤害 / 无体之灵免疫物理伤害 / 仆从不伤主人
         if (UndeadMagic.onIncomingDamage(event)) {
             return;
@@ -264,6 +272,10 @@ public final class MagicEvents {
         }
         // 天境 Boss 防御：元素免疫（取消）/ 元素弱点（滑行魔石被水系魔法 ×2）
         if (AetherBossMagic.onIncomingDamage(event)) {
+            return;
+        }
+        // Bloxy's Bosses 防御：元素免疫（取消）/ 元素弱点（×2）/ 爆炸免疫
+        if (BloxysBossMagic.onIncomingDamage(event)) {
             return;
         }
         // 土系：石盾减伤（物理 -60% / 魔法 -40%）、石化增伤、角斗场锁定的攻防削弱，
