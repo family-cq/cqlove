@@ -32,8 +32,9 @@ public abstract class BMBaseHumanoidRenderer<T extends Mob>
     public void extractRenderState(T entity, BMRenderState<T> state, float partialTick) {
         super.extractRenderState(entity, state, partialTick);
         state.entity = entity;
-        state.netHeadYaw = entity.getYRot();
-        state.headPitch = entity.getXRot();
+        // 头部朝向：相对身体（26.1.2 LivingEntityRenderer 已在 super.extractRenderState 计算好 yRot/xRot）
+        state.netHeadYaw = state.yRot;
+        state.headPitch = state.xRot;
     }
 
     @Override

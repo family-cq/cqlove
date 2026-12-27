@@ -12,7 +12,7 @@ import net.minecraft.resources.Identifier;
 
 public class ZombieKingRenderer extends BMBaseMobRenderer<ZombieKingEntity, BMHierarchicalModel<ZombieKingEntity>> {
    public ZombieKingRenderer(Context context) {
-      super(context, new BMHierarchicalModel<>(context.bakeLayer(Modelkingzombie.LAYER_LOCATION)), 0.5F);
+      super(context, new Modelkingzombie<>(context.bakeLayer(Modelkingzombie.LAYER_LOCATION)), 0.5F);
    }
 
    public Identifier getEntityTexture(ZombieKingEntity entity) {

@@ -12,7 +12,7 @@ import net.minecraft.resources.Identifier;
 
 public class CreeperKingRenderer extends BMBaseMobRenderer<CreeperKingEntity, BMHierarchicalModel<CreeperKingEntity>> {
    public CreeperKingRenderer(Context context) {
-      super(context, new BMHierarchicalModel<>(context.bakeLayer(Modelcreeperkingv3.LAYER_LOCATION)), 0.5F);
+      super(context, new Modelcreeperkingv3<>(context.bakeLayer(Modelcreeperkingv3.LAYER_LOCATION)), 0.5F);
    }
 
    public Identifier getEntityTexture(CreeperKingEntity entity) {

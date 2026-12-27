@@ -22,7 +22,7 @@ import net.minecraft.resources.Identifier;
 
 public class TravelingEndermanRenderer extends BMBaseMobRenderer<TravelingEndermanEntity, BMHierarchicalModel<TravelingEndermanEntity>> {
    public TravelingEndermanRenderer(Context context) {
-      super(context, new BMHierarchicalModel<>(context.bakeLayer(Modeltravelingendermanv2.LAYER_LOCATION)), 0.5F);
+      super(context, new Modeltravelingendermanv2<>(context.bakeLayer(Modeltravelingendermanv2.LAYER_LOCATION)), 0.5F);
       this.addLayer(
          new BMLegacyRenderLayer<TravelingEndermanEntity, BMHierarchicalModel<TravelingEndermanEntity>>(this) {
             final Identifier LAYER_TEXTURE = Identifier.parse("bloxys_bosses:textures/entities/travelingenderman_eyes.png");
