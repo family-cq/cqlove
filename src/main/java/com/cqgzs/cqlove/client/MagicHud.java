@@ -24,7 +24,8 @@ import net.minecraft.network.chat.TextColor;
 /**
  * 魔法世界 HUD：
  * <ul>
- *   <li>蓝量：主界面饱食度上方一排“蓝心”，1 颗心 = 2 点蓝量，半颗 = 1 点，每排 10 颗（需求 5.6）</li>
+ *   <li>蓝量：主界面饱食度上方一排“蓝心”，1 颗心 = 2 点蓝量，半颗 = 1 点；
+ *       心数跟随蓝量上限（上限 2 点只画 1 颗心），最多 10 颗一排，超过 20 点上限时 10 颗心按比例覆盖全上限</li>
  *   <li>技能栏：屏幕左下角 4 行文字，逐行显示 Z/X/C/V 四个槽位的“按键名: 当前选中技能 [剩余冷却]”，
  *       按键名实时读取按键绑定（玩家改键后跟着变），未觉醒/未学技能显示“无技能”，无冷却时不显示冷却</li>
  * </ul>
@@ -52,8 +53,6 @@ public final class MagicHud {
     /** 心间距 */
     private static final int HEART_SIZE = 9;
 
-    private static final int MANA_FULL = 0xFF3B7BFF;
-    private static final int MANA_FULL_LIGHT = 0xFF7FB0FF;
     private static final int MANA_EMPTY = 0xFF152033;
 
     /**
@@ -110,28 +109,31 @@ public final class MagicHud {
         int rightX = graphics.guiWidth() / 2 + 91;   // 与原版饱食度右边缘对齐
         int baseY = graphics.guiHeight() - 49;       // 饱食度正上方一行
 
-        // 固定画 10 颗心（不再随蓝量堆很多排挡屏幕），用颜色区分当前蓝量档位。
-        // 每 20 点为一段，7 色循环；段内进度用「上一色 → 当前色」渐变表示。
-        int segment = (int) Math.floor(mana / MANA_PER_COLOR);   // 当前色段索引（0=蓝）
-        int colorIndex = Math.floorMod(segment, MANA_COLORS.length);          // 当前色，>140 回到蓝
-        int prevIndex = Math.floorMod(segment - 1, MANA_COLORS.length);       // 上一段的颜色
-        int progress = (int) Math.floor(mana % MANA_PER_COLOR);                // 段内进度 0..19
-        // 当前色心数：段内每 2 点 = 1 颗（10 颗正好覆盖 20 点），四舍五入让显示更顺滑
-        int currentHearts = Math.min(HEARTS_PER_ROW, Math.max(0,
-                (int) Math.round(progress * HEARTS_PER_ROW / (double) MANA_PER_COLOR)));
+        // 心数跟随蓝量上限：1 颗心 = 2 点蓝（上限 2 点 = 1 颗心），最多 10 颗一排；
+        // 上限超过 20 点时只画 10 颗，每颗心按比例代表更多蓝量（不会堆很多排挡屏幕）。
+        int hearts = Math.max(1, Math.min(HEARTS_PER_ROW, (int) Math.ceil(maxMana / 2.0D)));
+        double perHeart = maxMana / hearts;
 
-        for (int i = 0; i < HEARTS_PER_ROW; i++) {
+        for (int i = 0; i < hearts; i++) {
             int x = rightX - (i + 1) * HEART_SIZE;
             int y = baseY;
-            // 从右往左：右边 currentHearts 颗是当前色，其余是上一色
-            int idx = (i < currentHearts) ? colorIndex : prevIndex;
-            int[] color = mana > 0.0D ? MANA_COLORS[idx] : new int[]{MANA_EMPTY, MANA_EMPTY};
-            drawHeart(graphics, x, y, color[0], color[1], HEART.length, Integer.MAX_VALUE);
+            // 从右往左：最右是第 1 颗心，value >= 1 满心、>= 0.5 半颗心、否则空心
+            double value = mana / perHeart - i;
+            // 颜色按该颗心对应的蓝量档位循环（每 20 点一段，蓝 紫 红 橙 黄 绿 青）
+            int segment = (int) Math.floor((i * perHeart) / MANA_PER_COLOR);
+            int[] color = MANA_COLORS[Math.floorMod(segment, MANA_COLORS.length)];
+            if (value >= 1.0D - 1.0E-6D) {
+                drawHeart(graphics, x, y, color[0], color[1], HEART.length, Integer.MAX_VALUE);
+            } else if (value >= 0.5D - 1.0E-6D) {
+                drawHeart(graphics, x, y, color[0], color[0], HEART.length, 4);
+            } else {
+                drawHeart(graphics, x, y, MANA_EMPTY, MANA_EMPTY, HEART.length, Integer.MAX_VALUE);
+            }
         }
 
-        // 始终在旁边标数字，方便精确查看（10 颗心固定一排，不会遮挡）
+        // 数字紧贴实际心数左侧，方便精确查看
         String text = String.format("%.0f/%.0f", mana, maxMana);
-        int textX = rightX - HEARTS_PER_ROW * HEART_SIZE - 4 - minecraft.font.width(text);
+        int textX = rightX - hearts * HEART_SIZE - 4 - minecraft.font.width(text);
         graphics.text(minecraft.font, Component.literal(text), textX, baseY + 1, 0xFF9FC4FF);
     }
 
