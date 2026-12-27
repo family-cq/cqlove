@@ -1,6 +1,5 @@
 package net.mcreator.bloxysbosses.item;
 
-import net.mcreator.bloxysbosses.procedures.MjolnirLivingEntityIsHitWithToolProcedure;
 import net.mcreator.bloxysbosses.procedures.MjolnirRightclickedProcedure;
 import net.minecraft.network.chat.Component;
 import net.minecraft.tags.BlockTags;
@@ -26,12 +25,6 @@ public class MjolnirItem extends AxeItem implements com.cqgzs.cqlove.item.MagicP
 
    public MjolnirItem() {
       super(TOOL_TIER, 10.0F, -3.2F, new Properties().setId(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.ITEM, net.minecraft.resources.Identifier.fromNamespaceAndPath("bloxys_bosses", "mjolnir"))).fireResistant());
-   }
-
-   @Override
-   public void hurtEnemy(ItemStack itemstack, LivingEntity entity, LivingEntity sourceentity) {
-      super.hurtEnemy(itemstack, entity, sourceentity);
-      MjolnirLivingEntityIsHitWithToolProcedure.execute(entity.level(), entity.getX(), entity.getY(), entity.getZ(), entity);
    }
 
    @Override
