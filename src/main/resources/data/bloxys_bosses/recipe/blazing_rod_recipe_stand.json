@@ -6,12 +6,8 @@
     "bbb"
   ],
   "key": {
-    "a": {
-      "item": "bloxys_bosses:blazing_rod"
-    },
-    "b": {
-      "item": "minecraft:blackstone"
-    }
+    "a": "bloxys_bosses:blazing_rod",
+    "b": "minecraft:cobblestone"
   },
   "result": {
     "id": "minecraft:brewing_stand",

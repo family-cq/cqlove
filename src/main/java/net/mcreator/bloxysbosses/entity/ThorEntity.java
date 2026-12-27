@@ -52,7 +52,7 @@ public class ThorEntity extends Monster {
       super(type, world);
       this.xpReward = 16;
       this.setNoAi(false);
-      this.setCustomName(Component.literal("Thor"));
+      this.setCustomName(Component.translatable("entity.bloxys_bosses.thor"));
       this.setCustomNameVisible(true);
       this.setPersistenceRequired();
       this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack((ItemLike)BloxysBossesModItems.MJOLNIR.get()));

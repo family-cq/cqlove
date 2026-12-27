@@ -6,12 +6,8 @@
     "b"
   ],
   "key": {
-    "a": {
-      "item": "bloxys_bosses:blazing_rod"
-    },
-    "b": {
-      "item": "minecraft:popped_chorus_fruit"
-    }
+    "a": "bloxys_bosses:blazing_rod",
+    "b": "minecraft:popped_chorus_fruit"
   },
   "result": {
     "id": "minecraft:end_rod",

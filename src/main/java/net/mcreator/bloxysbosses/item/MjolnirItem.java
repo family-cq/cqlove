@@ -42,8 +42,8 @@ public class MjolnirItem extends AxeItem {
    @Override
    public void appendHoverText(ItemStack itemstack, TooltipContext context, net.minecraft.world.item.component.TooltipDisplay display, java.util.function.Consumer<Component> list, TooltipFlag flag) {
       super.appendHoverText(itemstack, context, display, list, flag);
-      list.accept(Component.literal("§6When held:"));
-      list.accept(Component.literal("§e- Negates 100% of Lightning Damage"));
-      list.accept(Component.literal("§e- Right-Click to Smite Thunder"));
+      list.accept(Component.translatable("tooltip.bloxys_bosses.when_held").withStyle(net.minecraft.ChatFormatting.GOLD));
+      list.accept(Component.translatable("tooltip.bloxys_bosses.mjolnir.line1").withStyle(net.minecraft.ChatFormatting.YELLOW));
+      list.accept(Component.translatable("tooltip.bloxys_bosses.mjolnir.line2").withStyle(net.minecraft.ChatFormatting.YELLOW));
    }
 }

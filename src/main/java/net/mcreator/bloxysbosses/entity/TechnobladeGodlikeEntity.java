@@ -51,7 +51,7 @@ public class TechnobladeGodlikeEntity extends Monster {
       super(type, world);
       this.xpReward = 0;
       this.setNoAi(false);
-      this.setCustomName(Component.literal("Technoblade"));
+      this.setCustomName(Component.translatable("entity.bloxys_bosses.technoblade_godlike"));
       this.setCustomNameVisible(true);
       this.setPersistenceRequired();
       this.moveControl = new FlyingMoveControl(this, 10, true);

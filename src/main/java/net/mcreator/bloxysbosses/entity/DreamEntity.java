@@ -50,7 +50,7 @@ public class DreamEntity extends Monster {
       super(type, world);
       this.xpReward = 16;
       this.setNoAi(false);
-      this.setCustomName(Component.literal("Dream"));
+      this.setCustomName(Component.translatable("entity.bloxys_bosses.dream"));
       this.setCustomNameVisible(true);
       this.setPersistenceRequired();
       this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.NETHERITE_SWORD));

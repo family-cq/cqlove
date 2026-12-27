@@ -2,9 +2,7 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    {
-      "item": "bloxys_bosses:blazing_rod"
-    }
+    "bloxys_bosses:blazing_rod"
   ],
   "result": {
     "id": "bloxys_bosses:blazing_powder",

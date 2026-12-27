@@ -7,9 +7,7 @@
     "aaa"
   ],
   "key": {
-    "a": {
-      "item": "minecraft:blaze_rod"
-    }
+    "a": "minecraft:blaze_rod"
   },
   "result": {
     "id": "bloxys_bosses:blaze_rod_block",

@@ -17,11 +17,11 @@ public class CharmOfUndyingItem extends Item implements ICurioItem {
 
    public void appendHoverText(ItemStack itemstack, TooltipContext context, net.minecraft.world.item.component.TooltipDisplay display, java.util.function.Consumer<Component> list, TooltipFlag flag) {
       super.appendHoverText(itemstack, context, display, list, flag);
-      list.accept(Component.literal("§6When equipped:"));
-      list.accept(Component.literal("§e- When Totem of Undying is used"));
-      list.accept(Component.literal("§e - Resistance for 22s"));
-      list.accept(Component.literal("§e - Invincibility for 12s"));
-      list.accept(Component.literal("§e - Strength II for 12s"));
-      list.accept(Component.literal("§e - Fully Healed"));
+      list.accept(Component.translatable("tooltip.bloxys_bosses.when_equipped").withStyle(net.minecraft.ChatFormatting.GOLD));
+      list.accept(Component.translatable("tooltip.bloxys_bosses.charm_of_undying.line1").withStyle(net.minecraft.ChatFormatting.YELLOW));
+      list.accept(Component.translatable("tooltip.bloxys_bosses.charm_of_undying.line2").withStyle(net.minecraft.ChatFormatting.YELLOW));
+      list.accept(Component.translatable("tooltip.bloxys_bosses.charm_of_undying.line3").withStyle(net.minecraft.ChatFormatting.YELLOW));
+      list.accept(Component.translatable("tooltip.bloxys_bosses.charm_of_undying.line4").withStyle(net.minecraft.ChatFormatting.YELLOW));
+      list.accept(Component.translatable("tooltip.bloxys_bosses.charm_of_undying.line5").withStyle(net.minecraft.ChatFormatting.YELLOW));
    }
 }

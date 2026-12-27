@@ -39,7 +39,7 @@ public class BlazingEntityRangedItemItem extends Item {
 
    public void appendHoverText(ItemStack itemstack, TooltipContext context, net.minecraft.world.item.component.TooltipDisplay display, java.util.function.Consumer<Component> list, TooltipFlag flag) {
       super.appendHoverText(itemstack, context, display, list, flag);
-      list.accept(Component.literal("Wait.. you are not supposed to have this?"));
+      list.accept(Component.translatable("tooltip.bloxys_bosses.blazing_entity_ranged_item.line1"));
    }
 
    public InteractionResult use(Level world, Player entity, InteractionHand hand) {

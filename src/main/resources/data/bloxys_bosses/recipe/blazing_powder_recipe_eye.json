@@ -2,12 +2,8 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    {
-      "item": "bloxys_bosses:blazing_powder"
-    },
-    {
-      "item": "minecraft:ender_pearl"
-    }
+    "bloxys_bosses:blazing_powder",
+    "minecraft:ender_pearl"
   ],
   "result": {
     "id": "minecraft:ender_eye",

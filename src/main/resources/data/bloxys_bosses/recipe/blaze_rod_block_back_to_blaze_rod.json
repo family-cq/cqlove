@@ -2,9 +2,7 @@
   "type": "minecraft:crafting_shapeless",
   "category": "building",
   "ingredients": [
-    {
-      "item": "bloxys_bosses:blaze_rod_block"
-    }
+    "bloxys_bosses:blaze_rod_block"
   ],
   "result": {
     "id": "minecraft:blaze_rod",

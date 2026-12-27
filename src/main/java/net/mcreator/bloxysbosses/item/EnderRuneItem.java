@@ -23,8 +23,8 @@ public class EnderRuneItem extends Item implements ICurioItem {
 
    public void appendHoverText(ItemStack itemstack, TooltipContext context, net.minecraft.world.item.component.TooltipDisplay display, java.util.function.Consumer<Component> list, TooltipFlag flag) {
       super.appendHoverText(itemstack, context, display, list, flag);
-      list.accept(Component.literal("§6When equipped:"));
-      list.accept(Component.literal("§e- Negates 50% of Magic Damage"));
-      list.accept(Component.literal("§e- Look at Endermen without angering them"));
+      list.accept(Component.translatable("tooltip.bloxys_bosses.when_equipped").withStyle(net.minecraft.ChatFormatting.GOLD));
+      list.accept(Component.translatable("tooltip.bloxys_bosses.ender_rune.line1").withStyle(net.minecraft.ChatFormatting.YELLOW));
+      list.accept(Component.translatable("tooltip.bloxys_bosses.ender_rune.line2").withStyle(net.minecraft.ChatFormatting.YELLOW));
    }
 }

@@ -49,7 +49,7 @@ public class GrianEntity extends Monster {
       super(type, world);
       this.xpReward = 12;
       this.setNoAi(false);
-      this.setCustomName(Component.literal("Grian"));
+      this.setCustomName(Component.translatable("entity.bloxys_bosses.grian"));
       this.setCustomNameVisible(true);
       this.setPersistenceRequired();
       this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.NETHERITE_AXE));

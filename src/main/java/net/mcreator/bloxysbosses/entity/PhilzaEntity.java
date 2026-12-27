@@ -55,7 +55,7 @@ public class PhilzaEntity extends Monster {
       super(type, world);
       this.xpReward = 16;
       this.setNoAi(false);
-      this.setCustomName(Component.literal("Ph1LzA"));
+      this.setCustomName(Component.translatable("entity.bloxys_bosses.philza"));
       this.setCustomNameVisible(true);
       this.setPersistenceRequired();
       this.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.NETHERITE_HELMET));

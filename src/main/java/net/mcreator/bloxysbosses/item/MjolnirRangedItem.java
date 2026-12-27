@@ -34,8 +34,8 @@ public class MjolnirRangedItem extends Item {
 
    public void appendHoverText(ItemStack itemstack, TooltipContext context, net.minecraft.world.item.component.TooltipDisplay display, java.util.function.Consumer<Component> list, TooltipFlag flag) {
       super.appendHoverText(itemstack, context, display, list, flag);
-      list.accept(Component.literal("You arent supposed to have this"));
-      list.accept(Component.literal("you know..."));
+      list.accept(Component.translatable("tooltip.bloxys_bosses.mjolnir_ranged.line1"));
+      list.accept(Component.translatable("tooltip.bloxys_bosses.mjolnir_ranged.line2"));
    }
 
    public InteractionResult use(Level world, Player entity, InteractionHand hand) {
