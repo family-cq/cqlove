@@ -82,7 +82,7 @@
   "tooltip.bloxys_bosses.grians_feather.line1": "- Negates Fall Damage by 50%",
   "tooltip.bloxys_bosses.mjolnir.line1": "- Negates 100% of Lightning Damage",
   "tooltip.bloxys_bosses.mjolnir.line2": "- Right-Click to Smite Thunder",
-  "tooltip.bloxys_bosses.mjolnir.line3": "- Right-click thunder deals Thunder elemental damage (attack + magic power)",
+  "tooltip.bloxys_bosses.mjolnir.line3": "- 45% chance on melee hit to call lightning: that hit becomes Thunder magic damage (attack + magic power)",
   "tooltip.bloxys_bosses.mjolnir_ranged.line1": "You arent supposed to have this",
   "tooltip.bloxys_bosses.mjolnir_ranged.line2": "you know...",
   "tooltip.bloxys_bosses.prestons_fire_essence.line1": "- Negates 100% of ON-FIRE Damage",
@@ -90,5 +90,6 @@
   "tooltip.bloxys_bosses.withers_vein.line1": "- Negates 50% of Wither Damage",
   "tooltip.bloxys_bosses.zombie_crown.line1": "- Negates 50% of Damage from Undead Mobs",
   "tooltip.bloxys_bosses.slot_charm": "Equip slot: Charm (Curios)",
-  "tooltip.bloxys_bosses.slot_head": "Equip slot: Head (Curios)"
+  "tooltip.bloxys_bosses.slot_head": "Equip slot: Head (Curios)",
+  "tooltip.bloxys_bosses.mjolnir.line4": "- Right-click thunder always deals Thunder magic damage (attack + magic power)"
 }

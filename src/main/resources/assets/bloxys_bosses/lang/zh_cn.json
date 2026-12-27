@@ -82,7 +82,7 @@
   "tooltip.bloxys_bosses.grians_feather.line1": "- 减免 50% 摔落伤害",
   "tooltip.bloxys_bosses.mjolnir.line1": "- 完全免疫闪电伤害",
   "tooltip.bloxys_bosses.mjolnir.line2": "- 右键召唤雷霆",
-  "tooltip.bloxys_bosses.mjolnir.line3": "- 右键雷霆为雷元素伤害（伤害 = 自身攻击力 + 魔力值）",
+  "tooltip.bloxys_bosses.mjolnir.line3": "- 左键近战 45% 概率引雷：本次伤害转为雷元素魔法（攻击力 + 魔力值）",
   "tooltip.bloxys_bosses.mjolnir_ranged.line1": "你不该拥有这件物品",
   "tooltip.bloxys_bosses.mjolnir_ranged.line2": "你懂的……",
   "tooltip.bloxys_bosses.prestons_fire_essence.line1": "- 完全免疫着火伤害",
@@ -90,5 +90,6 @@
   "tooltip.bloxys_bosses.withers_vein.line1": "- 减免 50% 凋零伤害",
   "tooltip.bloxys_bosses.zombie_crown.line1": "- 减免 50% 亡灵生物伤害",
   "tooltip.bloxys_bosses.slot_charm": "可装备位置：护符（Curios 饰品栏）",
-  "tooltip.bloxys_bosses.slot_head": "可装备位置：头饰（Curios 饰品栏）"
+  "tooltip.bloxys_bosses.slot_head": "可装备位置：头饰（Curios 饰品栏）",
+  "tooltip.bloxys_bosses.mjolnir.line4": "- 右键雷霆必为雷元素魔法（攻击力 + 魔力值）"
 }
