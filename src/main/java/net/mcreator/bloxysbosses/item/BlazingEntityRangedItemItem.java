@@ -19,8 +19,6 @@ import net.minecraft.world.item.Item.Properties;
 import net.minecraft.world.item.Item.TooltipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 
 public class BlazingEntityRangedItemItem extends Item {
    public BlazingEntityRangedItemItem() {
@@ -39,7 +37,6 @@ public class BlazingEntityRangedItemItem extends Item {
       return 0.0F;
    }
 
-   @OnlyIn(Dist.CLIENT)
    public void appendHoverText(ItemStack itemstack, TooltipContext context, net.minecraft.world.item.component.TooltipDisplay display, java.util.function.Consumer<Component> list, TooltipFlag flag) {
       super.appendHoverText(itemstack, context, display, list, flag);
       list.accept(Component.literal("Wait.. you are not supposed to have this?"));

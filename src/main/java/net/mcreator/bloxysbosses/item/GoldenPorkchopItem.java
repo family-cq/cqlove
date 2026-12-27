@@ -10,8 +10,6 @@ import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.Item.Properties;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 
 public class GoldenPorkchopItem extends Item {
    public GoldenPorkchopItem() {
@@ -26,7 +24,6 @@ public class GoldenPorkchopItem extends Item {
       return 0.0F;
    }
 
-   @OnlyIn(Dist.CLIENT)
    public boolean isFoil(ItemStack itemstack) {
       return true;
    }

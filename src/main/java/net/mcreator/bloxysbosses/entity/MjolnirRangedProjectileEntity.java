@@ -17,10 +17,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 
-@OnlyIn(value = Dist.CLIENT, _interface = ItemSupplier.class)
 public class MjolnirRangedProjectileEntity extends AbstractArrow implements ItemSupplier {
    public static final ItemStack PROJECTILE_ITEM = new ItemStack(Blocks.AIR);
 
@@ -36,7 +33,6 @@ public class MjolnirRangedProjectileEntity extends AbstractArrow implements Item
       super(type, entity, world, PROJECTILE_ITEM, ItemStack.EMPTY);
    }
 
-   @OnlyIn(Dist.CLIENT)
    public ItemStack getItem() {
       return PROJECTILE_ITEM;
    }

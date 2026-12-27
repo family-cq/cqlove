@@ -15,10 +15,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.BlockHitResult;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 
-@OnlyIn(value = Dist.CLIENT, _interface = ItemSupplier.class)
 public class CobbleRangedEntity extends AbstractArrow implements ItemSupplier {
    public static final ItemStack PROJECTILE_ITEM = new ItemStack(Blocks.COBBLESTONE);
 
@@ -34,7 +31,6 @@ public class CobbleRangedEntity extends AbstractArrow implements ItemSupplier {
       super(type, entity, world, PROJECTILE_ITEM, ItemStack.EMPTY);
    }
 
-   @OnlyIn(Dist.CLIENT)
    public ItemStack getItem() {
       return PROJECTILE_ITEM;
    }

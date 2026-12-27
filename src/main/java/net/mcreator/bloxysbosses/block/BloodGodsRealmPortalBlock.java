@@ -21,8 +21,6 @@ import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.BlockBehaviour.Properties;
 import net.minecraft.world.level.material.PushReaction;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 
 public class BloodGodsRealmPortalBlock extends NetherPortalBlock {
    public BloodGodsRealmPortalBlock() {
@@ -50,7 +48,6 @@ public class BloodGodsRealmPortalBlock extends NetherPortalBlock {
          : super.updateShape(state, level, ticks, pos, direction, neighborPos, neighborState, random);
    }
 
-   @OnlyIn(Dist.CLIENT)
    public void animateTick(BlockState state, Level world, BlockPos pos, RandomSource random) {
       for (int i = 0; i < 4; i++) {
          double px = pos.getX() + random.nextFloat();
