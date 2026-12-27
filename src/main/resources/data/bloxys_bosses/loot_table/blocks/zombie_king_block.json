@@ -1,20 +1,5 @@
 {
   "type": "minecraft:block",
   "random_sequence": "bloxys_bosses:blocks/zombie_king_block",
-  "pools": [
-    {
-      "rolls": 1.0,
-      "conditions": [
-        {
-          "condition": "minecraft:survives_explosion"
-        }
-      ],
-      "entries": [
-        {
-          "type": "minecraft:item",
-          "name": "minecraft:air"
-        }
-      ]
-    }
-  ]
+  "pools": []
 }
