@@ -258,6 +258,10 @@ public final class MagicEvents {
         if (BloxysBossMagic.tryConvert(event)) {
             return;
         }
+        // 元素武器（雷神之锤等）：左键近战与右键弹射物的攻击改为对应元素的魔法伤害
+        if (ElementalWeaponMagic.tryConvert(event)) {
+            return;
+        }
         // 亡灵系：鬼魂的物理攻击转为亡灵魔法伤害 / 无体之灵免疫物理伤害 / 仆从不伤主人
         if (UndeadMagic.onIncomingDamage(event)) {
             return;

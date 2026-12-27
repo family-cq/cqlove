@@ -18,7 +18,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 
-public class MjolnirRangedProjectileEntity extends AbstractArrow implements ItemSupplier {
+public class MjolnirRangedProjectileEntity extends AbstractArrow implements ItemSupplier, com.cqgzs.cqlove.magic.ElementalProjectile {
    public static final ItemStack PROJECTILE_ITEM = new ItemStack(Blocks.AIR);
 
    public MjolnirRangedProjectileEntity(EntityType<? extends MjolnirRangedProjectileEntity> type, Level world) {
@@ -35,6 +35,12 @@ public class MjolnirRangedProjectileEntity extends AbstractArrow implements Item
 
    public ItemStack getItem() {
       return PROJECTILE_ITEM;
+   }
+
+   /** 雷神之锤投掷物命中造成的伤害转为雷元素魔法伤害（见 ElementalWeaponMagic） */
+   @Override
+   public com.cqgzs.cqlove.magic.MagicElement element() {
+      return com.cqgzs.cqlove.magic.MagicElement.THUNDER;
    }
 
    protected ItemStack getDefaultPickupItem() {

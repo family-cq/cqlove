@@ -82,6 +82,7 @@
   "tooltip.bloxys_bosses.grians_feather.line1": "- Negates Fall Damage by 50%",
   "tooltip.bloxys_bosses.mjolnir.line1": "- Negates 100% of Lightning Damage",
   "tooltip.bloxys_bosses.mjolnir.line2": "- Right-Click to Smite Thunder",
+  "tooltip.bloxys_bosses.mjolnir.line3": "- Attacks deal Thunder elemental damage",
   "tooltip.bloxys_bosses.mjolnir_ranged.line1": "You arent supposed to have this",
   "tooltip.bloxys_bosses.mjolnir_ranged.line2": "you know...",
   "tooltip.bloxys_bosses.prestons_fire_essence.line1": "- Negates 100% of ON-FIRE Damage",
