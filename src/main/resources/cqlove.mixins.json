@@ -8,6 +8,7 @@
     "IntegratedServerMixin",
     "MultiNoiseBiomeSourceAccessor",
     "NoiseBasedChunkGeneratorAccessor",
+    "SavedDataQuotaMixin",
     "SurfaceRulesSequenceAccessor",
     "UUIDUtilMixin"
   ],
