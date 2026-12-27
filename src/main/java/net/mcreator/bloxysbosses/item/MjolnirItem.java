@@ -17,7 +17,7 @@ import net.minecraft.world.item.ToolMaterial;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 
-public class MjolnirItem extends AxeItem implements com.cqgzs.cqlove.item.MagicPowerItem, com.cqgzs.cqlove.item.ElementalWeaponItem {
+public class MjolnirItem extends AxeItem implements com.cqgzs.cqlove.item.MagicPowerItem {
    /** 魔力值（魔法攻击力）：走 cqlove 统一手持魔力值 API，与法杖同口径计入魔法伤害 */
    public static final int MAGIC_POWER = 11;
    private static final ToolMaterial TOOL_TIER = new ToolMaterial(
@@ -44,12 +44,6 @@ public class MjolnirItem extends AxeItem implements com.cqgzs.cqlove.item.MagicP
    @Override
    public int magicPower() {
       return MAGIC_POWER;
-   }
-
-   /** 左手近战 / 右键雷锤投射物的伤害都转为雷元素魔法伤害（见 ElementalWeaponMagic） */
-   @Override
-   public com.cqgzs.cqlove.magic.MagicElement attackElement() {
-      return com.cqgzs.cqlove.magic.MagicElement.THUNDER;
    }
 
    @Override

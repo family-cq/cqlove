@@ -258,7 +258,7 @@ public final class MagicEvents {
         if (BloxysBossMagic.tryConvert(event)) {
             return;
         }
-        // 元素武器（雷神之锤等）：左键近战与右键弹射物的攻击改为对应元素的魔法伤害
+        // 元素武器（雷神之锤等）：右键/投掷的元素弹射物命中改为对应元素的魔法伤害（左键近战保持物理）
         if (ElementalWeaponMagic.tryConvert(event)) {
             return;
         }
