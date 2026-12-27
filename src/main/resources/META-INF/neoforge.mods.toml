@@ -106,6 +106,15 @@ config="${mod_id}.mixins.json"
     ordering="AFTER"
     side="BOTH"
 
+# 生活调味料：胡萝卜版（solcarrot，外部前置 mod）：作为外部前置加载，不内嵌其代码
+# 原功能：吃 5/10/15/20/25 种不同食物提升血量上限；cqlove 在其里程碑上额外永久 +2 蓝量上限
+[[dependencies.${mod_id}]]
+    modId="solcarrot"
+    type="required"
+    versionRange="[1.19.0,)"
+    ordering="AFTER"
+    side="BOTH"
+
 # LambDynamicLights 可选集成：7 把法杖手持时发光（YumiMC entrypoint 机制）
 [[modproperties.${mod_id}."yumi:entrypoints"."lambdynlights:initializer"]]
     value="com.cqgzs.cqlove.compat.LambDynamicLightsCompat"

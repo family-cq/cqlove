@@ -53,5 +53,6 @@
   "death.attack.cqlove.magic_undead": "%1$s 被亡灵系魔法带走了",
   "death.attack.cqlove.magic_curse": "%1$s 被诅咒系魔法咒杀了",
   "config.jade.plugin_cqlove.entity_elements": "魔法生物附着元素",
-  "attribute.cqlove.magic_resistance": "魔法抗性"
+  "attribute.cqlove.magic_resistance": "魔法抗性",
+  "message.cqlove.food_mana_bonus": "饮食多样性奖励：蓝量上限永久 +%s"
 }

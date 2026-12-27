@@ -122,6 +122,8 @@ dependencies {
     compileOnly files("libs/twilightforest-26.1.2-4.9.4068-universal.jar")
     // Curios API（新 Boss 前置 mod，运行时装在 mods 里）：仅编译期依赖，不打包进本模组
     compileOnly files("libs/curios-neoforge-15.0.1-26.1.2.jar")
+    // 生活调味料：胡萝卜版 solcarrot（外部前置 mod，运行时装在 mods 里）：仅编译期依赖，不打包进本模组
+    compileOnly files("libs/solcarrot-26.1-1.19.0.jar")
 
     // Example optional mod dependency with JEI
     // The JEI API is declared for compile time use, while the full JEI artifact is used at runtime

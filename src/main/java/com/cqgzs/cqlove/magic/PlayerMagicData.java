@@ -38,6 +38,11 @@ public final class PlayerMagicData implements ValueIOSerializable {
 
     private MagicRank rank = MagicRank.NOVICE;
     private double mana = BASE_MANA;
+    /**
+     * 饮食多样性奖励的永久蓝量上限加成（solcarrot 每达成一个「不同食物」里程碑 +2，见 {@link FoodManaBonus}）。
+     * 只增不减，随玩家存档保存。
+     */
+    private int foodManaBonus;
     private int talentPoints;
     /** 10 项天赋的等级，下标对应 {@link MagicTalent#ordinal()} */
     private final int[] talents = new int[MagicTalent.values().length];
@@ -144,13 +149,33 @@ public final class PlayerMagicData implements ValueIOSerializable {
         this.mana = Math.max(0.0D, Math.min(maxMana(), mana));
     }
 
-    /** 蓝量上限 = 基础 2 + 蓝量天赋，火神 / 雷神 / 云冰晶界 / 祝福各 +100 */
+    /** 蓝量上限 = 基础 2 + 蓝量天赋 + 食物多样性永久加成，火神 / 雷神 / 云冰晶界 / 祝福各 +100 */
     public double maxMana() {
-        return BASE_MANA + talentLevel(MagicTalent.MANA)
+        return BASE_MANA + talentLevel(MagicTalent.MANA) + foodManaBonus
                 + (fireGodActive() ? 100.0D : 0.0D)
                 + (thunderGodActive() ? 100.0D : 0.0D)
                 + (iceDomainActive ? 100.0D : 0.0D)
                 + blessMana();
+    }
+
+    /** 食物多样性带来的永久蓝量上限加成（点） */
+    public int foodManaBonus() {
+        return foodManaBonus;
+    }
+
+    /**
+     * 把食物多样性永久蓝量加成提升到指定总值（只增不减）。
+     *
+     * @return 本次实际增加的蓝量上限点数；没有变化返回 0
+     */
+    public int applyFoodManaBonus(int totalBonus) {
+        int target = Math.max(0, totalBonus);
+        if (target <= foodManaBonus) {
+            return 0;
+        }
+        int gained = target - foodManaBonus;
+        foodManaBonus = target;
+        return gained;
     }
 
     public void addMana(double amount) {
@@ -745,6 +770,7 @@ public final class PlayerMagicData implements ValueIOSerializable {
         out.putInt("rank", rank.ordinal());
         out.putDouble("mana", mana);
         out.putInt("talentPoints", talentPoints);
+        out.putInt("foodManaBonus", foodManaBonus);
 
         StringBuilder talentBuf = new StringBuilder();
         for (int i = 0; i < talents.length; i++) {
@@ -780,6 +806,7 @@ public final class PlayerMagicData implements ValueIOSerializable {
     public void deserialize(ValueInput in) {
         rank = MagicRank.byOrdinal(in.getIntOr("rank", 0));
         talentPoints = Math.max(0, in.getIntOr("talentPoints", 0));
+        foodManaBonus = Math.max(0, in.getIntOr("foodManaBonus", 0));
 
         java.util.Arrays.fill(talents, 0);
         String talentCsv = in.getStringOr("talents", "");

@@ -53,5 +53,6 @@
   "death.attack.cqlove.magic_undead": "%1$s was taken by undead magic",
   "death.attack.cqlove.magic_curse": "%1$s was cursed to death",
   "config.jade.plugin_cqlove.entity_elements": "Magic Entity Attached Elements",
-  "attribute.cqlove.magic_resistance": "Magic Resistance"
+  "attribute.cqlove.magic_resistance": "Magic Resistance",
+  "message.cqlove.food_mana_bonus": "Dietary variety bonus: max mana permanently +%s"
 }

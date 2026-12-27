@@ -87,5 +87,7 @@
   "tooltip.bloxys_bosses.prestons_fire_essence.line1": "- 完全免疫着火伤害",
   "tooltip.bloxys_bosses.prestons_fire_essence.line2": "- 攻击始终附带火焰附加",
   "tooltip.bloxys_bosses.withers_vein.line1": "- 减免 50% 凋零伤害",
-  "tooltip.bloxys_bosses.zombie_crown.line1": "- 减免 50% 亡灵生物伤害"
+  "tooltip.bloxys_bosses.zombie_crown.line1": "- 减免 50% 亡灵生物伤害",
+  "tooltip.bloxys_bosses.slot_charm": "可装备位置：护符（Curios 饰品栏）",
+  "tooltip.bloxys_bosses.slot_head": "可装备位置：头饰（Curios 饰品栏）"
 }

@@ -17,6 +17,7 @@ public class PrestonsFireEssenceItem extends Item implements ICurioItem {
 
    public void appendHoverText(ItemStack itemstack, TooltipContext context, net.minecraft.world.item.component.TooltipDisplay display, java.util.function.Consumer<Component> list, TooltipFlag flag) {
       super.appendHoverText(itemstack, context, display, list, flag);
+      list.accept(Component.translatable("tooltip.bloxys_bosses.slot_charm").withStyle(net.minecraft.ChatFormatting.BLUE));
       list.accept(Component.translatable("tooltip.bloxys_bosses.when_equipped").withStyle(net.minecraft.ChatFormatting.GOLD));
       list.accept(Component.translatable("tooltip.bloxys_bosses.prestons_fire_essence.line1").withStyle(net.minecraft.ChatFormatting.YELLOW));
       list.accept(Component.translatable("tooltip.bloxys_bosses.prestons_fire_essence.line2").withStyle(net.minecraft.ChatFormatting.YELLOW));

@@ -87,5 +87,7 @@
   "tooltip.bloxys_bosses.prestons_fire_essence.line1": "- Negates 100% of ON-FIRE Damage",
   "tooltip.bloxys_bosses.prestons_fire_essence.line2": "- Always Fire Aspect",
   "tooltip.bloxys_bosses.withers_vein.line1": "- Negates 50% of Wither Damage",
-  "tooltip.bloxys_bosses.zombie_crown.line1": "- Negates 50% of Damage from Undead Mobs"
+  "tooltip.bloxys_bosses.zombie_crown.line1": "- Negates 50% of Damage from Undead Mobs",
+  "tooltip.bloxys_bosses.slot_charm": "Equip slot: Charm (Curios)",
+  "tooltip.bloxys_bosses.slot_head": "Equip slot: Head (Curios)"
 }
