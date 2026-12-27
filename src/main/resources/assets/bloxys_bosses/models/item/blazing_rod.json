@@ -1,0 +1,6 @@
+{
+  "parent": "item/handheld",
+  "textures": {
+    "layer0": "bloxys_bosses:item/blazing_rod"
+  }
+}

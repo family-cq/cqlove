@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "aaa",
+    "aaa",
+    "aaa"
+  ],
+  "key": {
+    "a": {
+      "item": "minecraft:blaze_rod"
+    }
+  },
+  "result": {
+    "id": "bloxys_bosses:blaze_rod_block",
+    "count": 1
+  }
+}

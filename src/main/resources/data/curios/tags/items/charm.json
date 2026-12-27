@@ -1,0 +1,12 @@
+{
+  "replace": false,
+  "values": [
+    "bloxys_bosses:ender_rune",
+    "bloxys_bosses:creeper_ring",
+    "bloxys_bosses:withers_vein",
+    "bloxys_bosses:grians_feather",
+    "bloxys_bosses:prestons_fire_essence",
+    "bloxys_bosses:charm_of_undying",
+    "bloxys_bosses:end_crystal_fragment"
+  ]
+}

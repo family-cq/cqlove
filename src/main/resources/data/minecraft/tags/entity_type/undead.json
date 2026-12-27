@@ -1,0 +1,20 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "#minecraft:skeletons"
+    },
+    {
+      "id": "#minecraft:zombies"
+    },
+    {
+      "id": "minecraft:wither"
+    },
+    {
+      "id": "minecraft:phantom"
+    },
+    {
+      "id": "bloxys_bosses:zombie_king"
+    }
+  ]
+}

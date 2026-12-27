@@ -1,0 +1,13 @@
+{
+  "parent": "block/cube",
+  "textures": {
+    "down": "bloxys_bosses:block/bloodheavenpillarstop",
+    "up": "bloxys_bosses:block/bloodheavenpillarstop",
+    "north": "bloxys_bosses:block/bloodheavenpillars",
+    "east": "bloxys_bosses:block/bloodheavenpillars",
+    "south": "bloxys_bosses:block/bloodheavenpillars",
+    "west": "bloxys_bosses:block/bloodheavenpillars",
+    "particle": "bloxys_bosses:block/bloodheavenpillarstop"
+  },
+  "render_type": "solid"
+}

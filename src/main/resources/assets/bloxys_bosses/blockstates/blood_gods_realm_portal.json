@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "axis=z": {
+      "model": "bloxys_bosses:block/blood_gods_realm_portal_ew"
+    },
+    "axis=x": {
+      "model": "bloxys_bosses:block/blood_gods_realm_portal_ns"
+    }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "shockwave": {
+    "subtitle": "subtitles.shockwave",
+    "sounds": [
+      {
+        "name": "bloxys_bosses:shcokwave",
+        "stream": false
+      }
+    ]
+  }
+}

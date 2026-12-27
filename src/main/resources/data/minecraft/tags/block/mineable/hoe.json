@@ -1,0 +1,83 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "#minecraft:leaves"
+    },
+    {
+      "id": "minecraft:nether_wart_block"
+    },
+    {
+      "id": "minecraft:warped_wart_block"
+    },
+    {
+      "id": "minecraft:hay_block"
+    },
+    {
+      "id": "minecraft:dried_kelp_block"
+    },
+    {
+      "id": "minecraft:target"
+    },
+    {
+      "id": "minecraft:shroomlight"
+    },
+    {
+      "id": "minecraft:sponge"
+    },
+    {
+      "id": "minecraft:wet_sponge"
+    },
+    {
+      "id": "minecraft:sculk_sensor"
+    },
+    {
+      "id": "minecraft:calibrated_sculk_sensor"
+    },
+    {
+      "id": "minecraft:moss_block"
+    },
+    {
+      "id": "minecraft:moss_carpet"
+    },
+    {
+      "id": "minecraft:pale_moss_block"
+    },
+    {
+      "id": "minecraft:pale_moss_carpet"
+    },
+    {
+      "id": "minecraft:sculk"
+    },
+    {
+      "id": "minecraft:sculk_catalyst"
+    },
+    {
+      "id": "minecraft:sculk_vein"
+    },
+    {
+      "id": "minecraft:sculk_shrieker"
+    },
+    {
+      "id": "bloxys_bosses:traveling_enderman_block"
+    },
+    {
+      "id": "bloxys_bosses:blazing_block"
+    },
+    {
+      "id": "bloxys_bosses:thor_block"
+    },
+    {
+      "id": "bloxys_bosses:fit_mc_block"
+    },
+    {
+      "id": "bloxys_bosses:philza_block"
+    },
+    {
+      "id": "bloxys_bosses:dream_block"
+    },
+    {
+      "id": "bloxys_bosses:technoblade_block"
+    }
+  ]
+}

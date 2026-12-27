@@ -1,0 +1,8 @@
+{
+  "parent": "block/cube_all",
+  "textures": {
+    "all": "bloxys_bosses:block/travelingendermanblock",
+    "particle": "bloxys_bosses:block/travelingendermanblock"
+  },
+  "render_type": "solid"
+}

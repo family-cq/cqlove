@@ -1,0 +1,56 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "minecraft:obsidian"
+    },
+    {
+      "id": "minecraft:crying_obsidian"
+    },
+    {
+      "id": "minecraft:netherite_block"
+    },
+    {
+      "id": "minecraft:respawn_anchor"
+    },
+    {
+      "id": "minecraft:ancient_debris"
+    },
+    {
+      "id": "bloxys_bosses:traveling_enderman_block"
+    },
+    {
+      "id": "bloxys_bosses:blazing_block"
+    },
+    {
+      "id": "bloxys_bosses:heaven_block_portal"
+    },
+    {
+      "id": "bloxys_bosses:heaven_portal_block"
+    },
+    {
+      "id": "bloxys_bosses:heaven_bricks"
+    },
+    {
+      "id": "bloxys_bosses:thor_block"
+    },
+    {
+      "id": "bloxys_bosses:fit_mc_block"
+    },
+    {
+      "id": "bloxys_bosses:philza_block"
+    },
+    {
+      "id": "bloxys_bosses:grian_block"
+    },
+    {
+      "id": "bloxys_bosses:prestonplayz_block"
+    },
+    {
+      "id": "bloxys_bosses:dream_block"
+    },
+    {
+      "id": "bloxys_bosses:technoblade_block"
+    }
+  ]
+}

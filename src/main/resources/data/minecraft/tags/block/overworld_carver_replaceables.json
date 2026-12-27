@@ -1,0 +1,56 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "#minecraft:base_stone_overworld"
+    },
+    {
+      "id": "#minecraft:substrate_overworld"
+    },
+    {
+      "id": "#minecraft:sand"
+    },
+    {
+      "id": "#minecraft:terracotta"
+    },
+    {
+      "id": "#minecraft:iron_ores"
+    },
+    {
+      "id": "#minecraft:copper_ores"
+    },
+    {
+      "id": "#minecraft:snow"
+    },
+    {
+      "id": "minecraft:water"
+    },
+    {
+      "id": "minecraft:gravel"
+    },
+    {
+      "id": "minecraft:suspicious_gravel"
+    },
+    {
+      "id": "minecraft:sandstone"
+    },
+    {
+      "id": "minecraft:red_sandstone"
+    },
+    {
+      "id": "minecraft:calcite"
+    },
+    {
+      "id": "minecraft:packed_ice"
+    },
+    {
+      "id": "minecraft:raw_iron_block"
+    },
+    {
+      "id": "minecraft:raw_copper_block"
+    },
+    {
+      "id": "minecraft:air"
+    }
+  ]
+}

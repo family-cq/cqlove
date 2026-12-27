@@ -115,3 +115,39 @@ config="${mod_id}.mixins.json"
 # stop your mod loading on the server for example.
 #[features.${mod_id}]
 #openGLVersion="[3.2,)"
+
+# ============================================================
+# Bloxy's Bosses（26.1.2 硬移植，源码已并入本 mod jar）
+# 原版 1.6.0 仅支持 1.20.6；MCreator 生成代码已迁移至 26.1.2 API。
+# ============================================================
+[[mods]]
+modId="bloxys_bosses"
+version="1.6.0-port"
+displayName="Bloxy's Bosses (26.1.2 port)"
+displayURL="https://mcreator.net"
+credits="Created using mod maker MCreator - https://mcreator.net/about"
+authors="BloxyMath, MCreator"
+description='''
+Adds 10 more Bosses to Minecraft, hard-ported to NeoForge 26.1.2 by cqlove.
+'''
+
+[[dependencies.bloxys_bosses]]
+modId="neoforge"
+type="required"
+versionRange="[26.1.2,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.bloxys_bosses]]
+modId="minecraft"
+type="required"
+versionRange="[26.1.2]"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.bloxys_bosses]]
+modId="curios"
+type="required"
+versionRange="[15.0.1,)"
+ordering="AFTER"
+side="BOTH"

@@ -1,0 +1,7 @@
+{
+  "parent": "bloxys_bosses:custom/mjolnir2",
+  "textures": {
+    "0": "bloxys_bosses:block/mjolnirtx2",
+    "particle": "bloxys_bosses:item/mjolniritem"
+  }
+}

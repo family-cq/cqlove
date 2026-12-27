@@ -1,0 +1,77 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "#minecraft:foot_armor"
+    },
+    {
+      "id": "#minecraft:leg_armor"
+    },
+    {
+      "id": "#minecraft:chest_armor"
+    },
+    {
+      "id": "#minecraft:head_armor"
+    },
+    {
+      "id": "minecraft:elytra"
+    },
+    {
+      "id": "minecraft:shield"
+    },
+    {
+      "id": "#minecraft:swords"
+    },
+    {
+      "id": "#minecraft:axes"
+    },
+    {
+      "id": "#minecraft:pickaxes"
+    },
+    {
+      "id": "#minecraft:shovels"
+    },
+    {
+      "id": "#minecraft:hoes"
+    },
+    {
+      "id": "minecraft:bow"
+    },
+    {
+      "id": "minecraft:crossbow"
+    },
+    {
+      "id": "minecraft:trident"
+    },
+    {
+      "id": "minecraft:flint_and_steel"
+    },
+    {
+      "id": "minecraft:shears"
+    },
+    {
+      "id": "minecraft:brush"
+    },
+    {
+      "id": "minecraft:fishing_rod"
+    },
+    {
+      "id": "minecraft:carrot_on_a_stick"
+    },
+    {
+      "id": "minecraft:warped_fungus_on_a_stick"
+    },
+    {
+      "id": "minecraft:mace"
+    },
+    {
+      "id": "#minecraft:spears"
+    },
+    {
+      "id": "bloxys_bosses:mjolnir_ranged"
+    },
+    {
+      "id": "bloxys_bosses:blazing_entity_ranged_item"
+    }
+  ]
+}

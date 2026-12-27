@@ -1,0 +1,9 @@
+{
+  "parent": "bloxys_bosses:custom/heavenportalblock2",
+  "textures": {
+    "all": "bloxys_bosses:block/heavenportaltx",
+    "particle": "bloxys_bosses:block/heavenportaltx",
+    "4": "bloxys_bosses:block/heavenportalblocktx"
+  },
+  "render_type": "solid"
+}

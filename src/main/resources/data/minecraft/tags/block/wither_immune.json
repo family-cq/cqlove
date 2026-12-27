@@ -1,0 +1,74 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "minecraft:barrier"
+    },
+    {
+      "id": "minecraft:bedrock"
+    },
+    {
+      "id": "minecraft:end_portal"
+    },
+    {
+      "id": "minecraft:end_portal_frame"
+    },
+    {
+      "id": "minecraft:end_gateway"
+    },
+    {
+      "id": "minecraft:command_block"
+    },
+    {
+      "id": "minecraft:repeating_command_block"
+    },
+    {
+      "id": "minecraft:chain_command_block"
+    },
+    {
+      "id": "minecraft:structure_block"
+    },
+    {
+      "id": "minecraft:jigsaw"
+    },
+    {
+      "id": "minecraft:moving_piston"
+    },
+    {
+      "id": "minecraft:light"
+    },
+    {
+      "id": "minecraft:reinforced_deepslate"
+    },
+    {
+      "id": "minecraft:test_block"
+    },
+    {
+      "id": "minecraft:test_instance_block"
+    },
+    {
+      "id": "bloxys_bosses:heaven_bricks"
+    },
+    {
+      "id": "bloxys_bosses:heaven_pillars"
+    },
+    {
+      "id": "bloxys_bosses:blood_heaven_bricks"
+    },
+    {
+      "id": "bloxys_bosses:blood_heaven_pillars"
+    },
+    {
+      "id": "bloxys_bosses:heaven_portal_block"
+    },
+    {
+      "id": "bloxys_bosses:heaven_block_portal"
+    },
+    {
+      "id": "bloxys_bosses:cloud_block"
+    },
+    {
+      "id": "bloxys_bosses:blood_gods_realm_portal"
+    }
+  ]
+}

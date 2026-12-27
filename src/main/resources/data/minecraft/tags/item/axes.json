@@ -1,0 +1,29 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "minecraft:diamond_axe"
+    },
+    {
+      "id": "minecraft:stone_axe"
+    },
+    {
+      "id": "minecraft:golden_axe"
+    },
+    {
+      "id": "minecraft:netherite_axe"
+    },
+    {
+      "id": "minecraft:wooden_axe"
+    },
+    {
+      "id": "minecraft:iron_axe"
+    },
+    {
+      "id": "minecraft:copper_axe"
+    },
+    {
+      "id": "bloxys_bosses:mjolnir"
+    }
+  ]
+}

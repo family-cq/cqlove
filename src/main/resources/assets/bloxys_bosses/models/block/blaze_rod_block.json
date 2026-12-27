@@ -1,0 +1,8 @@
+{
+  "parent": "block/cube_all",
+  "textures": {
+    "all": "bloxys_bosses:block/blazerodblock",
+    "particle": "bloxys_bosses:block/blazerodblock"
+  },
+  "render_type": "solid"
+}

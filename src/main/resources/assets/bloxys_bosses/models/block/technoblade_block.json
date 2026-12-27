@@ -1,0 +1,8 @@
+{
+  "parent": "block/cube_all",
+  "textures": {
+    "all": "bloxys_bosses:block/technobladeblock",
+    "particle": "bloxys_bosses:block/technobladeblock"
+  },
+  "render_type": "solid"
+}

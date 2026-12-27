@@ -1,0 +1,8 @@
+{
+  "parent": "block/cube_all",
+  "textures": {
+    "all": "bloxys_bosses:block/cloudblock",
+    "particle": "bloxys_bosses:block/cloudblock"
+  },
+  "render_type": "translucent"
+}

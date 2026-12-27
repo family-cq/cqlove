@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "bloxys_bosses:block/heaven_block_portal"
+    },
+    "facing=east": {
+      "model": "bloxys_bosses:block/heaven_block_portal",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "bloxys_bosses:block/heaven_block_portal",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "bloxys_bosses:block/heaven_block_portal",
+      "y": 270
+    }
+  }
+}
