@@ -27,7 +27,7 @@ import net.neoforged.api.distmarker.OnlyIn;
 public class BloodGodsRealmPortalBlock extends NetherPortalBlock {
    public BloodGodsRealmPortalBlock() {
       super(
-         Properties.of().noCollision().randomTicks().pushReaction(PushReaction.BLOCK).strength(-1.0F).sound(SoundType.GLASS).lightLevel(s -> 0).noLootTable()
+         Properties.of().setId(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.BLOCK, net.minecraft.resources.Identifier.fromNamespaceAndPath("bloxys_bosses", "blood_gods_realm_portal"))).noCollision().randomTicks().pushReaction(PushReaction.BLOCK).strength(-1.0F).sound(SoundType.GLASS).lightLevel(s -> 0).noLootTable()
       );
    }
 

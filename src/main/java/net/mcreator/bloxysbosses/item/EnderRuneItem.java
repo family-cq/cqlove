@@ -16,7 +16,7 @@ import top.theillusivec4.curios.api.type.capability.ICurioItem;
 
 public class EnderRuneItem extends Item implements ICurioItem {
    public EnderRuneItem() {
-      super(new Properties().stacksTo(1).fireResistant().rarity(Rarity.EPIC));
+      super(new Properties().setId(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.ITEM, net.minecraft.resources.Identifier.fromNamespaceAndPath("bloxys_bosses", "ender_rune"))).stacksTo(1).fireResistant().rarity(Rarity.EPIC));
    }
 
    public boolean isEnderMask(SlotContext slotContext, EnderMan enderMan, ItemStack stack) {

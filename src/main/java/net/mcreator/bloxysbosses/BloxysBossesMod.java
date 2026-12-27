@@ -68,7 +68,7 @@ public class BloxysBossesMod {
 
    @SuppressWarnings({"unchecked", "rawtypes"})
    private static void registerMessage(PayloadRegistrar registrar, Type id, NetworkMessage networkMessage) {
-      registrar.playBidirectional(id, networkMessage.reader(), networkMessage.handler());
+      registrar.playBidirectional(id, networkMessage.reader(), networkMessage.handler(), networkMessage.handler());
    }
 
    public static void queueServerWork(int tick, Runnable action) {

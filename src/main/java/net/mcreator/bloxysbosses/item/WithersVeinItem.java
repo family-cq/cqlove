@@ -14,7 +14,7 @@ import top.theillusivec4.curios.api.type.capability.ICurioItem;
 
 public class WithersVeinItem extends Item implements ICurioItem {
    public WithersVeinItem() {
-      super(new Properties().stacksTo(1).fireResistant().rarity(Rarity.EPIC));
+      super(new Properties().setId(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.ITEM, net.minecraft.resources.Identifier.fromNamespaceAndPath("bloxys_bosses", "withers_vein"))).stacksTo(1).fireResistant().rarity(Rarity.EPIC));
    }
 
    @OnlyIn(Dist.CLIENT)

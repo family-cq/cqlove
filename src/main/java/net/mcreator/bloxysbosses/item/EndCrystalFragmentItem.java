@@ -16,7 +16,7 @@ import top.theillusivec4.curios.api.type.capability.ICurioItem;
 
 public class EndCrystalFragmentItem extends Item implements ICurioItem {
    public EndCrystalFragmentItem() {
-      super(new Properties().stacksTo(1).fireResistant().rarity(Rarity.EPIC));
+      super(new Properties().setId(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.ITEM, net.minecraft.resources.Identifier.fromNamespaceAndPath("bloxys_bosses", "end_crystal_fragment"))).stacksTo(1).fireResistant().rarity(Rarity.EPIC));
    }
 
    @OnlyIn(Dist.CLIENT)

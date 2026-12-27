@@ -15,7 +15,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public class BloodCloudBlockBlock extends Block {
    public BloodCloudBlockBlock() {
       super(
-         Properties.of()
+         Properties.of().setId(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.BLOCK, net.minecraft.resources.Identifier.fromNamespaceAndPath("bloxys_bosses", "blood_cloud_block")))
             .instrument(NoteBlockInstrument.BASEDRUM)
             .sound(SoundType.SOUL_SOIL)
             .strength(-1.0F, 3600000.0F)

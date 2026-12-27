@@ -23,7 +23,7 @@ import net.neoforged.api.distmarker.OnlyIn;
 
 public class MjolnirRangedItem extends Item {
    public MjolnirRangedItem() {
-      super(new Properties().durability(32767).rarity(Rarity.COMMON));
+      super(new Properties().setId(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.ITEM, net.minecraft.resources.Identifier.fromNamespaceAndPath("bloxys_bosses", "mjolnir_ranged"))).durability(32767).rarity(Rarity.COMMON));
    }
 
    public int getUseDuration(ItemStack itemstack, net.minecraft.world.entity.LivingEntity entity) {

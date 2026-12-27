@@ -14,7 +14,7 @@ import net.minecraft.world.level.Level;
 
 public class BloodGodsRealmItem extends Item {
    public BloodGodsRealmItem() {
-      super(new Properties().rarity(Rarity.COMMON).durability(64));
+      super(new Properties().setId(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.ITEM, net.minecraft.resources.Identifier.fromNamespaceAndPath("bloxys_bosses", "blood_gods_realm"))).rarity(Rarity.COMMON).durability(64));
    }
 
    public InteractionResult useOn(UseOnContext context) {

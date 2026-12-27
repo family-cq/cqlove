@@ -15,7 +15,7 @@ import net.neoforged.api.distmarker.OnlyIn;
 
 public class GoldenPorkchopItem extends Item {
    public GoldenPorkchopItem() {
-      super(new Properties().stacksTo(64).rarity(Rarity.UNCOMMON).food(new Builder().nutrition(20).saturationModifier(20.0F).alwaysEdible().build()));
+      super(new Properties().setId(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.ITEM, net.minecraft.resources.Identifier.fromNamespaceAndPath("bloxys_bosses", "golden_porkchop"))).stacksTo(64).rarity(Rarity.UNCOMMON).food(new Builder().nutrition(20).saturationModifier(20.0F).alwaysEdible().build()));
    }
 
    public int getUseDuration(ItemStack itemstack) {

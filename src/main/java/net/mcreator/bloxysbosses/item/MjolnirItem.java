@@ -25,7 +25,7 @@ public class MjolnirItem extends AxeItem {
    );
 
    public MjolnirItem() {
-      super(TOOL_TIER, 10.0F, -3.2F, new Properties().fireResistant());
+      super(TOOL_TIER, 10.0F, -3.2F, new Properties().setId(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.ITEM, net.minecraft.resources.Identifier.fromNamespaceAndPath("bloxys_bosses", "mjolnir"))).fireResistant());
    }
 
    @Override

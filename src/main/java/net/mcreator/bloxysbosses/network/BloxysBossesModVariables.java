@@ -31,7 +31,7 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries.Keys;
 
-@EventBusSubscriber
+@EventBusSubscriber(modid = "bloxys_bosses")
 public class BloxysBossesModVariables {
    public static final DeferredRegister<AttachmentType<?>> ATTACHMENT_TYPES = DeferredRegister.create(Keys.ATTACHMENT_TYPES, "bloxys_bosses");
 
@@ -44,7 +44,7 @@ public class BloxysBossesModVariables {
       );
    }
 
-   @EventBusSubscriber
+   @EventBusSubscriber(modid = "bloxys_bosses")
    public static class EventBusVariableHandlers {
       @SubscribeEvent
       public static void onPlayerLoggedIn(PlayerLoggedInEvent event) {

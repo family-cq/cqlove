@@ -14,7 +14,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerChangedDimen
  * 26.1.2 已删除 {@code DimensionSpecialEffects} / {@code RegisterDimensionSpecialEffectsEvent}，
  * 维度视觉（天空盒、雾色等）改由 dimension_type JSON 的 {@code skybox} 与 {@code attributes} 描述。
  */
-@EventBusSubscriber
+@EventBusSubscriber(modid = "bloxys_bosses")
 public class BloodGodsRealmDimension {
    @SubscribeEvent
    public static void onPlayerChangedDimensionEvent(PlayerChangedDimensionEvent event) {

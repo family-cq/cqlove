@@ -41,7 +41,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.registries.RegisterEvent;
 
-@EventBusSubscriber
+@EventBusSubscriber(modid = "bloxys_bosses")
 public class BloodGodsRealmTeleporter {
    public static final TicketType CUSTOM_PORTAL = new TicketType(300L, 0);
    public static Holder<PoiType> poi = null;
@@ -50,13 +50,20 @@ public class BloodGodsRealmTeleporter {
 
    @SubscribeEvent
    public static void registerPointOfInterest(RegisterEvent event) {
+      if (!Registries.POINT_OF_INTEREST_TYPE.equals(event.getRegistryKey())) {
+         return;
+      }
+      Identifier portalPoiId = Identifier.fromNamespaceAndPath("bloxys_bosses", "blood_gods_realm_portal");
+      if (BuiltInRegistries.POINT_OF_INTEREST_TYPE.containsKey(portalPoiId)) {
+         return;
+      }
       event.register(
          Registries.POINT_OF_INTEREST_TYPE,
          registerHelper -> {
             PoiType poiType = new PoiType(
                ImmutableSet.copyOf(((Block)BloxysBossesModBlocks.BLOOD_GODS_REALM_PORTAL.get()).getStateDefinition().getPossibleStates()), 0, 1
             );
-            registerHelper.register(Identifier.parse("bloxys_bosses:blood_gods_realm_portal"), poiType);
+            registerHelper.register(portalPoiId, poiType);
             poi = BuiltInRegistries.POINT_OF_INTEREST_TYPE.wrapAsHolder(poiType);
          }
       );

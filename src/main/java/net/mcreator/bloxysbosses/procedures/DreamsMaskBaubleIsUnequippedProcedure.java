@@ -11,7 +11,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent.BreakSpeed;
 import top.theillusivec4.curios.api.CuriosApi;
 
-@EventBusSubscriber
+@EventBusSubscriber(modid = "bloxys_bosses")
 public class DreamsMaskBaubleIsUnequippedProcedure {
    @SubscribeEvent
    public static void onBlockBreaking(BreakSpeed event) {

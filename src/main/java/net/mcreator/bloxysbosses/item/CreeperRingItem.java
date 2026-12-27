@@ -14,7 +14,7 @@ import top.theillusivec4.curios.api.type.capability.ICurioItem;
 
 public class CreeperRingItem extends Item implements ICurioItem {
    public CreeperRingItem() {
-      super(new Properties().stacksTo(1).fireResistant().rarity(Rarity.EPIC));
+      super(new Properties().setId(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.ITEM, net.minecraft.resources.Identifier.fromNamespaceAndPath("bloxys_bosses", "creeper_ring"))).stacksTo(1).fireResistant().rarity(Rarity.EPIC));
    }
 
    @OnlyIn(Dist.CLIENT)

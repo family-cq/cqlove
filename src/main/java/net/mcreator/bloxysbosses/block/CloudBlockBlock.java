@@ -15,7 +15,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public class CloudBlockBlock extends Block {
    public CloudBlockBlock() {
       super(
-         Properties.of()
+         Properties.of().setId(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.BLOCK, net.minecraft.resources.Identifier.fromNamespaceAndPath("bloxys_bosses", "cloud_block")))
             .instrument(NoteBlockInstrument.BASEDRUM)
             .sound(SoundType.WOOL)
             .strength(-1.0F, 3600000.0F)

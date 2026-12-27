@@ -20,7 +20,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers;
 
-@EventBusSubscriber(value = Dist.CLIENT)
+@EventBusSubscriber(modid = "bloxys_bosses", value = Dist.CLIENT)
 public class BloxysBossesModEntityRenderers {
    @SubscribeEvent
    public static void registerEntityRenderers(RegisterRenderers event) {

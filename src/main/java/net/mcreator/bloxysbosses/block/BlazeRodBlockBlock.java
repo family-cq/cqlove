@@ -12,7 +12,7 @@ import net.minecraft.world.level.material.MapColor;
 public class BlazeRodBlockBlock extends Block {
    public BlazeRodBlockBlock() {
       super(
-         Properties.of()
+         Properties.of().setId(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.BLOCK, net.minecraft.resources.Identifier.fromNamespaceAndPath("bloxys_bosses", "blaze_rod_block")))
             .instrument(NoteBlockInstrument.BASEDRUM)
             .mapColor(MapColor.TERRACOTTA_ORANGE)
             .sound(SoundType.METAL)

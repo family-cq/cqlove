@@ -14,7 +14,7 @@ import top.theillusivec4.curios.api.type.capability.ICurioItem;
 
 public class CharmOfUndyingItem extends Item implements ICurioItem {
    public CharmOfUndyingItem() {
-      super(new Properties().stacksTo(1).fireResistant().rarity(Rarity.EPIC));
+      super(new Properties().setId(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.ITEM, net.minecraft.resources.Identifier.fromNamespaceAndPath("bloxys_bosses", "charm_of_undying"))).stacksTo(1).fireResistant().rarity(Rarity.EPIC));
    }
 
    @OnlyIn(Dist.CLIENT)

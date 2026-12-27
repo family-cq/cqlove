@@ -24,7 +24,7 @@ import net.neoforged.api.distmarker.OnlyIn;
 
 public class BlazingEntityRangedItemItem extends Item {
    public BlazingEntityRangedItemItem() {
-      super(new Properties().durability(100).rarity(Rarity.COMMON));
+      super(new Properties().setId(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.ITEM, net.minecraft.resources.Identifier.fromNamespaceAndPath("bloxys_bosses", "blazing_entity_ranged_item"))).durability(100).rarity(Rarity.COMMON));
    }
 
    public ItemUseAnimation getUseAnimation(ItemStack itemstack) {

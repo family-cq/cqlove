@@ -8,7 +8,7 @@ import net.minecraft.world.item.Item.Properties;
 
 public class BlazingRodItem extends Item {
    public BlazingRodItem() {
-      super(new Properties().stacksTo(64).fireResistant().rarity(Rarity.RARE));
+      super(new Properties().setId(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.ITEM, net.minecraft.resources.Identifier.fromNamespaceAndPath("bloxys_bosses", "blazing_rod"))).stacksTo(64).fireResistant().rarity(Rarity.RARE));
    }
 
    public ItemUseAnimation getUseAnimation(ItemStack itemstack) {

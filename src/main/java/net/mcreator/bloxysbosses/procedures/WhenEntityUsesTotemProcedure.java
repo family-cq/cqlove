@@ -17,7 +17,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingUseTotemEvent;
 import top.theillusivec4.curios.api.CuriosApi;
 
-@EventBusSubscriber
+@EventBusSubscriber(modid = "bloxys_bosses")
 public class WhenEntityUsesTotemProcedure {
    @SubscribeEvent
    public static void whenEntityUsesTotem(LivingUseTotemEvent event) {

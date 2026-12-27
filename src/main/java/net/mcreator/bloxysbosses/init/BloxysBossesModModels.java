@@ -15,7 +15,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterLayerDefinitions;
 
-@EventBusSubscriber(value = Dist.CLIENT)
+@EventBusSubscriber(modid = "bloxys_bosses", value = Dist.CLIENT)
 public class BloxysBossesModModels {
    @SubscribeEvent
    public static void registerLayerDefinitions(RegisterLayerDefinitions event) {

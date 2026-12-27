@@ -26,7 +26,7 @@ import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
-@EventBusSubscriber
+@EventBusSubscriber(modid = "bloxys_bosses")
 public class BloxysBossesModEntities {
    public static final DeferredRegister<EntityType<?>> REGISTRY = DeferredRegister.create(Registries.ENTITY_TYPE, "bloxys_bosses");
    public static final DeferredHolder<EntityType<?>, EntityType<BlazingEntityEntity>> BLAZING_ENTITY = register(
@@ -151,17 +151,26 @@ public class BloxysBossesModEntities {
 
    @SubscribeEvent
    public static void registerAttributes(EntityAttributeCreationEvent event) {
-      event.put((EntityType)BLAZING_ENTITY.get(), BlazingEntityEntity.createAttributes().build());
-      event.put((EntityType)TRAVELING_ENDERMAN.get(), TravelingEndermanEntity.createAttributes().build());
-      event.put((EntityType)ZOMBIE_KING.get(), ZombieKingEntity.createAttributes().build());
-      event.put((EntityType)TECHNOBLADE.get(), TechnobladeEntity.createAttributes().build());
-      event.put((EntityType)DREAM.get(), DreamEntity.createAttributes().build());
-      event.put((EntityType)CREEPER_KING.get(), CreeperKingEntity.createAttributes().build());
-      event.put((EntityType)GRIAN.get(), GrianEntity.createAttributes().build());
-      event.put((EntityType)PRESTON_PLAYZ.get(), PrestonPlayzEntity.createAttributes().build());
-      event.put((EntityType)PHILZA.get(), PhilzaEntity.createAttributes().build());
-      event.put((EntityType)FIT_MC.get(), FitMCEntity.createAttributes().build());
-      event.put((EntityType)THOR.get(), ThorEntity.createAttributes().build());
-      event.put((EntityType)TECHNOBLADE_GODLIKE.get(), TechnobladeGodlikeEntity.createAttributes().build());
+      putAttributes(event, BLAZING_ENTITY.get(), BlazingEntityEntity.createAttributes());
+      putAttributes(event, TRAVELING_ENDERMAN.get(), TravelingEndermanEntity.createAttributes());
+      putAttributes(event, ZOMBIE_KING.get(), ZombieKingEntity.createAttributes());
+      putAttributes(event, TECHNOBLADE.get(), TechnobladeEntity.createAttributes());
+      putAttributes(event, DREAM.get(), DreamEntity.createAttributes());
+      putAttributes(event, CREEPER_KING.get(), CreeperKingEntity.createAttributes());
+      putAttributes(event, GRIAN.get(), GrianEntity.createAttributes());
+      putAttributes(event, PRESTON_PLAYZ.get(), PrestonPlayzEntity.createAttributes());
+      putAttributes(event, PHILZA.get(), PhilzaEntity.createAttributes());
+      putAttributes(event, FIT_MC.get(), FitMCEntity.createAttributes());
+      putAttributes(event, THOR.get(), ThorEntity.createAttributes());
+      putAttributes(event, TECHNOBLADE_GODLIKE.get(), TechnobladeGodlikeEntity.createAttributes());
+   }
+
+   @SuppressWarnings({"unchecked", "rawtypes"})
+   private static void putAttributes(
+      EntityAttributeCreationEvent event, EntityType<?> type, net.minecraft.world.entity.ai.attributes.AttributeSupplier.Builder builder
+   ) {
+      if (!net.minecraft.world.entity.ai.attributes.DefaultAttributes.hasSupplier(type)) {
+         event.put((EntityType)type, builder.build());
+      }
    }
 }
