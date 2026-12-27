@@ -1,14 +1,16 @@
 {
+  "attributes": {
+    "minecraft:visual/sky_color": "#e0e0e0",
+    "minecraft:visual/fog_color": "#e0e0e0",
+    "minecraft:visual/water_fog_color": "#ffffff"
+  },
   "has_precipitation": true,
   "temperature": 0.5,
   "downfall": 0.5,
   "effects": {
     "foliage_color": -1,
     "grass_color": -1,
-    "sky_color": -2039584,
-    "fog_color": -2039584,
-    "water_color": -1,
-    "water_fog_color": -1
+    "water_color": -1
   },
   "spawners": {
     "monster": [],
@@ -21,7 +23,7 @@
     "misc": []
   },
   "spawn_costs": {},
-  "carvers": {},
+  "carvers": [],
   "features": [
     [],
     [],

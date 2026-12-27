@@ -27,6 +27,11 @@ public class TravelingEndermanRenderer extends BMBaseMobRenderer<TravelingEnderm
          new BMLegacyRenderLayer<TravelingEndermanEntity, BMHierarchicalModel<TravelingEndermanEntity>>(this) {
             final Identifier LAYER_TEXTURE = Identifier.parse("bloxys_bosses:textures/entities/travelingenderman_eyes.png");
 
+            @Override
+            protected net.minecraft.client.renderer.rendertype.RenderType layerRenderType() {
+               return RenderTypes.eyes(this.LAYER_TEXTURE);
+            }
+
             public void render(
                PoseStack poseStack,
                MultiBufferSource bufferSource,

@@ -56,6 +56,10 @@
         },
         "depth": 0,
         "ridges": 0,
+        "preliminary_surface_level": {
+          "type": "minecraft:constant",
+          "argument": 0
+        },
         "initial_density_without_jaggedness": {
           "type": "minecraft:add",
           "argument1": -0.234375,

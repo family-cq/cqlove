@@ -40,6 +40,11 @@ public class GrianRenderer extends BMBaseHumanoidRenderer<GrianEntity> {
          new BMLegacyRenderLayer<GrianEntity, HumanoidModel<BMRenderState<GrianEntity>>>(this) {
             final Identifier LAYER_TEXTURE = Identifier.parse("bloxys_bosses:textures/entities/cobble.png");
 
+            @Override
+            protected net.minecraft.client.renderer.rendertype.RenderType layerRenderType() {
+               return RenderTypes.entityCutout(this.LAYER_TEXTURE);
+            }
+
             public void render(
                PoseStack poseStack,
                MultiBufferSource bufferSource,
@@ -69,6 +74,11 @@ public class GrianRenderer extends BMBaseHumanoidRenderer<GrianEntity> {
       this.addLayer(
          new BMLegacyRenderLayer<GrianEntity, HumanoidModel<BMRenderState<GrianEntity>>>(this) {
             final Identifier LAYER_TEXTURE = Identifier.parse("bloxys_bosses:textures/entities/cobble.png");
+
+            @Override
+            protected net.minecraft.client.renderer.rendertype.RenderType layerRenderType() {
+               return RenderTypes.entityCutout(this.LAYER_TEXTURE);
+            }
 
             public void render(
                PoseStack poseStack,

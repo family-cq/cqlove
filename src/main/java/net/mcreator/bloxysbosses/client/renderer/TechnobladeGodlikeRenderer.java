@@ -31,6 +31,11 @@ public class TechnobladeGodlikeRenderer extends BMBaseHumanoidRenderer<Technobla
          new BMLegacyRenderLayer<TechnobladeGodlikeEntity, HumanoidModel<BMRenderState<TechnobladeGodlikeEntity>>>(this) {
             final Identifier LAYER_TEXTURE = Identifier.parse("bloxys_bosses:textures/entities/2vtechnogod_e.png");
 
+            @Override
+            protected net.minecraft.client.renderer.rendertype.RenderType layerRenderType() {
+               return RenderTypes.eyes(this.LAYER_TEXTURE);
+            }
+
             public void render(
                PoseStack poseStack,
                MultiBufferSource bufferSource,
