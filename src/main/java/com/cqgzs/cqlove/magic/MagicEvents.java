@@ -54,6 +54,8 @@ public final class MagicEvents {
         if (event.getEntity() instanceof ServerPlayer player) {
             MagicAttributes.apply(player);
             MagicSync.sync(player);
+            // 精灵种子槽：按已觉醒系列数同步槽位数量（0~4）
+            MagicSeedSlots.sync(player);
             // 进入/重生先清一次圆环，避免上个会话残留的状态被客户端继续画
             MagicCastRingSync.clear(player);
             MagicCircleSync.clear(player);
@@ -125,6 +127,10 @@ public final class MagicEvents {
             PlayerMagicData data = MagicData.get(player);
             // 云冰晶界：记录服务端时间，供"所有技能冷却 -50%"按剩余时长压缩
             data.noteGameTime(player.level().getGameTime());
+            // 精灵种子槽：每 10 tick 对齐一次数量（重登/重生/数据包重载后补齐丢失的临时修饰符）
+            if (player.tickCount % 10 == 0) {
+                MagicSeedSlots.sync(player);
+            }
             if (data.tickManaRegen()) {
                 MagicSync.sync(player);
             }
@@ -162,6 +168,7 @@ public final class MagicEvents {
             SoundMagic.removePlayer(player);
             CurseMagic.removePlayer(player);
             PlantMagic.removePlayer(player);
+            ThunderMagic.removePlayer(player);
         }
     }
 
@@ -178,6 +185,7 @@ public final class MagicEvents {
         UndeadMagic.clearAll();
         SummonMagic.clearAll();
         SpaceMagic.clearAll();
+        ThunderMagic.clearAll();
         // 元素附着 / 反应盾：同一个 JVM 重开集成服务器时不能带着上一局的实体引用
         ElementAttachment.clearAll();
         // 暮色森林怪物：清掉米诺陶毒伤状态
@@ -217,6 +225,7 @@ public final class MagicEvents {
             SoundMagic.removePlayer(player);
             CurseMagic.removePlayer(player);
             PlantMagic.removePlayer(player);
+            ThunderMagic.removePlayer(player);
         }
     }
 
@@ -269,6 +278,10 @@ public final class MagicEvents {
         // 召唤系：召唤物打主人 / PVP 关闭时打玩家 / 同门召唤物互殴一律吞掉
         if (SummonMagic.onIncomingDamage(event)) {
             return;
+        }
+        // 精灵种子：召唤物本体伤害按主人对应系列种子倍率放大（元素魔法在结算时已乘过，不重复）
+        if (!isMagicSource(event.getSource())) {
+            MagicSeedBonus.applySummonDamage(event);
         }
         // 暮色森林怪物防御：元素免疫（取消）/ 元素弱点（×2）/ 矿工巨人物理抗性双倍
         if (TwilightBossMagic.onIncomingDamage(event)) {
@@ -468,6 +481,8 @@ public final class MagicEvents {
         if (event.getEntity() instanceof ServerPlayer player) {
             MagicAttributes.apply(player);
             MagicSync.sync(player);
+            // 重生后 Curios 重新加载饰品栏，补一次精灵种子槽数量
+            MagicSeedSlots.sync(player);
             // 进入/重生先清一次圆环，避免上个会话残留的状态被客户端继续画
             MagicCastRingSync.clear(player);
             MagicCircleSync.clear(player);
@@ -494,6 +509,7 @@ public final class MagicEvents {
             SoundMagic.tickWorld();
             CurseMagic.tickWorld();
             PlantMagic.tickWorld();
+            ThunderMagic.tickWorld();
             UndeadMagic.tickWorld();
             SummonMagic.tickWorld();
             SpaceMagic.tickWorld();

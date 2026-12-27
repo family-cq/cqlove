@@ -360,7 +360,7 @@ public final class UndeadMagic {
         }
         level.addFreshEntity(mob);
         // 全模组统一召唤物登记表：区分不同玩家归属，PVP 关闭时受保护
-        SummonRegistry.register(mob, owner);
+        SummonRegistry.register(mob, owner, MagicElement.UNDEAD);
 
         FxBillboard visual = null;
         if (kind == Kind.GHOST) {
@@ -897,10 +897,12 @@ public final class UndeadMagic {
         if (!(victim.level() instanceof ServerLevel level)) {
             return;
         }
+        // 无体之灵附魔属于玩家亡灵系魔法伤害：最终伤害再乘亡灵系精灵种子倍率
+        double wraithDamage = WRAITH_MELEE * MagicSeedBonus.multiplier(attacker, MagicElement.UNDEAD);
         victim.hurtServer(level, MagicDamageTypes.source(level, MagicElement.UNDEAD, attacker),
-                (float) WRAITH_MELEE);
+                (float) wraithDamage);
         DamageNumbers.spawn(level, victim.position().add(0.0D, victim.getBbHeight() + 0.25D, 0.0D),
-                WRAITH_MELEE, MagicElement.UNDEAD.color());
+                wraithDamage, MagicElement.UNDEAD.color());
     }
 
     // ==================================================================
@@ -1048,7 +1050,7 @@ public final class UndeadMagic {
         if (mob == null) {
             return;
         }
-        SummonRegistry.register(mob, owner);
+        SummonRegistry.register(mob, owner, MagicElement.UNDEAD);
         SERVANTS.add(new Servant(level, owner, mob, Kind.ARMY, "undead_3_1",
                 cataclysm.cooldownSeconds, expireTick, CATACLYSM_EXPLOSION, 4.0D, null));
     }

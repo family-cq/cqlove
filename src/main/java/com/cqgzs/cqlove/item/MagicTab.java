@@ -44,11 +44,28 @@ public final class MagicTab {
                     })
                     .build());
 
+    /**
+     * 魔法种子专属 Tab：18 个魔法系 × 9 个种子品级（共 162 个物品）。
+     * 图标用 5 号黄色（光系）灵种贴图，标签名「魔法种子」。
+     */
+    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> MAGIC_SEEDS = TABS.register("magic_seeds",
+            () -> CreativeModeTab.builder()
+                    .title(Component.translatable("itemGroup.cqlove.magic_seeds"))
+                    .icon(() -> new ItemStack(MagicSeeds.tabIcon().get()))
+                    .displayItems((parameters, output) -> {
+                        for (var seed : MagicSeeds.all()) {
+                            output.accept(seed.get());
+                        }
+                    })
+                    .build());
+
     private MagicTab() {
     }
 
     /** 主类构造时调用 */
     public static void register(IEventBus modEventBus) {
+        // 先把 18×9=162 个魔法种子登记进 MagicItems.ITEMS，再挂 Tab 注册事件
+        MagicSeeds.bootstrap();
         TABS.register(modEventBus);
     }
 }

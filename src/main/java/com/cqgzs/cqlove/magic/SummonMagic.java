@@ -179,7 +179,7 @@ public final class SummonMagic {
             return;
         }
         inheritHalf(mob, player);
-        SummonRegistry.register(mob, player);
+        SummonRegistry.register(mob, player, MagicElement.SUMMON);
         MINIONS.add(new Minion(level, player, mob, Kind.SPACE, skillId,
                 ctx.skill().cooldownSeconds(MagicData.get(player).rank()), 0L, null));
 
@@ -237,7 +237,7 @@ public final class SummonMagic {
         mob.setCustomName(Component.literal("契约·" + mob.getName().getString())
                 .withStyle(ChatFormatting.LIGHT_PURPLE));
         applyContractBonus(mob, player);
-        SummonRegistry.register(mob, player);
+        SummonRegistry.register(mob, player, MagicElement.SUMMON);
         Minion minion = new Minion(level, player, mob, Kind.CONTRACT, skillId,
                 ctx.skill().cooldownSeconds(MagicData.get(player).rank()), 0L, null);
         MINIONS.add(minion);
@@ -361,7 +361,7 @@ public final class SummonMagic {
             return;
         }
         // 先登记（内部会生成统一 10 项属性的基准值），再叠加 ×2 与玩家一半
-        SummonRegistry.register(boss, player);
+        SummonRegistry.register(boss, player, MagicElement.SUMMON);
         applyAncientBonus(boss, player);
         Minion minion = new Minion(level, player, boss, Kind.ANCIENT, "summon_3_1",
                 ctx.skill().cooldownSeconds(MagicData.get(player).rank()), 0L, gate);
@@ -630,7 +630,7 @@ public final class SummonMagic {
             return;
         }
         applyGateBonus(mob, gate.owner, GATE_BUFF, 0.0D);
-        SummonRegistry.register(mob, gate.owner);
+        SummonRegistry.register(mob, gate.owner, MagicElement.SUMMON);
         Minion minion = new Minion(gate.level, gate.owner, mob, Kind.GATE, "summon_2_1", 0, 0L, gate);
         gate.members.add(minion);
         MINIONS.add(minion);

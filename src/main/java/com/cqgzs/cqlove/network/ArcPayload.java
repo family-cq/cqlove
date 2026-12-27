@@ -18,6 +18,10 @@ import net.minecraft.resources.Identifier;
  *
  * <p>{@code seed} 决定这一条雷的形状：同一个 seed 重新生成得到同一条折线，
  * 客户端抖动时递增 seed 就能让电弧「跳」，但不会跳得太乱。</p>
+ *
+ * <p><b>跟随实体</b>：{@code followEntityId == 0} 时 {@code (x0,y0,z0)/(x1,y1,z1)} 是世界绝对坐标；
+ * 非 0 时这两个点是相对该实体脚底坐标的<b>偏移量</b>，客户端渲染时实时用实体插值位置加上偏移，
+ * 因此电弧可以牢牢钉在移动中的玩家/生物身上（例如寂雷死光的高速跟随雷环），不会因速度过快而被甩掉。</p>
  */
 public record ArcPayload(
         int id,
@@ -26,7 +30,8 @@ public record ArcPayload(
         float thickness,
         int branches,
         int lifeTicks,
-        long seed) implements CustomPacketPayload {
+        long seed,
+        int followEntityId) implements CustomPacketPayload {
 
     /** 需要广播的距离（格）：超过这个距离的玩家看不到这条雷，不必发包 */
     public static final double VIEW_RANGE = 128.0D;
@@ -54,6 +59,7 @@ public record ArcPayload(
         buf.writeVarInt(payload.branches);
         buf.writeVarInt(payload.lifeTicks);
         buf.writeLong(payload.seed);
+        buf.writeVarInt(payload.followEntityId);
     }
 
     private static ArcPayload decode(RegistryFriendlyByteBuf buf) {
@@ -64,6 +70,7 @@ public record ArcPayload(
                 buf.readFloat(),
                 buf.readVarInt(),
                 buf.readVarInt(),
-                buf.readLong());
+                buf.readLong(),
+                buf.readVarInt());
     }
 }

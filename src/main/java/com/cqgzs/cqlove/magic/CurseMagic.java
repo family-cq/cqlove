@@ -509,7 +509,9 @@ public final class CurseMagic {
                     } else if (now >= pact.nextAttackTick) {
                         // 协同攻击（走 PVP 判定）
                         if (com.cqgzs.cqlove.lan.PvpApi.canHurt(owner, target)) {
-                            spirit.hurtServer(level, level.damageSources().mobAttack(spirit), (float) SPIRIT_ATTACK);
+                            // 契约灵体属于诅咒系召唤物：按主人佩戴的诅咒系精灵种子倍率放大
+                            double spiritDamage = SPIRIT_ATTACK * MagicSeedBonus.multiplier(owner, MagicElement.CURSE);
+                            spirit.hurtServer(level, level.damageSources().mobAttack(spirit), (float) spiritDamage);
                             spirit.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
                         }
                         pact.nextAttackTick = now + ALLY_ATTACK_COOLDOWN;

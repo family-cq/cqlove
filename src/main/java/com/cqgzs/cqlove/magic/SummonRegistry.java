@@ -38,7 +38,7 @@ import com.cqgzs.cqlove.lan.PvpApi;
  */
 public final class SummonRegistry {
 
-    private record Registration(Entity entity, UUID ownerId) {
+    private record Registration(Entity entity, UUID ownerId, @Nullable MagicElement element) {
     }
 
     /** 实体 UUID -> 登记信息 */
@@ -53,15 +53,31 @@ public final class SummonRegistry {
 
     /** 登记一只召唤物（重复登记会覆盖归属），同时生成它的统一 10 项属性 */
     public static void register(Entity entity, ServerPlayer owner) {
+        register(entity, owner, null);
+    }
+
+    /**
+     * 登记一只召唤物并记录它所属的魔法系（召唤系 / 亡灵系），用于精灵种子按系加成。
+     */
+    public static void register(Entity entity, ServerPlayer owner, @Nullable MagicElement element) {
         if (entity == null || owner == null) {
             return;
         }
-        REGISTRY.put(entity.getUUID(), new Registration(entity, owner.getUUID()));
+        REGISTRY.put(entity.getUUID(), new Registration(entity, owner.getUUID(), element));
         // 统一属性 API：魔力=攻击力、暴击 5/100、魔暴 5/100、元素精通 100，
         // 原版速度/跳跃/力量/血量保持生物自身默认（只做快照，不改数值）。
         if (entity instanceof LivingEntity living) {
             SummonStats.generate(living);
         }
+    }
+
+    /** 召唤物所属魔法系；非召唤物或登记时未指定返回 null */
+    public static @Nullable MagicElement elementOf(@Nullable Entity entity) {
+        if (entity == null) {
+            return null;
+        }
+        Registration registration = REGISTRY.get(entity.getUUID());
+        return registration == null ? null : registration.element();
     }
 
     /** 注销一只召唤物（收回 / 死亡 / 清场时调用） */

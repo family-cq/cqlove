@@ -115,6 +115,15 @@ config="${mod_id}.mixins.json"
     ordering="AFTER"
     side="BOTH"
 
+# Always Eat（always_eat，外部前置 mod）：作为外部前置加载，不内嵌其代码
+# 功能：饱食度满后仍可继续吃带 FOOD 组件的食物（可通过 always_eat:blacklist 物品标签排除）
+[[dependencies.${mod_id}]]
+    modId="always_eat"
+    type="required"
+    versionRange="[2.1.1,)"
+    ordering="AFTER"
+    side="BOTH"
+
 # LambDynamicLights 可选集成：7 把法杖手持时发光（YumiMC entrypoint 机制）
 [[modproperties.${mod_id}."yumi:entrypoints"."lambdynlights:initializer"]]
     value="com.cqgzs.cqlove.compat.LambDynamicLightsCompat"

@@ -178,6 +178,8 @@ public final class SummonStats {
         double critDmg = s.magicCritDamage() / 100.0D;
         boolean crit = attacker.getRandom().nextDouble() < chance;
         double finalDamage = crit ? base * (1.0D + critDmg) : base;
+        // 精灵种子：召唤物的魔法伤害同样乘主人对应系列种子倍率
+        finalDamage *= MagicSeedBonus.multiplier(owner, element);
         net.minecraft.server.level.ServerLevel level = (net.minecraft.server.level.ServerLevel) attacker.level();
         return target.hurtServer(level, MagicDamageTypes.source(level, element, owner), (float) finalDamage);
     }

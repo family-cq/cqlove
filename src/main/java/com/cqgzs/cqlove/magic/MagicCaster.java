@@ -189,6 +189,8 @@ public final class MagicCaster {
             return "觉醒失败";
         }
         MagicSync.sync(player);
+        // 觉醒后立刻多给一个精灵种子槽
+        MagicSeedSlots.sync(player);
         // 顺便把 PVP API 说明印一下，避免玩家以为技能对玩家没伤害是 bug
         if (!PvpApi.isPvpAllowed()) {
             NoticeApi.send(player, Component.literal("提示: 当前 PVP 关闭, 技能对玩家不造成伤害")

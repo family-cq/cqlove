@@ -82,6 +82,9 @@ public final class MagicDamage {
         boolean crit = caster.getRandom().nextDouble() < critChance;
         double finalDamage = crit ? base * (1.0D + critDamage) : base;
 
+        // 精灵种子：对应系列魔法最终伤害 × 种子倍率（在现有公式算出最终伤害之后再乘；同系多颗取最高）
+        finalDamage *= MagicSeedBonus.multiplier(caster, element);
+
         ServerLevel level = (ServerLevel) caster.level();
         boolean hurt = target.hurtServer(level, MagicDamageTypes.source(level, element, caster), (float) finalDamage);
         if (hurt) {

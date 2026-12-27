@@ -5,6 +5,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.PacketDistributor;
 
@@ -46,8 +47,27 @@ public final class ArcFx {
                 from.x, from.y, from.z,
                 to.x, to.y, to.z,
                 thickness, branches, lifeTicks,
-                level.getRandom().nextLong());
+                level.getRandom().nextLong(), 0);
         broadcast(level, payload, from.add(to).scale(0.5D));
+    }
+
+    /**
+     * 跟随实体的电弧：{@code fromOffset/toOffset} 相对 {@code anchor} 脚底坐标。
+     * 客户端每帧用实体的插值位置加上偏移来画，所以无论玩家跑得多快（风之翼、骑乘、弹射等）
+     * 这条雷都会牢牢贴在实体身上，不会被甩在身后。
+     */
+    public static void boltFollowing(ServerLevel level, Entity anchor, Vec3 fromOffset, Vec3 toOffset,
+                                     float thickness, int branches, int lifeTicks) {
+        if (fromOffset.distanceToSqr(toOffset) < 1.0E-4D) {
+            return;
+        }
+        ArcPayload payload = new ArcPayload(
+                NEXT_ID.getAndIncrement(),
+                fromOffset.x, fromOffset.y, fromOffset.z,
+                toOffset.x, toOffset.y, toOffset.z,
+                thickness, branches, lifeTicks,
+                level.getRandom().nextLong(), anchor.getId());
+        broadcast(level, payload, anchor.position().add(fromOffset).add(toOffset).scale(0.5D));
     }
 
     /**

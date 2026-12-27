@@ -14,9 +14,11 @@ import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.vertex.VertexFormat;
 
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
 
@@ -156,7 +158,8 @@ public final class ClientArcs {
         }
         spawn(new Vec3(payload.x0(), payload.y0(), payload.z0()),
                 new Vec3(payload.x1(), payload.y1(), payload.z1()),
-                payload.thickness(), payload.branches(), payload.lifeTicks(), payload.seed());
+                payload.thickness(), payload.branches(), payload.lifeTicks(), payload.seed(),
+                payload.followEntityId());
     }
 
     /**
@@ -164,16 +167,40 @@ public final class ClientArcs {
      * 立刻生成一次几何，不等下一 tick，避免「雷已经劈完了才出现」。
      */
     public static void spawn(Vec3 from, Vec3 to, float thickness, int branches, int lifeTicks, long seed) {
+        spawn(from, to, thickness, branches, lifeTicks, seed, 0);
+    }
+
+    /**
+     * @param followEntityId 0 表示 {@code from/to} 是世界绝对坐标；非 0 时表示 {@code from/to}
+     *                       是相对该实体脚底坐标的偏移量，渲染时每帧用实体插值位置重新定位。
+     */
+    public static void spawn(Vec3 from, Vec3 to, float thickness, int branches, int lifeTicks, long seed,
+                             int followEntityId) {
         if (from.distanceToSqr(to) < 1.0E-4D) {
             return;
         }
-        Bolt bolt = new Bolt(from, to, thickness, branches, lifeTicks, seed);
+        Bolt bolt = new Bolt(from, to, thickness, branches, lifeTicks, seed, followEntityId);
         bolt.rebuild();
         BOLTS.add(bolt);
         halo(bolt);
         while (BOLTS.size() > MAX_BOLTS) {
             BOLTS.remove(0);
         }
+    }
+
+    /**
+     * 跟随电弧的锚点：取实体当前帧的插值位置（脚底坐标）。
+     * 用插值而不是 tick 末尾的静态坐标，快速移动时雷环与玩家画面位置严格对齐，不会滞后一帧。
+     */
+    private static Vec3 resolveAnchor(int entityId, float partialTick, Vec3 fallback) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level != null) {
+            Entity entity = mc.level.getEntity(entityId);
+            if (entity != null) {
+                return entity.getPosition(partialTick);
+            }
+        }
+        return fallback;
     }
 
     /**
@@ -188,9 +215,10 @@ public final class ClientArcs {
             return;
         }
         float[] s = bolt.segs;
+        Vec3 origin = bolt.worldOrigin(1.0F);
         for (int i = 0; i + 6 < s.length; i += 21) {
             level.addParticle(net.minecraft.core.particles.ParticleTypes.ELECTRIC_SPARK,
-                    bolt.from.x + s[i], bolt.from.y + s[i + 1], bolt.from.z + s[i + 2],
+                    origin.x + s[i], origin.y + s[i + 1], origin.z + s[i + 2],
                     0.0D, 0.0D, 0.0D);
         }
     }
@@ -288,12 +316,13 @@ public final class ClientArcs {
                     String.format("%.2f", Math.sqrt(first.from.distanceToSqr(cam))),
                     first.segs.length / 7);
         }
+        float partialTick = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
         event.getSubmitNodeCollector().submitCustomGeometry(event.getPoseStack(), arcType(),
                 (pose, buffer) -> {
                     Matrix4fc matrix = pose.pose();
                     int drawn = 0;
                     for (Bolt bolt : bolts) {
-                        drawn += drawBolt(matrix, buffer, bolt, cam);
+                        drawn += drawBolt(matrix, buffer, bolt, cam, partialTick);
                     }
                     // 真正执行到这一步才说明「提交的几何被渲染器拿去画了」，只打一次
                     if (!loggedDraw) {
@@ -305,7 +334,7 @@ public final class ClientArcs {
     }
 
     /** 画一条雷，返回实际画出的段数（仅用于调试日志） */
-    private static int drawBolt(Matrix4fc matrix, VertexConsumer buffer, Bolt bolt, Vec3 cam) {
+    private static int drawBolt(Matrix4fc matrix, VertexConsumer buffer, Bolt bolt, Vec3 cam, float partialTick) {
         float[] segments = bolt.segs;
         if (segments.length == 0) {
             return 0;
@@ -315,9 +344,11 @@ public final class ClientArcs {
             return 0;
         }
         // 原点相对相机：poseStack 是相机空间，顶点直接按「世界坐标 - 相机坐标」输出
-        float ox = (float) (bolt.from.x - cam.x);
-        float oy = (float) (bolt.from.y - cam.y);
-        float oz = (float) (bolt.from.z - cam.z);
+        // 跟随模式：from 存的是相对实体脚底的偏移，这里每帧叠加实体插值位置
+        Vec3 origin = bolt.worldOrigin(partialTick);
+        float ox = (float) (origin.x - cam.x);
+        float oy = (float) (origin.y - cam.y);
+        float oz = (float) (origin.z - cam.z);
         float dist = (float) Math.sqrt(ox * ox + oy * oy + oz * oz);
         float distScale = Math.min(DIST_MAX, Math.max(1.0F, dist / DIST_REF));
         float core = Math.max(bolt.thickness, MIN_CORE);
@@ -442,11 +473,15 @@ public final class ClientArcs {
         private final int branches;
         private final int life;
         private final long seed;
+        /** 0 = 静态世界坐标；非 0 = 跟随该实体，from/to 为相对实体脚底的偏移 */
+        private final int followEntityId;
+        /** 实体暂时取不到时的兜底锚点（生成时实体所在位置） */
+        private final Vec3 anchorFallback;
         private int age;
         /** 每段 7 个 float：起点 xyz、终点 xyz、宽度倍率；坐标相对 {@link #from} */
         private float[] segs = NO_SEGMENTS;
 
-        private Bolt(Vec3 from, Vec3 to, float thickness, int branches, int life, long seed) {
+        private Bolt(Vec3 from, Vec3 to, float thickness, int branches, int life, long seed, int followEntityId) {
             this.from = from;
             this.to = to;
             this.thickness = Math.max(0.008F, thickness);
@@ -454,6 +489,18 @@ public final class ClientArcs {
             this.branches = Math.max(0, branches) / 2;
             this.life = Math.max(2, life);
             this.seed = seed;
+            this.followEntityId = followEntityId;
+            Vec3 initial = followEntityId == 0 ? null : resolveAnchor(followEntityId, 1.0F, null);
+            this.anchorFallback = initial == null ? Vec3.ZERO : initial;
+        }
+
+        /** 这一帧电弧起点的世界坐标（跟随模式会叠加实体插值位置） */
+        private Vec3 worldOrigin(float partialTick) {
+            if (this.followEntityId == 0) {
+                return this.from;
+            }
+            Vec3 anchor = resolveAnchor(this.followEntityId, partialTick, this.anchorFallback);
+            return anchor.add(this.from);
         }
 
         /**
