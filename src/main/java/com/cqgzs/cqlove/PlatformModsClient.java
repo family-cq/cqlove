@@ -38,6 +38,9 @@ public class PlatformModsClient {
             com.cqgzs.cqlove.client.ClientWingsLayer.clear();
             // 龙卷风特效（风系/水系）：退出世界清空
             com.cqgzs.cqlove.client.ClientTornadoLayer.clear();
+            // 精灵模型资源缓存
+            com.cqgzs.cqlove.client.ElfAssets.clear();
+            com.cqgzs.cqlove.client.ClientElves.clear();
         });
         // 电弧：每 tick 推进寿命 + 每 2 tick 重新抖一次形状（纯客户端列表，不建实体）
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.ClientTickEvent.Post e) ->
@@ -76,6 +79,11 @@ public class PlatformModsClient {
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.ClientTickEvent.Post e) ->
                 com.cqgzs.cqlove.client.ClientTornadoLayer.tick());
         NeoForge.EVENT_BUS.addListener(com.cqgzs.cqlove.client.ClientTornadoLayer::render);
+        // 精灵生物（小精灵/地狱精灵/末地精灵）：关卡提交阶段直接提交自建骨骼模型几何
+        // 精灵动画相位：每 tick 按真实位移推进走路、按攻击事件倒计时攻击
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.ClientTickEvent.Post e) ->
+                com.cqgzs.cqlove.client.ClientElves.tick());
+        NeoForge.EVENT_BUS.addListener(com.cqgzs.cqlove.client.ClientElves::render);
         // 魔法世界：每 tick 处理 Z/X/C/V 技能按键与冷却倒计时
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.ClientTickEvent.Post e) ->
                 com.cqgzs.cqlove.client.MagicKeybinds.onClientTick());

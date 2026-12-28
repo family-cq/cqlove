@@ -53,6 +53,7 @@
   "death.attack.cqlove.magic_undead": "%1$s was taken by undead magic",
   "death.attack.cqlove.magic_curse": "%1$s was cursed to death",
   "config.jade.plugin_cqlove.entity_elements": "Magic Entity Attached Elements",
+  "config.jade.plugin_cqlove.entity_elf_element": "Magic Entity Element",
   "attribute.cqlove.magic_resistance": "Magic Resistance",
   "message.cqlove.food_mana_bonus": "Dietary variety bonus: max mana permanently +%s",
   "item.cqlove.thunder_small_spirit_seed": "Thunder Small Spirit Seed",
@@ -221,5 +222,17 @@
   "curios.identifier.seed": "Spirit Seed Slot",
   "curios.modifiers.seed": "When wearing a spirit seed:",
   "tooltip.cqlove.seed.bonus": "%1$s magic final damage x%2$s",
-  "tooltip.cqlove.seed.only_awakened": "Only fits the Spirit Seed Slot after awakening %1$s"
+  "tooltip.cqlove.seed.only_awakened": "Only fits the Spirit Seed Slot after awakening %1$s",
+  "entity.cqlove.elf": "Elf",
+  "entity.cqlove.hell_elf": "Nether Elf",
+  "entity.cqlove.end_elf": "End Elf",
+  "item.cqlove.elf_t0_spawn_egg": "Elf Spawn Egg (Small Spirit)",
+  "item.cqlove.elf_t1_spawn_egg": "Elf Spawn Egg (Great Spirit)",
+  "item.cqlove.elf_t2_spawn_egg": "Elf Spawn Egg (Perfect Spirit)",
+  "item.cqlove.hell_elf_t0_spawn_egg": "Nether Elf Spawn Egg (Small Soul)",
+  "item.cqlove.hell_elf_t1_spawn_egg": "Nether Elf Spawn Egg (Great Soul)",
+  "item.cqlove.hell_elf_t2_spawn_egg": "Nether Elf Spawn Egg (Perfect Soul)",
+  "item.cqlove.end_elf_t0_spawn_egg": "End Elf Spawn Egg (Small Heaven)",
+  "item.cqlove.end_elf_t1_spawn_egg": "End Elf Spawn Egg (Great Heaven)",
+  "item.cqlove.end_elf_t2_spawn_egg": "End Elf Spawn Egg (Perfect Heaven)"
 }

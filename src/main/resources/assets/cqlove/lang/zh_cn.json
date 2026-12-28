@@ -53,6 +53,7 @@
   "death.attack.cqlove.magic_undead": "%1$s 被亡灵系魔法带走了",
   "death.attack.cqlove.magic_curse": "%1$s 被诅咒系魔法咒杀了",
   "config.jade.plugin_cqlove.entity_elements": "魔法生物附着元素",
+  "config.jade.plugin_cqlove.entity_elf_element": "魔法生物魔法系列",
   "attribute.cqlove.magic_resistance": "魔法抗性",
   "message.cqlove.food_mana_bonus": "饮食多样性奖励：蓝量上限永久 +%s",
   "item.cqlove.thunder_small_spirit_seed": "雷系小灵种",
@@ -221,5 +222,17 @@
   "curios.identifier.seed": "精灵种子槽",
   "curios.modifiers.seed": "佩戴精灵种子时：",
   "tooltip.cqlove.seed.bonus": "%1$s系魔法最终伤害 ×%2$s",
-  "tooltip.cqlove.seed.only_awakened": "仅可放入精灵种子槽，且需已觉醒%1$s系"
+  "tooltip.cqlove.seed.only_awakened": "仅可放入精灵种子槽，且需已觉醒%1$s系",
+  "entity.cqlove.elf": "小精灵",
+  "entity.cqlove.hell_elf": "地狱精灵",
+  "entity.cqlove.end_elf": "末地精灵",
+  "item.cqlove.elf_t0_spawn_egg": "小精灵刷怪蛋（小灵种）",
+  "item.cqlove.elf_t1_spawn_egg": "小精灵刷怪蛋（大灵种）",
+  "item.cqlove.elf_t2_spawn_egg": "小精灵刷怪蛋（圆满灵种）",
+  "item.cqlove.hell_elf_t0_spawn_egg": "地狱精灵刷怪蛋（小魂种）",
+  "item.cqlove.hell_elf_t1_spawn_egg": "地狱精灵刷怪蛋（大魂种）",
+  "item.cqlove.hell_elf_t2_spawn_egg": "地狱精灵刷怪蛋（圆满魂种）",
+  "item.cqlove.end_elf_t0_spawn_egg": "末地精灵刷怪蛋（小天种）",
+  "item.cqlove.end_elf_t1_spawn_egg": "末地精灵刷怪蛋（大天种）",
+  "item.cqlove.end_elf_t2_spawn_egg": "末地精灵刷怪蛋（圆满天种）"
 }

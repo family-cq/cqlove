@@ -8,6 +8,7 @@ import net.minecraft.world.entity.Entity;
 
 import com.cqgzs.cqlove.PlatformMods;
 import com.cqgzs.cqlove.client.ElementClientState;
+import com.cqgzs.cqlove.entity.ElfEntity;
 import com.cqgzs.cqlove.magic.MagicElement;
 
 import snownee.jade.api.EntityAccessor;
@@ -45,6 +46,43 @@ public final class ElementJadePlugin implements IWailaPlugin {
         // registerEntityComponent 内部会自动 tryAddConfig(provider)（用 getUid() 作 key，
         // 默认值取 enabledByDefault()）；不要再手动 addConfig，否则 Duplicate config key 崩溃。
         registration.registerEntityComponent(new Provider(), Entity.class);
+        registration.registerEntityComponent(new ElfElementProvider(), Entity.class);
+    }
+
+    /** 精灵魔法系列行 provider：显示该精灵携带的魔法系列（DATA_ELEMENT 已同步到客户端） */
+    public static final class ElfElementProvider implements IEntityComponentProvider {
+
+        private static final Identifier ELF_UID =
+                Identifier.fromNamespaceAndPath(PlatformMods.MODID, "entity_elf_element");
+
+        @Override
+        public Identifier getUid() {
+            return ELF_UID;
+        }
+
+        @Override
+        public int getDefaultPriority() {
+            return TooltipPosition.TAIL;
+        }
+
+        @Override
+        public boolean enabledByDefault() {
+            return true;
+        }
+
+        @Override
+        public void appendTooltip(ITooltip tooltip, EntityAccessor accessor, IPluginConfig config) {
+            if (!config.get(ELF_UID)) {
+                return;
+            }
+            Entity entity = accessor.getEntity();
+            if (!(entity instanceof ElfEntity elf)) {
+                return;
+            }
+            MagicElement element = elf.getElement();
+            tooltip.add(Component.literal("魔法系列: " + element.display())
+                    .withStyle(style -> style.withColor(element.color() & 0xFFFFFF)));
+        }
     }
 
     /** 附着元素行 provider */

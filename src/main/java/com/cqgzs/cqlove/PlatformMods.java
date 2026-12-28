@@ -41,6 +41,10 @@ public class PlatformMods {
         // 魔法世界：四本书 + 专属创造模式 Tab（书和其他物品都放这里，不再占用原版"原材料"页）
         com.cqgzs.cqlove.item.MagicItems.register(modEventBus);
         com.cqgzs.cqlove.item.MagicTab.register(modEventBus);
+        // 精灵生物：小精灵 / 地狱精灵 / 末地精灵（实体类型 + 属性）
+        com.cqgzs.cqlove.entity.ElfEntities.register(modEventBus);
+        // 精灵刷怪蛋：3 种 × 3 阶级 = 9 个
+        com.cqgzs.cqlove.entity.ElfSpawnEggs.register(modEventBus);
 
         NeoForge.EVENT_BUS.register(this);
     }
@@ -61,5 +65,7 @@ public class PlatformMods {
         com.cqgzs.cqlove.magic.AetherBossMagic.debugMeasure(event.getServer().overworld());
         // Bloxy's Bosses 规则实测（需 CQLOVE_DEBUG_BLOXYSBOSS=1）
         com.cqgzs.cqlove.magic.BloxysBossMagic.debugMeasure(event.getServer().overworld());
+        // 精灵 9 只护甲/魔抗实测（需 CQLOVE_DEBUG_ELF=1）
+        com.cqgzs.cqlove.entity.ElfEntities.debugMeasure(event.getServer().overworld());
     }
 }

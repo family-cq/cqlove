@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "cqlove:item/hell_elf_t0_spawn_egg"
+  }
+}
